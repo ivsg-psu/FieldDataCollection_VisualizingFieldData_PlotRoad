@@ -13,6 +13,17 @@
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Added a test case with NaNs in the input data
+%
+% 2026_11_29 by Sean Brennan, sbrennan@psu.edu
+% - Fixed two test cases that errored in fcn_DebugTools_testRepoForRelease:
+%   % "plotXYI specifying the full plotFormat" (figure 20003) and "plotXY
+%   % specifying the full plotFormat" (figure 20004) failed with
+%   % "Unrecognized property XLim for class GeographicAxes". Cause: gca
+%   % (the current axes) can lag behind during fast redraws and still point
+%   % at the geographic axes of an earlier test case
+%   % * All 16 set/get calls on the axes now name the axes explicitly,
+%   %   % found from the plot handles by fcn_INTERNAL_axesOfPlot, instead
+%   %   % of using gca
 
 % TO-DO:
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
@@ -306,7 +317,7 @@ title(sprintf('Example %.0d: showing animated plotLLI specifying the full plotFo
 
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotLLI', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-    set(gca,'ZoomLevel',20,'MapCenter',plotData(ith_time,1:2));
+    set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevel',20,'MapCenter',plotData(ith_time,1:2));
     pause(0.02);
 end
 
@@ -330,7 +341,7 @@ if 1==0
 
     for ith_time = 1:500:length(plotData(:,1))
         fcn_plotRoad_animatePlot('plotLLI', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-        set(gca,'ZoomLevel',18.5,'MapCenter',plotData(ith_time,1:2));
+        set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevel',18.5,'MapCenter',plotData(ith_time,1:2));
 
         % Create an animated gif
         frame = getframe(gcf);
@@ -358,14 +369,14 @@ if 1==0
     clf;
 
     h_animatedPlot = fcn_plotRoad_animatePlot('plotLLI', 0, [], plotData, (plotFormat), (reducedColorMap), (figNum));
-    set(gca,'ZoomLevelMode','auto','MapCenterMode','auto');
-    entireZoom = get(gca,'ZoomLevel');
-    entireCenter = get(gca,'MapCenter');
+    set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevelMode','auto','MapCenterMode','auto');
+    entireZoom = get(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevel');
+    entireCenter = get(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'MapCenter');
 
 
     for ith_time = 1:500:length(plotData(:,1))
         fcn_plotRoad_animatePlot('plotLLI', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-        set(gca,'ZoomLevel',entireZoom,'MapCenter',entireCenter);
+        set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevel',entireZoom,'MapCenter',entireCenter);
 
         % Create an animated gif
         frame = getframe(gcf);
@@ -432,7 +443,7 @@ title(sprintf('Example %.0d: showing animated plotLL specifying the full plotFor
 
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotLL', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-    set(gca,'ZoomLevel',20,'MapCenter',plotData(ith_time,1:2));
+    set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevel',20,'MapCenter',plotData(ith_time,1:2));
     pause(0.02);
 end
 
@@ -456,7 +467,7 @@ if 1==0
 
     for ith_time = 1:500:length(plotData(:,1))
         fcn_plotRoad_animatePlot('plotLL', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-        set(gca,'ZoomLevel',18.5,'MapCenter',plotData(ith_time,1:2));
+        set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevel',18.5,'MapCenter',plotData(ith_time,1:2));
 
         % Create an animated gif
         frame = getframe(gcf);
@@ -484,14 +495,14 @@ if 1==0
     clf;
 
     h_animatedPlot = fcn_plotRoad_animatePlot('plotLL', 0, [], plotData, (plotFormat), (reducedColorMap), (figNum));
-    set(gca,'ZoomLevelMode','auto','MapCenterMode','auto');
-    entireZoom = get(gca,'ZoomLevel');
-    entireCenter = get(gca,'MapCenter');
+    set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevelMode','auto','MapCenterMode','auto');
+    entireZoom = get(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevel');
+    entireCenter = get(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'MapCenter');
 
 
     for ith_time = 1:500:length(plotData(:,1))
         fcn_plotRoad_animatePlot('plotLL', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-        set(gca,'ZoomLevel',entireZoom,'MapCenter',entireCenter);
+        set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevel',entireZoom,'MapCenter',entireCenter);
 
         % Create an animated gif
         frame = getframe(gcf);
@@ -563,7 +574,7 @@ title(sprintf('Example %.0d: showing animated plotXYI specifying the full plotFo
 
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotXYI', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-    set(gca,'XLim',plotData(ith_time,1)*[1 1]+[-100 100],'YLim',plotData(ith_time,2)*[1 1]+[-100 100]);
+    set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'XLim',plotData(ith_time,1)*[1 1]+[-100 100],'YLim',plotData(ith_time,2)*[1 1]+[-100 100]);
     pause(0.02);
 end
 
@@ -588,7 +599,7 @@ if 1==0
 
     for ith_time = 1:100:length(plotData(:,1))
         fcn_plotRoad_animatePlot('plotXYI', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-        set(gca,'XLim',plotData(ith_time,1)*[1 1]+[-100 100],'YLim',plotData(ith_time,2)*[1 1]+[-100 100]);
+        set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'XLim',plotData(ith_time,1)*[1 1]+[-100 100],'YLim',plotData(ith_time,2)*[1 1]+[-100 100]);
 
         % Create an animated gif
         frame = getframe(gcf);
@@ -690,7 +701,7 @@ title(sprintf('Example %.0d: showing animated plotXY specifying the full plotFor
 
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotXY', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-    set(gca,'XLim',plotData(ith_time,1)*[1 1]+[-100 100],'YLim',plotData(ith_time,2)*[1 1]+[-100 100]);
+    set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'XLim',plotData(ith_time,1)*[1 1]+[-100 100],'YLim',plotData(ith_time,2)*[1 1]+[-100 100]);
     pause(0.02);
 end
 
@@ -714,7 +725,7 @@ if 1==0
 
     for ith_time = 1:500:length(plotData(:,1))
         fcn_plotRoad_animatePlot('plotXY', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-        set(gca,'XLim',plotData(ith_time,1)*[1 1]+[-100 100],'YLim',plotData(ith_time,2)*[1 1]+[-100 100]);
+        set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'XLim',plotData(ith_time,1)*[1 1]+[-100 100],'YLim',plotData(ith_time,2)*[1 1]+[-100 100]);
 
         % Create an animated gif
         frame = getframe(gcf);
@@ -890,3 +901,34 @@ if 1==0
     assert(all(ishandle(h_animatedPlot(:))));
 
 end
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_axesOfPlot
+function axesHandle = fcn_INTERNAL_axesOfPlot(plotHandles)
+% Returns the axes (regular or geographic) that holds the given plot
+% handles. Use this instead of gca: during fast redraws, gca can still
+% point at the axes of an earlier figure, including a geographic axes.
+% NaN placeholders in the handle list, as returned for XYI and LLI plots,
+% are skipped.
+plotHandles = plotHandles(:);
+validHandles = plotHandles(isgraphics(plotHandles));
+if isempty(validHandles)
+    error('No valid plot handle was given, so the axes cannot be found.');
+end
+axesHandle = ancestor(validHandles(1),{'axes','geoaxes'});
+if isempty(axesHandle)
+    error('The plot handle is not inside an axes.');
+end
+end % Ends fcn_INTERNAL_axesOfPlot
