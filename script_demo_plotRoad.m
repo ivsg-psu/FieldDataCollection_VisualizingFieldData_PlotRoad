@@ -10,7 +10,7 @@
 % library. This code repo is typically located at:
 %
 %   https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad
-%
+% 
 % If you have questions or comments, please contact Sean Brennan at
 % sbrennan@psu.edu
 
@@ -119,6 +119,14 @@
 %   % * Added test cases for NaN separated values
 %
 % (new release) 
+%
+% 2026_11_18 by Sean Brennan, sbrennan@psu.edu
+% - In script_demo_Laps
+%   % * Did a code review in prep for new release 
+%   % * Removed dependencies that are not being used including:
+%   %   % - FeatureExtraction_Association_LineFitting
+%   %   % - PathPlanning_GeomTools_FindCircleRadius
+
 
 % TO-DO:
 % 
@@ -185,13 +193,13 @@ ith_repo = ith_repo+1;
 dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass';
 dependencySubfolders{ith_repo} = {'Functions'};
 
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FeatureExtraction_Association_LineFitting';
-dependencySubfolders{ith_repo} = {'Functions'};
+% ith_repo = ith_repo+1;
+% dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FeatureExtraction_Association_LineFitting';
+% dependencySubfolders{ith_repo} = {'Functions'};
 
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_GeomTools_FindCircleRadius';
-dependencySubfolders{ith_repo} = {'Functions'};
+% ith_repo = ith_repo+1;
+% dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_GeomTools_FindCircleRadius';
+% dependencySubfolders{ith_repo} = {'Functions'};
 
 
 %% Do we need to set up the work space?
