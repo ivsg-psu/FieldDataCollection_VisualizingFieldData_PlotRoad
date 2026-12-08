@@ -41,6 +41,7 @@ MATLAB functions (`fcn_plotRoad_...`) that plot and animate road and vehicle dat
 ## Conventions for this repo
 - Units and coordinates: ENU in meters, with the origin at the Test Track base station (set by the `MATLABFLAG_PLOTROAD_REFERENCE_...` flags); LL in degrees.
 - Short name is `plotRoad` (lower-case p); renaming it to `PlotRoad` is deferred (SD010 on the kit's someday list).
+- Git commands run with GitHub Desktop's own git.exe (the newest `app-*` folder; path in `CLAUDE.local.md`), never the git on Claude's shell path: Sean works in GitHub Desktop, and nothing goes around it (D007, L002).
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
 - Errata_Tutorials_DebugTools: installer, input checking, the release test; installed into `Utilities/` from its latest release.
@@ -55,3 +56,4 @@ MATLAB functions (`fcn_plotRoad_...`) that plot and animate road and vehicle dat
 
 ## Gotchas
 - Commits made by Claude never show in GitHub Desktop's Changes tab; every merge request says where to see them: the pull request's "Files changed" tab, or GitHub Desktop's History tab (L001, D006).
+- GitHub Desktop's git.exe moves to a new `app-<version>` folder with each update; before git work, Claude checks for the newest one, and if it changed, drafts the permission rules again in `Project_PlotRoad\scratch\` (D007).

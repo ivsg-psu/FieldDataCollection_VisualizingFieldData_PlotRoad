@@ -43,3 +43,8 @@ Affects: CLAUDE.md (Conventions), W003 (kit request REQ_PlotRoad_W003).
 Supersedes D003, D004 and D005. PlotRoad uses the kit's standard branch mode, unchanged; the GitHub Desktop line comes out of CLAUDE.md, and item 1 of REQ_PlotRoad_W003 (a third git mode) is withdrawn. Sean sees Claude's commits in the pull request's "Files changed" tab or GitHub Desktop's History tab.
 Why: (not stated.)
 Affects: CLAUDE.md (Conventions, Gotchas), W003, W004.
+
+## D007 · 2026-12-08 15:30 ET · Sean Brennan
+"The comment about GitHub desktop is that it's the app that I'm using, not to set a mode. The prior commit by PlotRoad went through a git command, bypassing GitHub desktop. Please do not bypass GitHub." Then "A: GitHub Desktop's git.exe": Claude runs every git command in this repo with GitHub Desktop's own bundled git.exe (the newest app-* folder; the path is in CLAUDE.local.md), never the git on Claude's shell path. Branch mode as in D006.  ← Q004, L002
+Why: Sean uses GitHub Desktop; commits 18da2f7 and 6b0cb7f went around it.
+Affects: CLAUDE.md (Conventions), every git command; permission rules for that git.exe go in .claude/settings.local.json (Sean pastes them).
