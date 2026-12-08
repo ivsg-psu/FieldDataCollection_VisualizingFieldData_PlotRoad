@@ -1,5 +1,5 @@
 # Work queue: PlotRoad   (updated 2026-12-08)
-Next IDs: Q005 · S001 · W005 · D008 · T001 · B001 · L003 · R001
+Next IDs: Q006 · S001 · W007 · D008 · T001 · B001 · L003 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
@@ -13,6 +13,8 @@ Next IDs: Q005 · S001 · W005 · D008 · T001 · B001 · L003 · R001
 - [ ] W002 Fill in CLAUDE.md placeholders (Purpose, Commands, Layout, Related repos) from README.md — done when: committed and pushed on claude/2026-12-08-plotroad-claudemd-fillins and Sean has merged — links: Q001, D002, D006
 - [ ] W003 Waiting on _Kit: REQ_PlotRoad_W003 (item 1, a third git mode, withdrawn by W004; still open: merge-request wording, missing zzGit.m) — done when: Done receipt checked — links: L001, D006
 - [ ] W004 Waiting on _Kit: REQ_PlotRoad_W004 (withdraws item 1 of REQ_PlotRoad_W003) — done when: receipt checked — links: D006
+- [x] ~~W006 Review all PlotRoad code, tests and README for template compliance, argument bugs, missing tests, README errors — done 2026-12-08: Documents/Documentation_PlotRoad_review_2026-12-08.md — links: Q005~~
+- [ ] W005 Waiting on _Kit: REQ_PlotRoad_W005 (branch-mode settings do not deny force-push; a kit-wide rule for GitHub Desktop's git.exe) — done when: Done receipt checked — links: D007
 ### Medium
 - [ ] 
 ### Low
@@ -24,7 +26,7 @@ Next IDs: Q005 · S001 · W005 · D008 · T001 · B001 · L003 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- 
+- Q005 (2026-12-08) Which review work (Documents/Documentation_PlotRoad_review_2026-12-08.md, section 7) first, on a new claude/ branch? (A) bug fixes A1–A13 with a failing test first each, plus MUST 11 fixes M1–M3; (B) README fixes R1–R10 (no code change); (C) template migration to v1.4 first.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
