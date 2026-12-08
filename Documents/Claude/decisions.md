@@ -48,3 +48,14 @@ Affects: CLAUDE.md (Conventions, Gotchas), W003, W004.
 "The comment about GitHub desktop is that it's the app that I'm using, not to set a mode. The prior commit by PlotRoad went through a git command, bypassing GitHub desktop. Please do not bypass GitHub." Then "A: GitHub Desktop's git.exe": Claude runs every git command in this repo with GitHub Desktop's own bundled git.exe (the newest app-* folder; the path is in CLAUDE.local.md), never the git on Claude's shell path. Branch mode as in D006.  ← Q004, L002
 Why: Sean uses GitHub Desktop; commits 18da2f7 and 6b0cb7f went around it.
 Affects: CLAUDE.md (Conventions), every git command; permission rules for that git.exe go in .claude/settings.local.json (Sean pastes them).
+
+## D008 · 2026-12-08 16:05 ET · Sean Brennan
+"A: use work_queue.md": the living document for the Priorities list is Documents/Claude/work_queue.md (its top section); no second copy. Claude keeps it current and says so after each change.  ← Q006
+Why: Sean asked (16:04) for a living Markdown file in the Documents folder to open and review live; this one already is, and one fact has one home.
+Affects: work_queue.md.
+
+## D009 · 2026-12-08 16:14 ET · Sean Brennan
+Q005: A (fix the argument bugs first, each with a failing test first). Q007: A (no file in PlotRoad is private; the "Never open" list is "none"). Q008: A (LargeData/ not backed up yet; it is empty; Claude asks again when the first file goes in).  ← Q005, Q007, Q008
+Then: "After answers are submitted, please work through the options going from high to low in task ordering. Please create commits as appropriate by topic, but hold off on the merge request until hitting either a blocking item or finishing."
+Why: recommended options.
+Affects: CLAUDE.md (Never open, Git), W007 onward.

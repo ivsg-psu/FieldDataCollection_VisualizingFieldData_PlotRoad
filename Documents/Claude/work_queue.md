@@ -1,5 +1,5 @@
 # Work queue: PlotRoad   (updated 2026-12-08)
-Next IDs: Q006 · S001 · W007 · D008 · T001 · B001 · L003 · R001
+Next IDs: Q009 · S001 · W015 · D010 · T001 · B001 · L004 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
@@ -7,26 +7,34 @@ Next IDs: Q006 · S001 · W007 · D008 · T001 · B001 · L003 · R001
 - 
 
 ## Priorities
-*W- and T-items, highest first, grouped High / Medium / Low / Someday. Redrawn after each finished item; finished items are ticked and struck through: `- [x] ~~W031 Title~~`. Format: `- [ ] W### Title — done when: … — links: Q/D/B IDs`*
+*W- and T-items, highest first, grouped High / Medium / Low / Someday. Redrawn after each finished item; finished items are ticked and struck through: `- [x] ~~W031 Title~~`. Format: `- [ ] (Input) W### Title — done when: … — links: Q/D/B IDs`*
+*Input tag (L003, Sean 2026-12-08): **(Offline)** Claude can do it alone, while Sean is away; Sean only reviews at merge. **(Light Sean)** a few clicks or answers from Sean (a merge, a question, one look). **(Heavy Sean)** Sean's time and judgment throughout (design choices, testing by hand, work across repos).*
+*Order of W007–W013 follows the review's plan (Documents/Documentation_PlotRoad_review_2026-12-08.md, section 7) and Claude's recommended answer to Q005; Sean's answer may reorder it.*
 ### High
-- [x] ~~W001 Commit the kit setup files on a claude/ branch — done 2026-12-08: 18da2f7, merged by Sean (origin/main 0a2786f) — links: Q001, D002~~
-- [ ] W002 Fill in CLAUDE.md placeholders (Purpose, Commands, Layout, Related repos) from README.md — done when: committed and pushed on claude/2026-12-08-plotroad-claudemd-fillins and Sean has merged — links: Q001, D002, D006
-- [ ] W003 Waiting on _Kit: REQ_PlotRoad_W003 (item 1, a third git mode, withdrawn by W004; still open: merge-request wording, missing zzGit.m) — done when: Done receipt checked — links: L001, D006
-- [ ] W004 Waiting on _Kit: REQ_PlotRoad_W004 (withdraws item 1 of REQ_PlotRoad_W003) — done when: receipt checked — links: D006
-- [x] ~~W006 Review all PlotRoad code, tests and README for template compliance, argument bugs, missing tests, README errors — done 2026-12-08: Documents/Documentation_PlotRoad_review_2026-12-08.md — links: Q005~~
-- [ ] W005 Waiting on _Kit: REQ_PlotRoad_W005 (branch-mode settings do not deny force-push; a kit-wide rule for GitHub Desktop's git.exe) — done when: Done receipt checked — links: D007
+- [x] ~~(Light Sean) W001 Commit the kit setup files on a claude/ branch — done 2026-12-08: 18da2f7, merged by Sean (origin/main 0a2786f) — links: Q001, D002~~
+- [x] ~~(Offline) W006 Review all PlotRoad code, tests and README — done 2026-12-08: Documents/Documentation_PlotRoad_review_2026-12-08.md — links: Q005~~
+- [ ] (Light Sean) W002 Fill in CLAUDE.md placeholders from README.md — done when: Sean merges claude/2026-12-08-plotroad-claudemd-fillins (pushed, c2c45e8); placeholders filled 16:14 (Never open: none; LargeData backup: not yet), D009 — links: Q001, D002, D006, D009
+- [ ] (Offline) W007 Fix argument bugs A1–A13 (review section 3), each with a failing test case first — done when: every fix has its test case and the function's test script passes in a hidden run — links: Q005
+- [ ] (Offline) W008 MUST 11: name the axes in set calls, M1–M3 (and M4 in the same files) (review section 4) — done when: no set(gca,…) left in Functions/, tests pass — links: Q005
 ### Medium
-- [ ] 
+- [ ] (Offline) W009 Missing test sections X1–X6: FAST cases in 10 scripts, TEST cases in calcLaneBoundingBox, unique figure numbers (review section 5) — done when: every test script has DEMO, TEST, FAST, BUG and fail sections, and passes
+- [ ] (Light Sean) W010 README fixes R1–R10 (review section 6); Sean looks at the two new GIFs — done when: every function documented, FORMAT lines match the headers, no broken image or link
+- [ ] (Offline) W011 Header fixes H1–H9 (review section 3) — done when: each header matches its code (fold into W007 where files overlap)
+- [ ] (Light Sean) W012 Template migration v1.2 → v1.4, T1–T4 (review section 2; skill repo-migration: Sean approves the change list and runs the owner test) — done when: dependencies.json, version lines, bootstrap v1.3, test section names, all tests pass
 ### Low
-- [ ] 
+- [ ] (Light Sean) W013 Release: run fcn_DebugTools_testRepoForRelease (hours, offline), README release notes, then Sean makes the GitHub release — done when: Sean has made the release
+- [ ] (Offline) W003 Waiting on _Kit: REQ_PlotRoad_W003 (merge-request wording; missing zzGit.m) — done when: Done receipt checked — links: L001, D006
+- [ ] (Offline) W004 Waiting on _Kit: REQ_PlotRoad_W004 (withdraws item 1 of REQ_PlotRoad_W003) — done when: receipt checked — links: D006
+- [ ] (Offline) W005 Waiting on _Kit: REQ_PlotRoad_W005 (force-push deny rules; kit-wide rule for GitHub Desktop's git.exe) — done when: Done receipt checked — links: D007
 ### Someday
-- [ ] 
+- [ ] (Heavy Sean) W014 plotHeadTailXY/LL: make figNum optional and last, like every other function (review A3, interface change) — done when: every caller in this and other repos listed and moved
+- [ ] (Heavy Sean) SD010 rename plotRoad → PlotRoad, SD011 Name=Value both-form functions (kit's someday list; listed here for sight only)
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- Q005 (2026-12-08) Which review work (Documents/Documentation_PlotRoad_review_2026-12-08.md, section 7) first, on a new claude/ branch? (A) bug fixes A1–A13 with a failing test first each, plus MUST 11 fixes M1–M3; (B) README fixes R1–R10 (no code change); (C) template migration to v1.4 first.
+- 
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -46,6 +54,7 @@ Next IDs: Q006 · S001 · W007 · D008 · T001 · B001 · L003 · R001
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
 - L001 (Sean, 2026-12-08 15:21) "Please use GitHub desktop as staging area. It's easiest to see changes for me." Context: Claude had committed and pushed W001 from the command line, so the files never showed in GitHub Desktop's Changes tab and Sean could not find them. → proposed layer: skill (git-workflow: in branch mode, leave changes uncommitted for the owner to see and commit in GitHub Desktop), D003, Q002. Superseded 15:28 by D006 (Sean: "No, please use branch mode. Claude commits and pushes only to branches."); what remains for the kit is the wording: a merge request says where Claude's committed files are seen (W003 item 2).
 - L002 (Sean, 2026-12-08 15:29) "The comment about GitHub desktop is that it's the app that I'm using, not to set a mode. The prior commit by PlotRoad went through a git command, bypassing GitHub desktop. Please do not bypass GitHub." Commits 18da2f7 and 6b0cb7f were both made with the git on Claude's shell path. How to follow it: Q004 A → D007 (GitHub Desktop's own git.exe for every git command). → proposed layer: skill (git-workflow)
+- L003 (Sean, 2026-12-08 16:08) "In priority list, after each box and before the W item listing, please indicate if the item can be run offline, with little input from Sean, or significant Sean input. For example (box) (Offline) WNNN <description>" Done here as (Offline) / (Light Sean) / (Heavy Sean), key under the Priorities heading. → proposed layer: global (Docs and state, "The priorities list") and the kit's work_queue template
 
 ## Done (last two weeks)
 - 2026-12-08 Project set up from Claude_BrennanStarterKit (core, matlab).
