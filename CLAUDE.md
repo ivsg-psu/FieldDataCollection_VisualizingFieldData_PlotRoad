@@ -15,7 +15,7 @@
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand: <where>; Claude reminds them after major data changes and weekly.
 
 ## Purpose
-<2–3 sentences: what this repo does, for whom.>
+MATLAB functions (`fcn_plotRoad_...`) that plot and animate road and vehicle data collected in the field: XY, XYZ and latitude-longitude (LL) points, with or without an intensity colour, traces, lane boundaries, coverage circles and vehicle rectangles. Built for the PennDOT ADS work-zone project (CV2X data at the PSU Test Track); used by IVSG students and researchers, and installed as a library by other IVSG repos.
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).
@@ -24,26 +24,34 @@
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-- <how to run the demo>
-- <how to run the full test suite>
-- <any rebuild / batch command>
+- Demo and install: `script_demo_plotRoad.m` in the repo root. The first run downloads DebugTools and GPSClass into `Utilities/` (internet needed); later runs use what is there. Claude runs it only through a `claudeRun_` script (skill `matlab-from-claude`).
+- One function's tests: `Functions/script_test_fcn_plotRoad_<name>.m`.
+- Full test suite (slow, before a release): the "Check if repo is ready for release" block in `script_demo_plotRoad.m`, which calls `fcn_DebugTools_testRepoForRelease('_plotRoad_', 999999)`; switched off (`if 1==0`) by default.
 
 ## Layout (only what differs from the profile's standard)
-- <folder>: <what's in it>
+- `Installer/`: `fcn_DebugTools_autoInstallRepos.m`, a copy from DebugTools that the demo uses to install dependencies; it updates itself when it runs (commit that change without a warning, skill `git-workflow` L006).
+- `Utilities/`: made by the installer, one folder per library and release date; git-ignored.
+- `Data/`: `.mat` inputs for the tests and demo (see `Data/README_DATA.md`).
+- `Images/`: README figures and animated GIFs, one per function.
 
 ## Single sources ("one list in one place")
-- <what list>: <the one function or file that holds it, and its EDIT HERE block>   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
+- Dependencies and folders put on the path: `script_demo_plotRoad.m`, "Settings for this repo (EDIT HERE)".
+- ENU origin and geoplot alignment shifts (`MATLABFLAG_PLOTROAD_...` environment flags): `script_demo_plotRoad.m`, "Settings for this library (EDIT HERE)".
 
 ## Conventions for this repo
-- Units and coordinates: <e.g. meters; x forward, y left, z up>
-- <anything else that differs from the global rules>
-
+- Units and coordinates: ENU in meters, with the origin at the Test Track base station (set by the `MATLABFLAG_PLOTROAD_REFERENCE_...` flags); LL in degrees.
+- Short name is `plotRoad` (lower-case p); renaming it to `PlotRoad` is deferred (SD010 on the kit's someday list).
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- <repo>: <how this one depends on it>
+- Errata_Tutorials_DebugTools: installer, input checking, the release test; installed into `Utilities/` from its latest release.
+- FieldDataCollection_GPSRelatedCodes_GPSClass: conversions between ENU, LLA and ECEF; installed into `Utilities/` from its latest release.
+- A fix to either goes to that repo as a change request and reaches PlotRoad only through its next release.
 
 ## Glossary
-- <term>: <meaning in this project>
+- ENU: East-North-Up coordinates, in meters, from a reference point.
+- LL / LLA: latitude, longitude (and altitude).
+- I (as in `plotXYI`, `plotLLI`): an intensity value per point, shown as colour.
+- CV2X: cellular vehicle-to-everything radio; the data this repo was first built to plot.
 
 ## Gotchas
-- <one line each, with its L- or D-ID>
+- Commits made by Claude never show in GitHub Desktop's Changes tab; every merge request says where to see them: the pull request's "Files changed" tab, or GitHub Desktop's History tab (L001, D006).

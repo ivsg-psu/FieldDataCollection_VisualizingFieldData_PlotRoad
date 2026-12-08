@@ -21,3 +21,25 @@ Affects: CLAUDE.md, .claude/, Documents/Claude/.
 "B: commit kit first": commit the kit setup files as they are on a claude/ branch first; draft the CLAUDE.md fill-ins (Purpose, Commands, Layout, Related repos) as a second, separate commit.  ← Q001
 Why: (not stated; option B as offered.)
 Affects: branch claude/2026-12-08-plotroad-kit-setup, CLAUDE.md.
+
+## D003 · 2026-12-08 15:21 ET · Sean Brennan
+"Please use GitHub desktop as staging area. It's easiest to see changes for me."
+Claude no longer runs git add, commit or push in this repo; it leaves its edits uncommitted so they show in GitHub Desktop's Changes tab, and posts the commit message box; Sean commits and pushes there. Commit 18da2f7 (W001), already pushed, stays as it is. How this maps onto the git mode line is Q002.
+Why: "It's easiest to see changes for me."
+Affects: git-workflow use in this repo, W002 and later; L001.
+
+## D004 · 2026-12-08 15:23 ET · Sean Brennan
+"A: branch mode + note": keep "Git mode: branch mode"; add a line under "Conventions for this repo" in CLAUDE.md: Claude makes the claude/ branch and edits, never commits or pushes; Sean stages, commits and pushes in GitHub Desktop.  ← Q002
+Why: (not stated; recommended option.) Then, 15:23: "please see git related skills"; Claude found the skill describes this as owner-commits mode, put to Sean as Q003 before CLAUDE.md is changed.
+Affects: CLAUDE.md (Conventions), W002.
+
+## D005 · 2026-12-08 15:24 ET · Sean Brennan
+"B: Q002 A + kit request": keep D004 (branch mode + the GitHub Desktop note in CLAUDE.md) in PlotRoad, and send the kit a request to add this as a third git mode with its own settings guard.  ← Q003
+Why: (not stated; Q003 noted that owner-commits mode in the skill has Sean make branches, and that D004 alone has no settings guard.)
+Affects: CLAUDE.md (Conventions), W003 (kit request REQ_PlotRoad_W003).
+
+## D006 · 2026-12-08 15:28 ET · Sean Brennan
+"No, please use branch mode. Claude commits and pushes only to branches. Claude can make branches. Only Sean can merge."
+Supersedes D003, D004 and D005. PlotRoad uses the kit's standard branch mode, unchanged; the GitHub Desktop line comes out of CLAUDE.md, and item 1 of REQ_PlotRoad_W003 (a third git mode) is withdrawn. Sean sees Claude's commits in the pull request's "Files changed" tab or GitHub Desktop's History tab.
+Why: (not stated.)
+Affects: CLAUDE.md (Conventions, Gotchas), W003, W004.

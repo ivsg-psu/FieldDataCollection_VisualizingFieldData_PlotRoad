@@ -1,5 +1,5 @@
 # Work queue: PlotRoad   (updated 2026-12-08)
-Next IDs: Q002 · S001 · W003 · D003 · T001 · B001 · L001 · R001
+Next IDs: Q004 · S001 · W005 · D007 · T001 · B001 · L002 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
@@ -9,8 +9,10 @@ Next IDs: Q002 · S001 · W003 · D003 · T001 · B001 · L001 · R001
 ## Priorities
 *W- and T-items, highest first, grouped High / Medium / Low / Someday. Redrawn after each finished item; finished items are ticked and struck through: `- [x] ~~W031 Title~~`. Format: `- [ ] W### Title — done when: … — links: Q/D/B IDs`*
 ### High
-- [ ] W001 Commit the kit setup files on a claude/ branch — done when: branch pushed and Sean has the merge message — links: Q001, D002
-- [ ] W002 Fill in CLAUDE.md placeholders (Purpose, Commands, Layout, Related repos) from README.md — done when: Sean approves the draft and it is committed as a second commit — links: Q001, D002
+- [x] ~~W001 Commit the kit setup files on a claude/ branch — done 2026-12-08: 18da2f7, merged by Sean (origin/main 0a2786f) — links: Q001, D002~~
+- [ ] W002 Fill in CLAUDE.md placeholders (Purpose, Commands, Layout, Related repos) from README.md — done when: committed and pushed on claude/2026-12-08-plotroad-claudemd-fillins and Sean has merged — links: Q001, D002, D006
+- [ ] W003 Waiting on _Kit: REQ_PlotRoad_W003 (item 1, a third git mode, withdrawn by W004; still open: merge-request wording, missing zzGit.m) — done when: Done receipt checked — links: L001, D006
+- [ ] W004 Waiting on _Kit: REQ_PlotRoad_W004 (withdraws item 1 of REQ_PlotRoad_W003) — done when: receipt checked — links: D006
 ### Medium
 - [ ] 
 ### Low
@@ -40,7 +42,7 @@ Next IDs: Q002 · S001 · W003 · D003 · T001 · B001 · L001 · R001
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
-- 
+- L001 (Sean, 2026-12-08 15:21) "Please use GitHub desktop as staging area. It's easiest to see changes for me." Context: Claude had committed and pushed W001 from the command line, so the files never showed in GitHub Desktop's Changes tab and Sean could not find them. → proposed layer: skill (git-workflow: in branch mode, leave changes uncommitted for the owner to see and commit in GitHub Desktop), D003, Q002. Superseded 15:28 by D006 (Sean: "No, please use branch mode. Claude commits and pushes only to branches."); what remains for the kit is the wording: a merge request says where Claude's committed files are seen (W003 item 2).
 
 ## Done (last two weeks)
 - 2026-12-08 Project set up from Claude_BrennanStarterKit (core, matlab).
