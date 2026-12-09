@@ -16,6 +16,7 @@
 %
 % 2026_12_09 - S. Brennan, drafted with Claude
 % - Added TEST case 20009: optional inputs left out (bug A17)
+% - Added TEST case 20010: no figure opens when nothing is plotted (A19, A20)
 
 % TO-DO:
 % 
@@ -340,6 +341,35 @@ assert(isempty(findall(groot,'Type','figure')));
 colorMapMatrix = hot(10);
 [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYZI(XYZIdata, (plotFormat), (colorMapMatrix));
 assert(all(isnan(h_plot)));
+assert(isempty(findall(groot,'Type','figure')));
+
+%% Test case: no figure opens when nothing is plotted
+% Bugs A19, A20 (found 2026-12-09): a colorMap given by name was looked up
+% with colormap(name), and the default color with gca; both open a figure
+% even when no figNum is given. A plotFormat without a Color and no
+% colorMap stopped with "Unrecognized ... colors".
+
+figNum = 20010;
+titleString = sprintf('Test case: no figure opens when nothing is plotted');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+close all;
+
+time = linspace(0,10,100)';
+XYZIdata = [time sin(time) 1/25*(time-5).^2  cos(time)];
+
+% Only the data
+fcn_plotRoad_plotXYZI(XYZIdata);
+assert(isempty(findall(groot,'Type','figure')));
+
+% A colorMap given by name
+fcn_plotRoad_plotXYZI(XYZIdata, ('r'), ('hot'));
+assert(isempty(findall(groot,'Type','figure')));
+
+% A plotFormat with no Color, and no colorMap
+clear plotFormat
+plotFormat.MarkerSize = 5;
+fcn_plotRoad_plotXYZI(XYZIdata, (plotFormat));
 assert(isempty(findall(groot,'Type','figure')));
 
 

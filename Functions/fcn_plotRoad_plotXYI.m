@@ -80,6 +80,10 @@ function [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, varargin)
 % - The colorMap input is read only when it is given (the 3rd input), and
 %   figNum only when it is given (the 4th). Before, a call with only
 %   XYIdata, or with no figNum, stopped with an error (A15)
+% - A colorMap given by name is looked up without colormap(), and the
+%   default color without gca, so no figure opens when nothing is plotted
+%   (A19, A20). A plotFormat with no Color and no colorMap no longer stops
+%   with "Unrecognized ... colors" (A20)
 
 % TO-DO:
 % 
@@ -173,8 +177,11 @@ if (3<=nargin)
     temp = varargin{2};
     if ~isempty(temp)
         colorMapStringOrMatrixToUse = temp;
-        if ischar(colorMapStringOrMatrixToUse)
-            colorMapStringOrMatrixToUse = colormap(colorMapStringOrMatrixToUse);
+        if ischar(colorMapStringOrMatrixToUse) || isstring(colorMapStringOrMatrixToUse)
+            % Look up the colormap by its function name (hot, turbo, ...),
+            % 256 colors. colormap(name) is not used: it opens a figure
+            % even when nothing is plotted (A19).
+            colorMapStringOrMatrixToUse = feval(char(colorMapStringOrMatrixToUse), 256);
         end
     end
 end
@@ -221,10 +228,17 @@ if isempty(colorMapStringOrMatrixToUse)
     if isfield(plotFormat,'Color')
         colorToScale = plotFormat.Color;
     else
-        % Find the next color
-        if isempty(plotFormat)
-            colors = get(gca,'ColorOrder');
-            index  = get(gca,'ColorOrderIndex');
+        % Find the next color: from the target figure's axes if they
+        % already exist, else MATLAB's first default color. gca is not
+        % used: it opens a figure even when nothing is plotted (A20).
+        colors = get(groot,'DefaultAxesColorOrder');
+        index  = 1;
+        if 1==flag_do_plots && ishghandle(figNum)
+            existingAxes = get(figNum,'CurrentAxes');
+            if ~isempty(existingAxes)
+                colors = get(existingAxes,'ColorOrder');
+                index  = get(existingAxes,'ColorOrderIndex');
+            end
         end
         colorToScale = colors(index,:);
     end

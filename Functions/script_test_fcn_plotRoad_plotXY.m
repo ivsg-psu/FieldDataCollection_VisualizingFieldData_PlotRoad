@@ -16,6 +16,7 @@
 %
 % 2026_12_09 - S. Brennan, drafted with Claude
 % - Added TEST case 20004: plotFormat given, figNum left out (bug A14)
+% - Added TEST case 20005: bad XYdata gives the check's own message (A18)
 
 % TO-DO:
 % 
@@ -194,6 +195,31 @@ assert(isequal(h_plot,0));
 
 % Make sure no figure opened
 assert(isempty(findall(groot,'Type','figure')));
+
+%% Test case: bad XYdata gives the input check's own message
+% Bug A18 (found 2026-12-09): the input check was wrapped in try/catch with
+% disp('stop here'); error; so the check's message was replaced by MATLAB's
+% "Not enough input arguments."
+
+figNum = 20005;
+titleString = sprintf('Test case: bad XYdata gives the input check''s own message');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% One column only: not valid XY data
+XYdata = (1:5)';
+
+errorMessage = '';
+try
+    fcn_plotRoad_plotXY(XYdata, ('b-'), (figNum));
+catch thisError
+    errorMessage = thisError.message;
+end
+
+% An error came, and it is not MATLAB's "Not enough input arguments"
+assert(~isempty(errorMessage));
+assert(~contains(errorMessage, 'Not enough input arguments'));
+close all;
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
