@@ -9,7 +9,7 @@ function boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundar
 %
 % FORMAT:
 %
-%      boundingBoxXY= fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY, (figNum))
+%      boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY, (figNum))
 %
 % INPUTS:
 %
@@ -26,11 +26,11 @@ function boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundar
 %
 % OUTPUTS:
 %
-%      boundingBoxXY: the polyshape bounding box result
+%      boundingBoxPolyshape: the polyshape bounding box result
 %
 % DEPENDENCIES:
 %
-%      fcn_geometry_calcOrthogonalVector
+%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_plotRoad_plotTraceXY
 %
 % EXAMPLES:
@@ -49,6 +49,13 @@ function boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundar
 % 2025_10_31 - Aneesh Batchu
 % - Added MAX_NARGIN option to the function
 % - Added debug tools to check the inputs
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Removed a leftover "projectionDistance" input that read the first
+%   optional input; a call with only the two required inputs errored (A1)
+% - Input-count check now needs both boundaries: narginchk(2,...) (A2)
+% - Header: output is named boundingBoxPolyshape, as in the code; the
+%   dependency list names the functions actually called (H1)
 
 % TO-DO:
 % 
@@ -103,7 +110,7 @@ end
 if 0 == flag_max_speed
     if flag_check_inputs == 1
         % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
+        narginchk(2,MAX_NARGIN);
 
         % Check the XYdata input
         fcn_DebugTools_checkInputsToFunctions(...
@@ -116,15 +123,6 @@ if 0 == flag_max_speed
     end
 end
 
-
-% Does user want to specify projectionDistance?
-projectionDistance = (12/2)/3.281; % 12 feet is standard lane width, and there are 3.281 feet in a meter
-if (2 <= nargin)
-    temp = varargin{1};
-    if ~isempty(temp)
-        projectionDistance = temp;
-    end
-end
 
 % Does user want to specify figNum?
 flag_do_plots = 0;

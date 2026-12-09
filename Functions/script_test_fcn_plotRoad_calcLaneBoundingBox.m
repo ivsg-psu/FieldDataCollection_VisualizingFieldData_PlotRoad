@@ -8,6 +8,10 @@
 % 2025_11_01 - Aneesh Batchu
 % - Updated the script to the latest format
 % - Added an advanced example
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Added TEST cases 20001 (two inputs only, bug A1) and 20002 (one input
+%   gives the not-enough-inputs error, bug A2)
 
 % TO-DO:
 % 
@@ -89,6 +93,65 @@ assert(0 == boundingBoxPolyshape.NumHoles)
 
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: Only the two required inputs (no figNum)
+% Bug A1 (review of 2026-12-08): the function read its first optional input
+% as a leftover "projectionDistance" setting, so a call with only the two
+% required inputs stopped with an error.
+
+figNum = 20001;
+titleString = sprintf('TEST case: Only the two required inputs (no figNum)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Create data
+xData = linspace(-2,20,100)';
+yData = 2*xData+4;
+XYdata = [xData yData];
+projectionDistance = []; % Use defaults
+[leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoundaries(XYdata, (projectionDistance), (-1));
+
+% Test the function, with no figNum at all
+boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY);
+
+% Is the output a polyshape with one point per boundary point?
+assert(isa(boundingBoxPolyshape,'polyshape'));
+assert(length(boundingBoxPolyshape.Vertices(:,1))==2*length(XYdata(:,1)));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% TEST case: One input only gives the "not enough inputs" error
+% Bug A2 (review of 2026-12-08): the input-count check allowed a single
+% input, so the error came later and was less clear.
+
+figNum = 20002;
+titleString = sprintf('TEST case: One input only gives the "not enough inputs" error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Create data
+xData = linspace(-2,20,100)';
+yData = 2*xData+4;
+XYdata = [xData yData];
+projectionDistance = []; % Use defaults
+[leftLaneBoundary_XY, ~] = fcn_plotRoad_calcLaneBoundaries(XYdata, (projectionDistance), (-1));
+
+% Test the function with the right boundary left out
+errorID = '';
+try
+    fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY);
+catch thisError
+    errorID = thisError.identifier;
+end
+
+% Did the input-count check catch it?
+assert(strcmp(errorID,'MATLAB:narginchk:notEnoughInputs'));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 
 %% Fast Mode Tests
