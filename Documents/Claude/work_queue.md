@@ -1,20 +1,18 @@
-# Work queue: PlotRoad   (updated 2026-12-08)
+# Work queue: PlotRoad   (updated 2026-12-09)
 Next IDs: Q012 · S001 · W017 · D011 · T001 · B002 · L004 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
 *What Claude is actively doing; at most two items, each with what "done" looks like.*
-- 
+- W007, W008 fixes are committed on claude/2026-12-08-plotroad-review-fixes (20 of 20 test scripts pass hidden, 2026-12-09 01:59) — done when: Sean merges the branch
 
 ## Priorities
 *W- and T-items, highest first, grouped High / Medium / Low / Someday. Redrawn after each finished item; finished items are ticked and struck through: `- [x] ~~W031 Title~~`. Format: `- [ ] (Input) W### Title — done when: … — links: Q/D/B IDs`*
 *Input tag (L003, Sean 2026-12-08): **(Offline)** Claude can do it alone, while Sean is away; Sean only reviews at merge. **(Light Sean)** a few clicks or answers from Sean (a merge, a question, one look). **(Heavy Sean)** Sean's time and judgment throughout (design choices, testing by hand, work across repos).*
 *Order of W007–W013 follows the review's plan (Documents/Documentation_PlotRoad_review_2026-12-08.md, section 7) and Claude's recommended answer to Q005; Sean's answer may reorder it.*
 ### High
-- [x] ~~(Light Sean) W001 Commit the kit setup files on a claude/ branch — done 2026-12-08: 18da2f7, merged by Sean (origin/main 0a2786f) — links: Q001, D002~~
-- [x] ~~(Offline) W006 Review all PlotRoad code, tests and README — done 2026-12-08: Documents/Documentation_PlotRoad_review_2026-12-08.md — links: Q005~~
-- [ ] (Light Sean) W002 Fill in CLAUDE.md placeholders from README.md — done when: Sean merges claude/2026-12-08-plotroad-claudemd-fillins (pushed, c2c45e8); placeholders filled 16:14 (Never open: none; LargeData backup: not yet), D009 — links: Q001, D002, D006, D009
-- [ ] (Offline) W007 Fix argument bugs A1–A13 (review section 3), each with a failing test case first — done when: every fix has its test case and the function's test script passes in a hidden run — links: Q005
+- [ ] (Light Sean) W002 Fill in CLAUDE.md placeholders from README.md — done when: Sean merges; the last commit, 621aba4, is also on claude/2026-12-08-plotroad-review-fixes (that branch was made from it), so merging that branch brings it in too — links: Q001, D002, D006, D009
+- [ ] (Light Sean) W007 Fix argument bugs A1–A13 (review section 3), each with a failing test case first — done when: every fix has its test case and the function's test script passes in a hidden run — links: Q005
   - Done 2026-12-09: A1, A2, H1 (calcLaneBoundingBox, ce95acd; A1 was worse than the review said: a call with only the two required inputs errored). A14–A17, H5, H6 (below). A3, A4, H8 (plotHeadTailXY/LL; FAST cases 80001-80002 added, part of X1). A5, A6 fast part, A7, A8, H8, H9 (plotTraces; A6 default plot is Q011). A9, M1, X4 (plotLL). A10–A13, X3 (animateHandlesOnOff/DataSlide; A12 turned out to be a header error: the code works only with one column). A18–A20 (plotXY try/catch; plotXYI/XYZI open no figure when not plotting).
   - New findings 2026-12-09 (not yet in the review file, which waits for Sean's DONE EDITING):
     - A14–A17 (fixed): plotXY, plotXYZ, plotXYI, plotXYZI read figNum (and, in the I versions, colorMap) from inputs that were not given, so calls without figNum, or with only the data, errored.
@@ -22,7 +20,7 @@ Next IDs: Q012 · S001 · W017 · D011 · T001 · B002 · L004 · R001
     - A19: plotXYI.m:172, plotXYZI.m:208 `colormap(name)` opens a figure even when nothing is plotted (also in fast mode).
     - A20: plotXYI.m:220-224, plotXYZI.m:256-260 default colour via `get(gca,…)` opens a figure (MUST 11 spirit); with a plotFormat that has no Color and no colorMap, `colors` is undefined (confirmed by test, fixed). A19 and A20 also in plotLLCircle and plotLLI (fixed).
     - A21 (fixed): plotLLCircle and plotLLI with no plotFormat, plotting into a figure that already holds a plot, stopped with "Unrecognized … flag_make_new_plot".
-- [ ] (Offline) W008 MUST 11: name the axes in set calls, M1–M3 (and M4 in the same files) (review section 4) — done when: no set(gca,…) left in Functions/, tests pass — links: Q005
+- [ ] (Light Sean) W008 MUST 11: name the axes in set calls, M1–M3 (and M4 in the same files) (review section 4) — done when: no set(gca,…) left in Functions/, tests pass — links: Q005
   - Done 2026-12-09: M1 (plotLL), M2 (plotLLCircle), M3 (plotTraceXY); M4 in plotLLCircle, plotLLI, plotXYI, plotXYZI (with A20). Only commented-out set(gca,…) lines remain. M4 left (SHOULD, other files): reduceColorMap colormap(gca,…), zoomToRegion h_axis = gca, plotLL temp_fig_handle, plotTraceLL.
 - [ ] (Offline) W016 script_test_fcn_plotRoad_calcLaneBoundaries.m:1256 re-saves Data/SampleCV2XData.mat on every run (input data changed by a test; shows as modified in git) — done when: the test no longer writes into Data/ and the .mat is back to its committed copy (Sean restores it in GitHub Desktop, Discard changes, or Claude asks)
 ### Medium
@@ -32,10 +30,7 @@ Next IDs: Q012 · S001 · W017 · D011 · T001 · B002 · L004 · R001
 - [ ] (Light Sean) W012 Template migration v1.2 → v1.4, T1–T4 (review section 2; skill repo-migration: Sean approves the change list and runs the owner test) — done when: dependencies.json, version lines, bootstrap v1.3, test section names, all tests pass
 ### Low
 - [ ] (Light Sean) W013 Release: run fcn_DebugTools_testRepoForRelease (hours, offline), README release notes, then Sean makes the GitHub release — done when: Sean has made the release
-- [ ] (Offline) W003 Waiting on _Kit: REQ_PlotRoad_W003 (merge-request wording; missing zzGit.m) — done when: Done receipt checked — links: L001, D006
-- [ ] (Offline) W004 Waiting on _Kit: REQ_PlotRoad_W004 (withdraws item 1 of REQ_PlotRoad_W003) — done when: receipt checked — links: D006
 - [ ] (Offline) W015 Waiting on _Kit: REQ_PlotRoad_W015 (matlab-from-claude: start test MATLAB with -noFigureWindows; B001) — done when: Done receipt checked — links: B001, D010
-- [ ] (Offline) W005 Waiting on _Kit: REQ_PlotRoad_W005 (force-push deny rules; kit-wide rule for GitHub Desktop's git.exe) — done when: Done receipt checked — links: D007
 ### Someday
 - [ ] (Heavy Sean) W014 plotHeadTailXY/LL: make figNum optional and last, like every other function (review A3, interface change) — done when: every caller in this and other repos listed and moved
 - [ ] (Heavy Sean) SD010 rename plotRoad → PlotRoad, SD011 Name=Value both-form functions (kit's someday list; listed here for sight only)
@@ -72,4 +67,8 @@ Next IDs: Q012 · S001 · W017 · D011 · T001 · B002 · L004 · R001
 - L003 (Sean, 2026-12-08 16:08) "In priority list, after each box and before the W item listing, please indicate if the item can be run offline, with little input from Sean, or significant Sean input. For example (box) (Offline) WNNN <description>" Done here as (Offline) / (Light Sean) / (Heavy Sean), key under the Priorities heading. → proposed layer: global (Docs and state, "The priorities list") and the kit's work_queue template
 
 ## Done (last two weeks)
+*Finished items, newest first.*
+- 2026-12-09 02:01 W003, W004, W005 closed: the kit's Done receipts checked in the installed files (git-workflow SKILL.md has "Files changed tab" and "where the repo has one"; user settings.json denies `git push * --force*` in both forms). Kit commit d648959.
+- 2026-12-08 W006 Review all PlotRoad code, tests and README: Documents/Documentation_PlotRoad_review_2026-12-08.md — links: Q005
+- 2026-12-08 W001 Commit the kit setup files on a claude/ branch: 18da2f7, merged by Sean (origin/main 0a2786f) — links: Q001, D002
 - 2026-12-08 Project set up from Claude_BrennanStarterKit (core, matlab).
