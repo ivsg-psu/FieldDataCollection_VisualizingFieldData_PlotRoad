@@ -63,6 +63,13 @@ function h_geoplot = fcn_plotRoad_plotLL(varargin)
 % 
 % 2025_11_01 - Aneesh Batchu
 % - Added MAX_NARGIN option to the function
+%
+% 2026_12_09 by S. Brennan, drafted with Claude
+% - LLdata is checked: numbers with at least 2 columns, else the error
+%   fcn_plotRoad_plotLL:badLLdata. Before, bad data failed inside geoplot (A9)
+% - Fast mode (figNum = -1) plots nothing and opens no figure; before, it
+%   cleared figNum and opened a new figure to plot in (A9)
+% - set(...,'MapCenter') names the map axes instead of gca (MUST 11, M1)
 
 % TO-DO:
 % 
@@ -120,14 +127,12 @@ if 0 == flag_max_speed
         narginchk(0,MAX_NARGIN);
 
     end
-else
-    figNum = [];
 end
 
 % Check for empty inputs - this just initializes the plot
 % Default is to NOT make a new plot, which will clear the plot and start a new plot
-flag_make_new_plot = 0; 
-if 0 == nargin || 1==flag_max_speed
+flag_make_new_plot = 0;
+if 0 == nargin
     flag_make_new_plot = 1;
 end
 
@@ -145,6 +150,15 @@ if 1 <= nargin
     else
         % No data is given - must be a new plot
         flag_make_new_plot = 1;
+    end
+end
+
+% Check the LLdata input: numbers, with latitude and longitude in the
+% first two columns (more columns are allowed, as the header says)
+if (0==flag_max_speed) && (1==flag_check_inputs) && ~isempty(dataToPlot)
+    if ~isnumeric(dataToPlot) || size(dataToPlot,2)<2
+        error('fcn_plotRoad_plotLL:badLLdata', ...
+            'LLdata must be numbers with at least 2 columns [Latitude Longitude]; got %d column(s).', size(dataToPlot,2));
     end
 end
 
@@ -173,8 +187,13 @@ if 2 <= nargin
 end
 
 
-% Default is to make a plot - this starts the plotting process
+% Default is to make a plot - this starts the plotting process. In fast
+% mode (figNum = -1) nothing is plotted and no figure is opened.
 flag_do_plots = 1;
+if 1==flag_max_speed
+    flag_do_plots = 0;
+    flag_make_new_plot = 0;
+end
 figNum = []; % Initialize the figure number to be empty
 if (0==flag_max_speed) && (3<= nargin)
     temp = varargin{end};
@@ -280,7 +299,8 @@ if flag_do_plots == 1
             % h_tempGeoplot = geoplot(dataToPlot(1,1)+offset_Lat, dataToPlot(1,2)+offset_Lon, '*','Color',[0 1 0],'Linewidth',3,'Markersize',10);
             h_tempGeoplot = geoplot(nan, nan, '*','Color',[0 1 0],'Linewidth',3,'Markersize',10);
             firstNotNaNIndex = find(~isnan(dataToPlot(:,1)),1);
-            set(gca,'MapCenter',dataToPlot(firstNotNaNIndex,1:2));
+            % Centre the map on the data, naming the map axes (MUST 11)
+            set(get(h_tempGeoplot,'Parent'),'MapCenter',dataToPlot(firstNotNaNIndex,1:2));
         end
 
         h_parent =  get(h_tempGeoplot,'Parent');
