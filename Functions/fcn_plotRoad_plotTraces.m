@@ -106,7 +106,18 @@ function [LLA_trace, ENU_trace, STH_trace]  = fcn_plotRoad_plotTraces(...
 % 2026_02_23 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_plotRoad_plotTraces
 %   % * Fixed bug where NaN separated values are not passed out correctly
-% 
+%
+% 2026_12_09 by S. Brennan, drafted with Claude
+% - In fcn_plotRoad_plotTraces
+%   % * input_coordinates_type may be given in any case ('enu'); an unknown
+%   %   % type now gives a clear error. Before, it stopped with
+%   %   % "Unrecognized ... LLA_positions_cell_array" (A5)
+%   % * Fast mode (last input = -1) no longer plots; before, it passed -1
+%   %   % on as a figure number and stopped with an error (A6, fast part)
+%   % * Internal convertSTtoXY and convertENUtoSTH: input checks run in
+%   %   % normal mode, not only in fast mode; one figure-number block
+%   %   % instead of two; fast mode tests nargin==3, not 12 (A7, A8)
+%   % * Comments: [1 0 1] is magenta (H8); function name case (H9)
 
 % TO-DO:
 % 
@@ -173,7 +184,7 @@ end
 % Does user want to specify plotFormat?
 
 % Set defaults
-plotFormat.Color = [1 0 1]; % Default is cyan
+plotFormat.Color = [1 0 1]; % Default is magenta
 plotFormat.Marker = '.';
 plotFormat.MarkerSize = 10;
 plotFormat.LineStyle = '-';
@@ -208,7 +219,12 @@ if 5 <= nargin
     end
 end
 
+% Plot unless in fast mode (last input = -1). In fast mode only the
+% outputs are computed.
 flag_do_plots = 1;
+if 1==flag_max_speed
+    flag_do_plots = 0;
+end
 
 % Does user want to specify LLA_figNum?
 LLA_figNum = []; % Default
@@ -276,6 +292,10 @@ LLA_trace = [];
 ENU_trace =[];
 STH_trace = [];
 
+% The coordinate type may be given in any case ('enu', "ENU"); compare it
+% as an upper-case string
+input_coordinates_type = upper(string(input_coordinates_type));
+
 % if given trace_coordinates are LLA coordinates
 if input_coordinates_type == "LLA"
 
@@ -334,6 +354,9 @@ elseif input_coordinates_type == "STH"
         fcn_INTERNAL_prepDataForOutput(ENU_trace_3_cols,LLA_data_with_nan);
     LLA_trace = fcn_INTERNAL_collapseCellToVector(LLA_positions_cell_array', 1);
 
+else
+    error('fcn_plotRoad_plotTraces:unknownCoordinateType', ...
+        'input_coordinates_type must be "LLA", "ENU" or "STH"; got "%s".', input_coordinates_type);
 end
 
 
@@ -363,7 +386,7 @@ if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
 
-end % Ends main function for fcn_PLOTROAD_plotTraces
+end % Ends main function for fcn_plotRoad_plotTraces
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -588,45 +611,29 @@ end
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-if flag_max_speed == 1
-    % Are there the right number of inputs?
-    narginchk(2,3);
-
-end
-
-% Tell user where we are
-if flag_do_debug
-    st = dbstack; %#ok<*UNRCH>
-    fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
-end
-
-
-flag_do_plots = 0; % Default to not plot
-figNum = []; % Initialize the figure number to be empty
-if 3 == nargin
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp;
-        flag_do_plots = 1;
-    else 
-        % An empty figure number is given by user, so do not plot anything
+if 0 == flag_max_speed
+    if flag_check_inputs == 1
+        % Are there the right number of inputs?
+        narginchk(2,3);
     end
 end
 
-% Setup figures if there is debugging
-if flag_do_debug
-    fig_debug = 9999; 
-else
-    fig_debug = []; %#ok<*NASGU>
-end
-
+% Does user want to specify figNum?
 flag_do_plots = 0;
+figNum = []; % Initialize the figure number to be empty
 if (0==flag_max_speed) && (3<= nargin)
     temp = varargin{end};
     if ~isempty(temp)
         figNum = temp;
         flag_do_plots = 1;
     end
+end
+
+% Setup figures if there is debugging
+if flag_do_debug
+    fig_debug = 9999;
+else
+    fig_debug = []; %#ok<*NASGU>
 end
 %% Write main code for plotting
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -750,7 +757,7 @@ function STH_points = fcn_INTERNAL_convertENUtoSTH(ENU_points,v_unit,varargin)
 % argument (varargin) is given a number of -1, which is not a valid figure
 % number.
 flag_max_speed = 0;
-if (nargin==12 && isequal(varargin{end},-1))
+if (nargin==3 && isequal(varargin{end},-1))
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -788,45 +795,29 @@ end
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-if flag_max_speed == 1
-    % Are there the right number of inputs?
-    narginchk(2,3);
-
-end
-
-% Tell user where we are
-if flag_do_debug
-    st = dbstack; %#ok<*UNRCH>
-    fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
-end
-
-
-flag_do_plots = 0; % Default to not plot
-figNum = []; % Initialize the figure number to be empty
-if 3 == nargin
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp;
-        flag_do_plots = 1;
-    else 
-        % An empty figure number is given by user, so do not plot anything
+if 0 == flag_max_speed
+    if flag_check_inputs == 1
+        % Are there the right number of inputs?
+        narginchk(2,3);
     end
 end
 
-% Setup figures if there is debugging
-if flag_do_debug
-    fig_debug = 9999; 
-else
-    fig_debug = []; %#ok<*NASGU>
-end
-
+% Does user want to specify figNum?
 flag_do_plots = 0;
+figNum = []; % Initialize the figure number to be empty
 if (0==flag_max_speed) && (3<= nargin)
     temp = varargin{end};
     if ~isempty(temp)
         figNum = temp;
         flag_do_plots = 1;
     end
+end
+
+% Setup figures if there is debugging
+if flag_do_debug
+    fig_debug = 9999;
+else
+    fig_debug = []; %#ok<*NASGU>
 end
 
 

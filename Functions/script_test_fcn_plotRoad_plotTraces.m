@@ -35,6 +35,12 @@
 % 2026_02_23 by Sean Brennan, sbrennan@psu.edu, sbrennan@psu.edu
 % - In script_test_fcn_plotRoad_plotTraces
 %   % * Added test cases for NaN separated values
+%
+% 2026_12_09 by S. Brennan, drafted with Claude
+% - In script_test_fcn_plotRoad_plotTraces
+%   % * Added TEST cases 20012 (lower-case coordinate type) and 20013
+%   %   % (unknown type gives a clear error), bug A5
+%   % * Added FAST case 80001 (last input -1: outputs only, no plot), A6
 
 % TO-DO:
 % 
@@ -1009,6 +1015,56 @@ end
 % Make sure plot opened up
 assert(isequaln(get(gcf,'Number'),figNum));
 
+%% Test case: coordinate type in lower case ('enu') works like "ENU"
+% Bug A5 (review of 2026-12-08): the coordinate type was never checked, so
+% anything but exactly "LLA", "ENU" or "STH" fell through every branch and
+% the call stopped with "Unrecognized ... LLA_positions_cell_array".
+
+figNum = 20012;
+titleString = sprintf('Test case: coordinate type in lower case works like upper case');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% A short piece of the outer lane marker trace, in ENU
+Trace_coordinates = 1.0e+02 * [
+-0.681049494040000  -1.444101004200000   0.225959982543000
+-0.635840916402000  -1.480360972130000   0.225959615156000
+-0.591458020164000  -1.513620272760000   0.225949259327000
+-0.526826099435000  -1.557355626820000   0.226468769561000
+];
+
+% The same call twice: type given in upper case, then in lower case
+[LLA_upper, ENU_upper, STH_upper] = fcn_plotRoad_plotTraces(...
+    Trace_coordinates, "ENU", ([]), ([]), ([]), ([]), (figNum), ([]));
+[LLA_lower, ENU_lower, STH_lower] = fcn_plotRoad_plotTraces(...
+    Trace_coordinates, 'enu', ([]), ([]), ([]), ([]), (figNum), ([]));
+
+% Same results both ways
+assert(isequaln(LLA_upper, LLA_lower));
+assert(isequaln(ENU_upper, ENU_lower));
+assert(isequaln(STH_upper, STH_lower));
+
+%% Test case: an unknown coordinate type gives a clear error
+% Bug A5 (review of 2026-12-08), second part: say what is wrong.
+
+figNum = 20013;
+titleString = sprintf('Test case: an unknown coordinate type gives a clear error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+Trace_coordinates = 1.0e+02 * [
+-0.681049494040000  -1.444101004200000   0.225959982543000
+-0.635840916402000  -1.480360972130000   0.225959615156000
+];
+
+errorID = '';
+try
+    fcn_plotRoad_plotTraces(Trace_coordinates, "XYZ");
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'fcn_plotRoad_plotTraces:unknownCoordinateType'));
+close all;
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1027,8 +1083,33 @@ assert(isequaln(get(gcf,'Number'),figNum));
 
 close all;
 fprintf(1,'Figure: 8XXXXXX: TEST mode cases\n');
-fprintf(1, 'Plot function - No fast mode tests.\n')
-% NOTHING to test - plot requires figNum input
+
+%% FAST case: last figure number = -1, nothing is plotted
+% Bug A6, fast-mode part (review of 2026-12-08): with the last input set
+% to -1 the function still plotted (into its default figure 678532).
+
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, STH_figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+Trace_coordinates = 1.0e+02 * [
+-0.681049494040000  -1.444101004200000   0.225959982543000
+-0.635840916402000  -1.480360972130000   0.225959615156000
+-0.591458020164000  -1.513620272760000   0.225949259327000
+-0.526826099435000  -1.557355626820000   0.226468769561000
+];
+
+% Test the function in fast mode: all 8 inputs, the last one -1
+[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(...
+    Trace_coordinates, "ENU", ([]), ([]), ([]), ([]), ([]), (-1));
+
+% The outputs are still computed
+assert(isequaln(ENU_trace, Trace_coordinates));
+assert(size(LLA_trace,1)==size(Trace_coordinates,1));
+assert(size(STH_trace,1)==size(Trace_coordinates,1));
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
 
 
 %% BUG cases
