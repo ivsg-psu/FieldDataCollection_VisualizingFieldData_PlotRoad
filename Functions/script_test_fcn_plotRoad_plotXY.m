@@ -13,6 +13,9 @@
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Added a test case with NaNs in the input data
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Added TEST case 20004: plotFormat given, figNum left out (bug A14)
 
 % TO-DO:
 % 
@@ -167,6 +170,30 @@ title(sprintf('Example %.0d: showing  color numbers',figNum), 'Interpreter','non
 
 % Check results
 assert(ishandle(h_plot));
+
+%% Test case: plotFormat given, figNum left out
+% Bug A14 (found 2026-12-09): the function took the last input as the figure
+% number whenever there were 2 inputs, so a plotFormat given without a
+% figNum was used as a figure number and the call stopped with an error.
+
+figNum = 20004;
+titleString = sprintf('Test case: plotFormat given, figNum left out');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+close all;
+
+time = linspace(0,10,100)';
+XYdata = [time sin(time)];
+
+% Test the function, with no figNum
+plotFormat = 'b-';
+h_plot = fcn_plotRoad_plotXY(XYdata, (plotFormat));
+
+% Check results: nothing plotted, so the handle stays at its starting value
+assert(isequal(h_plot,0));
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

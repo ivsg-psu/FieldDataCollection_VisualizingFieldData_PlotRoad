@@ -15,6 +15,12 @@ Next IDs: Q011 · S001 · W017 · D011 · T001 · B002 · L004 · R001
 - [x] ~~(Offline) W006 Review all PlotRoad code, tests and README — done 2026-12-08: Documents/Documentation_PlotRoad_review_2026-12-08.md — links: Q005~~
 - [ ] (Light Sean) W002 Fill in CLAUDE.md placeholders from README.md — done when: Sean merges claude/2026-12-08-plotroad-claudemd-fillins (pushed, c2c45e8); placeholders filled 16:14 (Never open: none; LargeData backup: not yet), D009 — links: Q001, D002, D006, D009
 - [ ] (Offline) W007 Fix argument bugs A1–A13 (review section 3), each with a failing test case first — done when: every fix has its test case and the function's test script passes in a hidden run — links: Q005
+  - Done 2026-12-09: A1, A2, H1 (calcLaneBoundingBox, ce95acd; A1 was worse than the review said: a call with only the two required inputs errored). A14–A17, H5, H6 (below).
+  - New findings 2026-12-09 (not yet in the review file, which waits for Sean's DONE EDITING):
+    - A14–A17 (fixed): plotXY, plotXYZ, plotXYI, plotXYZI read figNum (and, in the I versions, colorMap) from inputs that were not given, so calls without figNum, or with only the data, errored.
+    - A18: plotXY.m:128-134 wraps the input check in try/catch with `disp('stop here'); error;`, which hides the check's message.
+    - A19: plotXYI.m:172, plotXYZI.m:208 `colormap(name)` opens a figure even when nothing is plotted (also in fast mode).
+    - A20: plotXYI.m:220-224, plotXYZI.m:256-260 default colour via `get(gca,…)` opens a figure (MUST 11 spirit); with a plotFormat that has no Color and no colorMap, `colors` is undefined (to confirm by test).
 - [ ] (Offline) W008 MUST 11: name the axes in set calls, M1–M3 (and M4 in the same files) (review section 4) — done when: no set(gca,…) left in Functions/, tests pass — links: Q005
 - [ ] (Offline) W016 script_test_fcn_plotRoad_calcLaneBoundaries.m:1256 re-saves Data/SampleCV2XData.mat on every run (input data changed by a test; shows as modified in git) — done when: the test no longer writes into Data/ and the .mat is back to its committed copy (Sean restores it in GitHub Desktop, Discard changes, or Claude asks)
 ### Medium

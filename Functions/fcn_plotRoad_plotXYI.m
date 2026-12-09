@@ -75,6 +75,11 @@ function [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, varargin)
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Modified debug options to handle NaNs in the inputs
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - The colorMap input is read only when it is given (the 3rd input), and
+%   figNum only when it is given (the 4th). Before, a call with only
+%   XYIdata, or with no figNum, stopped with an error (A15)
 
 % TO-DO:
 % 
@@ -164,7 +169,7 @@ end
 
 % Does user want to specify colorMapStringOrMatrixToUse?
 colorMapStringOrMatrixToUse = [];
-if (1<=nargin)
+if (3<=nargin)
     temp = varargin{2};
     if ~isempty(temp)
         colorMapStringOrMatrixToUse = temp;
@@ -176,7 +181,7 @@ end
 
 % Does user want to specify figNum?
 flag_do_plots = 0;
-if (0==flag_max_speed) &&  (2<=nargin)
+if (0==flag_max_speed) &&  (MAX_NARGIN<=nargin)
     temp = varargin{end};
     if ~isempty(temp)
         figNum = temp;

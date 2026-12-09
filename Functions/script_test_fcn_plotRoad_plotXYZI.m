@@ -13,6 +13,9 @@
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Added a test case with NaNs in the input data
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Added TEST case 20009: optional inputs left out (bug A17)
 
 % TO-DO:
 % 
@@ -307,6 +310,37 @@ title(sprintf('Example %.0d: showing user-defined color to produce colormap',fig
 
 % Check results
 assert(all(ishandle(h_plot(:))));
+
+%% Test case: Optional inputs left out
+% Bug A17 (found 2026-12-09): the function read the colorMap input (the 3rd)
+% whenever there was 1 input or more, and the figure number whenever there
+% were 2 or more. So a call with only XYZIdata, or without figNum, stopped
+% with an error.
+
+figNum = 20009;
+titleString = sprintf('Test case: Optional inputs left out');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYZIdata = [time sin(time) 1/25*(time-5).^2  cos(time)];
+
+% Only the data: no error (the default color comes from the current axes)
+[h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYZI(XYZIdata);
+assert(iscell(indiciesInEachPlot));
+close all;
+
+% Data and plotFormat, no colorMap and no figNum: nothing plotted
+plotFormat = 'r';
+[h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYZI(XYZIdata, (plotFormat));
+assert(all(isnan(h_plot)));
+assert(isempty(findall(groot,'Type','figure')));
+
+% Data, plotFormat and a colorMap matrix, no figNum: nothing plotted
+colorMapMatrix = hot(10);
+[h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYZI(XYZIdata, (plotFormat), (colorMapMatrix));
+assert(all(isnan(h_plot)));
+assert(isempty(findall(groot,'Type','figure')));
 
 
 %% Fast Mode Tests
