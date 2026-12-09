@@ -329,73 +329,52 @@ assert(ishandle(h_geoplot));
 
 close all;
 fprintf(1,'Figure: 8XXXXXX: TEST mode cases\n');
-fprintf(1, 'Plot function - No fast mode tests\n')
 
-%% Basic example - NO FIGURE
-% 
-% figNum = 80001;
-% fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Basic example - NO FIGURE
-% 
-% figNum = 80002;
-% fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
-% 
-% figNum = 80003;
-% fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% Niterations = 100;
-% 
-% % Do calculation without pre-calculation
-% tic;
-% for ith_test = 1:Niterations
-% 
-% 
-% 
-% end
-% slow_method = toc;
-% 
-% % Do calculation with pre-calculation, FAST_MODE on
-% tic;
-% 
-% for ith_test = 1:Niterations
-% 
-% 
-% 
-% end
-% fast_method = toc;
-% 
-% 
-% % Plot results as bar chart
-% figure(373737);
-% clf;
-% hold on;
-% 
-% X = categorical({'Normal mode','Fast mode'});
-% X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
-% Y = [slow_method fast_method ]*1000/Niterations;
-% bar(X,Y)
-% ylabel('Execution time (Milliseconds)')
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
+%% FAST case: empty figNum, nothing is plotted
+% Bug A4 (review of 2026-12-08): the function always set flag_do_plots = 1,
+% so with no figure number it still called plotLL, which opened a figure.
+
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+figure(figNum); close(figNum);
+
+% Fill in data (columns: longitude, latitude, altitude; rearranged below)
+data3 = [
+    -77.83108116099999,40.86426763900005,0
+    -77.83098509099995,40.86432365200005,0
+    -77.83093857199998,40.86435301300003,0
+    -77.83087253399998,40.86439877000004,0
+    -77.83080882499996,40.86444684500003,0];
+LLdata = [data3(:,2), data3(:,1), data3(:,3)];
+
+% Test the function: no figure number given (empty)
+fcn_plotRoad_plotHeadTailLL(LLdata, []);
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
+
+%% FAST case: figNum = -1, fastest mode, nothing is plotted
+% Bug A3 (review of 2026-12-08): fast mode was tested on the last input
+% (plotFormat), not on figNum, so figNum = -1 never turned it on.
+
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+% Fill in data (columns: longitude, latitude, altitude; rearranged below)
+data3 = [
+    -77.83108116099999,40.86426763900005,0
+    -77.83098509099995,40.86432365200005,0
+    -77.83093857199998,40.86435301300003,0
+    -77.83087253399998,40.86439877000004,0
+    -77.83080882499996,40.86444684500003,0];
+LLdata = [data3(:,2), data3(:,1), data3(:,3)];
+
+% Test the function in fast mode
+fcn_plotRoad_plotHeadTailLL(LLdata, -1);
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
