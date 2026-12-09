@@ -20,8 +20,10 @@ Next IDs: Q012 · S001 · W017 · D011 · T001 · B002 · L004 · R001
     - A14–A17 (fixed): plotXY, plotXYZ, plotXYI, plotXYZI read figNum (and, in the I versions, colorMap) from inputs that were not given, so calls without figNum, or with only the data, errored.
     - A18: plotXY.m:128-134 wraps the input check in try/catch with `disp('stop here'); error;`, which hides the check's message.
     - A19: plotXYI.m:172, plotXYZI.m:208 `colormap(name)` opens a figure even when nothing is plotted (also in fast mode).
-    - A20: plotXYI.m:220-224, plotXYZI.m:256-260 default colour via `get(gca,…)` opens a figure (MUST 11 spirit); with a plotFormat that has no Color and no colorMap, `colors` is undefined (to confirm by test).
+    - A20: plotXYI.m:220-224, plotXYZI.m:256-260 default colour via `get(gca,…)` opens a figure (MUST 11 spirit); with a plotFormat that has no Color and no colorMap, `colors` is undefined (confirmed by test, fixed). A19 and A20 also in plotLLCircle and plotLLI (fixed).
+    - A21 (fixed): plotLLCircle and plotLLI with no plotFormat, plotting into a figure that already holds a plot, stopped with "Unrecognized … flag_make_new_plot".
 - [ ] (Offline) W008 MUST 11: name the axes in set calls, M1–M3 (and M4 in the same files) (review section 4) — done when: no set(gca,…) left in Functions/, tests pass — links: Q005
+  - Done 2026-12-09: M1 (plotLL), M2 (plotLLCircle), M3 (plotTraceXY); M4 in plotLLCircle, plotLLI, plotXYI, plotXYZI (with A20). Only commented-out set(gca,…) lines remain. M4 left (SHOULD, other files): reduceColorMap colormap(gca,…), zoomToRegion h_axis = gca, plotLL temp_fig_handle, plotTraceLL.
 - [ ] (Offline) W016 script_test_fcn_plotRoad_calcLaneBoundaries.m:1256 re-saves Data/SampleCV2XData.mat on every run (input data changed by a test; shows as modified in git) — done when: the test no longer writes into Data/ and the .mat is back to its committed copy (Sean restores it in GitHub Desktop, Discard changes, or Claude asks)
 ### Medium
 - [ ] (Offline) W009 Missing test sections X1–X6: FAST cases in 10 scripts, TEST cases in calcLaneBoundingBox, unique figure numbers (review section 5) — done when: every test script has DEMO, TEST, FAST, BUG and fail sections, and passes

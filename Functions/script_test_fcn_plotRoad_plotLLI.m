@@ -12,6 +12,10 @@
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Added a test case with NaNs in the input data
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Added TEST case 20005 (defaults into a figure with a plot, A21) and
+%   20006 (no figure opens when nothing is plotted, A19, A20)
 
 % TO-DO:
 % 
@@ -409,6 +413,47 @@ for ith_handle = 1:length(h_plot)
     NumInPlot = length(dataPlotted);
     assert(isequal(NumInPlot,length(indiciesInEachPlot{ith_handle})));
 end
+
+%% Test case: defaults into a figure that already has a plot
+% Bug A21 (found 2026-12-09): with no plotFormat, plotting into a figure
+% that already held a plot stopped with "Unrecognized function or variable
+% 'flag_make_new_plot'".
+
+figNum = 20005;
+titleString = sprintf('Test case: defaults into a figure that already has a plot');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+LLIdata = [40.8643 -77.8311 0; 40.8644 -77.8309 0.5; 40.8645 -77.8307 1];
+
+% Plot once into the empty figure, then again into the same figure
+fcn_plotRoad_plotLLI(LLIdata, ([]), ([]), (figNum));
+h_plot = fcn_plotRoad_plotLLI(LLIdata, ([]), ([]), (figNum));
+
+% The second plot was made, in the same map axes as the first
+assert(all(ishandle(h_plot(~isnan(h_plot)))));
+assert(1==length(findobj(figNum,'Type','geoaxes')));
+close all;
+
+%% Test case: no figure opens when nothing is plotted
+% Bugs A19, A20 in this function (found 2026-12-09): the default color was
+% read with gcf/gca, and a colorMap name was looked up with colormap(name);
+% both open a figure even when no figNum is given.
+
+figNum = 20006;
+titleString = sprintf('Test case: no figure opens when nothing is plotted');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+close all;
+
+LLIdata = [40.8643 -77.8311 0; 40.8644 -77.8309 0.5; 40.8645 -77.8307 1];
+
+% Only the data
+fcn_plotRoad_plotLLI(LLIdata);
+assert(isempty(findall(groot,'Type','figure')));
+
+% A colorMap given by name
+fcn_plotRoad_plotLLI(LLIdata, ('r'), ('hot'));
+assert(isempty(findall(groot,'Type','figure')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

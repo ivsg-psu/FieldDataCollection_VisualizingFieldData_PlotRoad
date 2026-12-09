@@ -1,6 +1,6 @@
 %% script_test_fcn_plotRoad_plotLLCircle
 % This is a script to exercise the function:
-% fcn_plotRoad_calcLaneBoundaries.m
+% fcn_plotRoad_plotLLCircle.m
 % This function was written on 2024_08_15 by S. Brennan, sbrennan@psu.edu
 
 % REVISION HISTORY:
@@ -10,6 +10,11 @@
 % 
 % 2025_11_01 - Aneesh Batchu
 % - Updated the script to the latest format
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Added TEST case 20006 (defaults into a figure with a plot, A21) and
+%   20007 (no figure opens when nothing is plotted, A19, A20)
+% - Header names this script's own function
 
 % TO-DO:
 % 
@@ -465,6 +470,48 @@ if 1==1
     end
 end
 
+%% Test case: defaults into a figure that already has a plot
+% Bug A21 (found 2026-12-09): with no plotFormat, a second circle plotted
+% into a figure that already held a plot stopped with "Unrecognized
+% function or variable 'flag_make_new_plot'".
+
+figNum = 20006;
+titleString = sprintf('Test case: defaults into a figure that already has a plot');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+LLcenter = [40.43073, -79.87261, 0];
+
+% First circle into the empty figure, then a second one into the same figure
+fcn_plotRoad_plotLLCircle(LLcenter, 1000, ([]), ([]), ([]), (figNum));
+h_geoplot = fcn_plotRoad_plotLLCircle(LLcenter, 500, ([]), ([]), ([]), (figNum));
+
+% The second circle was plotted, in the same map axes as the first
+assert(all(ishandle(h_geoplot(:))));
+assert(isequal(ancestor(h_geoplot(1),'figure'), figure(figNum)));
+assert(1==length(findobj(figNum,'Type','geoaxes')));
+close all;
+
+%% Test case: no figure opens when nothing is plotted
+% Bugs A19, A20 in this function (found 2026-12-09): the default color was
+% read with gca, and a colorMap name was looked up with colormap(name);
+% both open a figure even when no figNum is given.
+
+figNum = 20007;
+titleString = sprintf('Test case: no figure opens when nothing is plotted');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+close all;
+
+LLcenter = [40.43073, -79.87261, 0];
+
+% Only the required inputs
+[~, AllLatData] = fcn_plotRoad_plotLLCircle(LLcenter, 1000);
+assert(isempty(findall(groot,'Type','figure')));
+assert(~isempty(AllLatData));
+
+% A colorMap given by name
+fcn_plotRoad_plotLLCircle(LLcenter, 1000, ([]), ('hot'), (16));
+assert(isempty(findall(groot,'Type','figure')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

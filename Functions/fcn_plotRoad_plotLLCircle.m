@@ -98,6 +98,14 @@ function [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = f
 % 2026_02_03 - Sean Brennan
 % - In fcn_plotRoad_plotLLCircle
 %   % * Fixed bug where rows/cols of LLA data are swapped
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Default color: no longer read with gcf/gca, which opened a figure even
+%   when nothing was plotted (A20) and stopped with "Unrecognized ...
+%   flag_make_new_plot" when the figure already had a plot (A21)
+% - A colorMap given by name is looked up without colormap(), which
+%   opened a figure (A19)
+% - set(...,'MapCenter') names the map axes instead of gca (MUST 11, M2)
 
 % TO-DO:
 % 
@@ -199,8 +207,11 @@ if (4<=nargin)
     temp = varargin{2};
     if ~isempty(temp)
         colorMapStringOrMatrixToUse = temp;
-        if ischar(colorMapStringOrMatrixToUse)
-            colorMapStringOrMatrixToUse = colormap(colorMapStringOrMatrixToUse);
+        if ischar(colorMapStringOrMatrixToUse) || isstring(colorMapStringOrMatrixToUse)
+            % Look up the colormap by its function name (hot, turbo, ...),
+            % 256 colors. colormap(name) is not used: it opens a figure
+            % even when nothing is plotted (A19).
+            colorMapStringOrMatrixToUse = feval(char(colorMapStringOrMatrixToUse), 256);
         end
         flag_plot_many_colors = 1;
     end
@@ -242,19 +253,17 @@ if isempty(colorMapStringOrMatrixToUse)
     if isfield(plotFormat,'Color')
         colorToScale = plotFormat.Color;
     else
-        % Find the next color
-        if isempty(plotFormat)
-            % Is the figure clear?
-            temp_fig_handle = gcf;
-            if isempty(temp_fig_handle.Children)
-                flag_make_new_plot = 1;
-            end
-            colors = get(gca,'ColorOrder');
-            index  = get(gca,'ColorOrderIndex');
-
-            % Clear the figure again?
-            if flag_make_new_plot
-                clf;
+        % Find the next color: from the target figure's axes if they
+        % already exist, else MATLAB's first default color. gcf and gca are
+        % not used: they open a figure even when nothing is plotted (A20),
+        % and the old code stopped when the figure already had a plot (A21)
+        colors = get(groot,'DefaultAxesColorOrder');
+        index  = 1;
+        if 1==flag_do_plots && ishghandle(figNum)
+            existingAxes = get(figNum,'CurrentAxes');
+            if ~isempty(existingAxes) && isprop(existingAxes,'ColorOrderIndex')
+                colors = get(existingAxes,'ColorOrder');
+                index  = get(existingAxes,'ColorOrderIndex');
             end
         end
         colorToScale = colors(index,:);
@@ -380,7 +389,7 @@ if flag_do_plots
 
     % Center plot on circle center
     h_geoplot = fcn_plotRoad_plotLL((LLcenter(1,1:2)), (plotFormat), (figNum));
-    set(gca,'MapCenter',LLcenter(1,1:2));
+    set(ancestor(h_geoplot,'geoaxes'),'MapCenter',LLcenter(1,1:2));
 
     for ith_color = Rcolors:-1:1
 
