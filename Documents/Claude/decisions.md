@@ -59,3 +59,8 @@ Q005: A (fix the argument bugs first, each with a failing test first). Q007: A (
 Then: "After answers are submitted, please work through the options going from high to low in task ordering. Please create commits as appropriate by topic, but hold off on the merge request until hitting either a blocking item or finishing."
 Why: recommended options.
 Affects: CLAUDE.md (Never open, Git), W007 onward.
+
+## D010 · between 2026-12-08 16:17 and 2026-12-09 00:58 ET (answer times not read from a clock) · Sean Brennan
+After "Test plots are bleeding through into user visibility." (16:17, B001): Q009 "A: Run it now" (a one-figure check of MATLAB's -noFigureWindows option); Q010 "C: Wasn't watching"; Q010b "A: Nothing appeared" after a 5-second hold. Claude's test MATLAB is always started with -noFigureWindows: `matlab -batch "claudeRun_<what>" -noFigureWindows -sd "<Project_PlotRoad>\scratch"`.  ← Q009, Q010, B001
+Why: PlotRoad's functions call figure(n) on a figure that already exists, which shows a hidden figure; DefaultFigureVisible 'off' cannot stop that. The command still fits the kit's pre-approved rule `matlab -batch "claudeRun_*`.
+Affects: every MATLAB test run by Claude; kit request REQ_PlotRoad_W015 (skill matlab-from-claude).

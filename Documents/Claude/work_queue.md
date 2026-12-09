@@ -1,5 +1,5 @@
 # Work queue: PlotRoad   (updated 2026-12-08)
-Next IDs: Q009 · S001 · W015 · D010 · T001 · B001 · L004 · R001
+Next IDs: Q011 · S001 · W017 · D011 · T001 · B002 · L004 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
@@ -16,6 +16,7 @@ Next IDs: Q009 · S001 · W015 · D010 · T001 · B001 · L004 · R001
 - [ ] (Light Sean) W002 Fill in CLAUDE.md placeholders from README.md — done when: Sean merges claude/2026-12-08-plotroad-claudemd-fillins (pushed, c2c45e8); placeholders filled 16:14 (Never open: none; LargeData backup: not yet), D009 — links: Q001, D002, D006, D009
 - [ ] (Offline) W007 Fix argument bugs A1–A13 (review section 3), each with a failing test case first — done when: every fix has its test case and the function's test script passes in a hidden run — links: Q005
 - [ ] (Offline) W008 MUST 11: name the axes in set calls, M1–M3 (and M4 in the same files) (review section 4) — done when: no set(gca,…) left in Functions/, tests pass — links: Q005
+- [ ] (Offline) W016 script_test_fcn_plotRoad_calcLaneBoundaries.m:1256 re-saves Data/SampleCV2XData.mat on every run (input data changed by a test; shows as modified in git) — done when: the test no longer writes into Data/ and the .mat is back to its committed copy (Sean restores it in GitHub Desktop, Discard changes, or Claude asks)
 ### Medium
 - [ ] (Offline) W009 Missing test sections X1–X6: FAST cases in 10 scripts, TEST cases in calcLaneBoundingBox, unique figure numbers (review section 5) — done when: every test script has DEMO, TEST, FAST, BUG and fail sections, and passes
 - [ ] (Light Sean) W010 README fixes R1–R10 (review section 6); Sean looks at the two new GIFs — done when: every function documented, FORMAT lines match the headers, no broken image or link
@@ -25,6 +26,7 @@ Next IDs: Q009 · S001 · W015 · D010 · T001 · B001 · L004 · R001
 - [ ] (Light Sean) W013 Release: run fcn_DebugTools_testRepoForRelease (hours, offline), README release notes, then Sean makes the GitHub release — done when: Sean has made the release
 - [ ] (Offline) W003 Waiting on _Kit: REQ_PlotRoad_W003 (merge-request wording; missing zzGit.m) — done when: Done receipt checked — links: L001, D006
 - [ ] (Offline) W004 Waiting on _Kit: REQ_PlotRoad_W004 (withdraws item 1 of REQ_PlotRoad_W003) — done when: receipt checked — links: D006
+- [ ] (Offline) W015 Waiting on _Kit: REQ_PlotRoad_W015 (matlab-from-claude: start test MATLAB with -noFigureWindows; B001) — done when: Done receipt checked — links: B001, D010
 - [ ] (Offline) W005 Waiting on _Kit: REQ_PlotRoad_W005 (force-push deny rules; kit-wide rule for GitHub Desktop's git.exe) — done when: Done receipt checked — links: D007
 ### Someday
 - [ ] (Heavy Sean) W014 plotHeadTailXY/LL: make figNum optional and last, like every other function (review A3, interface change) — done when: every caller in this and other repos listed and moved
@@ -45,7 +47,12 @@ Next IDs: Q009 · S001 · W015 · D010 · T001 · B001 · L004 · R001
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
-- 
+- B001 Claude's hidden test run showed figures on Sean's screen (Sean, 2026-12-08 16:17: "Test plots are bleeding through into user visibility.")
+  - Repro: `matlab -batch "claudeRun_plotRoadTests" -sd "<Project_PlotRoad>\scratch"`; the runner sets `DefaultFigureVisible` 'off', then runs the 20 test scripts.
+  - Expected: no window on Sean's screen.
+  - Actual: figures appeared. Cause (from reading the code): the functions call `figure(figNum)` on a figure that already exists (a test plots twice into one number), and `figure(n)` on a hidden figure makes it visible (skill matlab-from-claude §5). So `DefaultFigureVisible` cannot keep IVSG tests hidden.
+  - Done: run stopped (it had already finished at 16:17); its MATLAB processes exited. The three animate tests that failed with "Invalid or deleted object" may have failed because windows were closed during the run (a guess; rerun after the fix).
+  - Fixed (D010): the test MATLAB is started with `-noFigureWindows`; Sean saw no window in a 5-second check (Q010b A). Kit request REQ_PlotRoad_W015 (W015). Full rerun 2026-12-09 00:59–01:03: 20 of 20 passed (testResults_2026-12-09_0103.txt), so the three animate failures came from windows closed mid-run. Closes unless Sean saw a window during that rerun.
 
 ## Parked / Someday
 - 
