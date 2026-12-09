@@ -14,6 +14,10 @@
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Added a test case with NaNs in the input data
+%
+% 2026_12_09 by S. Brennan, drafted with Claude
+% - Second figure 20001 renumbered 20003 (figure numbers unique, X3)
+% - Added TEST case 20004: animation stays in the handles' figure (A13)
 
 % TO-DO:
 % 
@@ -288,7 +292,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 
 %% Test case: Plotting when input data contains NaNs
 
-figNum = 20001;
+figNum = 20003;
 titleString = sprintf('Test case: Plotting when input data contains NaNs');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
@@ -333,7 +337,40 @@ end
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+%% Test case: animation stays in the handles' own figure
+% Bug A13 (review of 2026-12-08): with no figNum the function used gcf, and
+% it set the axis limits on the current axes, so with another figure
+% current it drew axes into that other figure.
 
+figNum = 20004;
+titleString = sprintf('Test case: animation stays in the handles'' own figure');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+% Fill in data
+Npoints = 50;
+time = linspace(0,15,Npoints)';
+ydata = sin(time);
+
+% Plot 3 handles into figure 20004
+Ncolors = 3;
+h_plots = zeros(Ncolors,1);
+for ith_plot = 1:Ncolors
+    h_plots(ith_plot) = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([0 0 1]), (figNum));
+end
+
+% Now make a different, empty figure the current one
+otherFigNum = 20005;
+otherFigure = figure(otherFigNum); clf(otherFigure);
+
+% Animate, with no figNum given
+for timeIndex = 1:5
+    fcn_plotRoad_animateHandlesDataSlide(timeIndex, h_plots, time, ydata);
+end
+
+% The other figure must be untouched: no axes drawn into it
+assert(isempty(findobj(otherFigure,'Type','axes')));
+close all;
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

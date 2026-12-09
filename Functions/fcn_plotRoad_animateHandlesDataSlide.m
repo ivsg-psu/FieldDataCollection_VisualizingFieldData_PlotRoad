@@ -1,5 +1,5 @@
 function fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, varargin)
-%fcn_plotRoad_animateHandlesDataSlideDataSlide    animates a list of handles by data sliding
+%fcn_plotRoad_animateHandlesDataSlide    animates a list of handles by data sliding
 % 
 % This function creates an animation of handles by "sliding" data through
 % the handles. For example, assume 4 data handles are given as
@@ -31,13 +31,12 @@ function fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydat
 %      handleList: an [Mx1] array of handles to the graphic objects being
 %      turned on/off
 %      
-%      Xdata: an [MxN] matrix of the original X data for the "on" condition.
-%      If the handles contain "LatitudeData", this is filled instead of
-%      "XData".
-%      
-%      Ydata: an [MxN] matrix of the original Y data for the "on" condition.
-%      If the handles contain "LongitudeData", this is filled instead of
-%      "YData".
+%      Xdata: a [Kx1] column of X data, one row per time step, slid
+%      through the handles. If the handles contain "LatitudeData", this is
+%      the latitude.
+%
+%      Ydata: a [Kx1] column of Y data, one row per time step. If the
+%      handles contain "LongitudeData", this is the longitude.
 %      
 %      (OPTIONAL INPUTS)
 %
@@ -50,7 +49,7 @@ function fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydat
 %
 % OUTPUTS:
 %
-%      newHandleList: the updated handles
+%      (none)
 %
 % DEPENDENCIES:
 %
@@ -78,6 +77,14 @@ function fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydat
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Modified debug options to handle NaNs in the inputs
+%
+% 2026_12_09 by S. Brennan, drafted with Claude
+% - With no figNum, uses the figure holding the handles instead of gcf, and
+%   sets axis limits on the handles' own axes; before, with another figure
+%   current, axes were drawn into that other figure (A13, MUST 11 spirit)
+% - Header: Xdata, Ydata are [Kx1] columns (the code slides rows, so only
+%   one column works; the check already said so) (A12); no output; name
+%   typo in the first line
 
 % TO-DO:
 % 
@@ -175,8 +182,10 @@ if (0==flag_max_speed) &&  (MAX_NARGIN<=nargin)
     end
 end
 
+% With no figNum, use the figure that holds the handles (not gcf, which
+% may be another figure, or open a new one)
 if isempty(figNum)
-    figNum = gcf;
+    figNum = ancestor(handleList(1),'figure');
 end
 
 %% Solve for the Maxs and Mins
@@ -245,7 +254,7 @@ else
     axis_range_x = temp(2)-temp(1);
     axis_range_y = temp(4)-temp(3);
     percent_larger = 0.3;
-    axis([temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
+    axis(ancestor(handleList(1),'axes'), [temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
 
     % Turn handles on
     for ith_onHandle = 1:Nhandles
