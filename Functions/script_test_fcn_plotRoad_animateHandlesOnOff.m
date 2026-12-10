@@ -13,6 +13,10 @@
 %
 % 2026_12_09 by S. Brennan, drafted with Claude
 % - Added TEST case 20004: [MxN] line segments with input checks on (A10)
+%
+% 2026_12_10 by S. Brennan, drafted with Claude
+% - The animated GIF (when switched on) is saved into Images/, not into
+%   % the current folder
 
 % TO-DO:
 %
@@ -239,8 +243,8 @@ subtitle('Showing animation of expanding circles');
 %%%% Do the animation 
 Nrings = length(AllLatData(:,1));
 skipInterval = 40;
-% filename = cat(2,filesep,'Images',filesep,'fcn_plotRoad_animateHandlesOnOff.gif');
-filename = 'fcn_plotRoad_animateHandlesOnOff.gif';
+% GIFs go into the repo's Images folder (the tests run from the repo root)
+filename = fullfile(cd,'Images','fcn_plotRoad_animateHandlesOnOff.gif');
 flagFirstTime = 1;
 for timeIndex = 1:200
 
