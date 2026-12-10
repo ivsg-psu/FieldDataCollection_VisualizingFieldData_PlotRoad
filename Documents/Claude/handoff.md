@@ -1,12 +1,14 @@
-# Handoff — 2026-12-09
-Was doing: W007 (argument bugs) and W008 (MUST 11 set calls), offline while Sean was away (Sean, 2026-12-09 01:33: "Please continue processing as if in offline mode ... Sean will merge when he returns."). All on branch claude/2026-12-08-plotroad-review-fixes, made from 621aba4 (W002's last commit), so it carries W002 too.
-Files touched (uncommitted): Data/SampleCV2XData.mat only, re-saved by a test (W016); never staged. Sean: GitHub Desktop, right-click it, Discard changes.
+# Handoff — 2026-12-10
+Was doing: W017, the demo menu (D011, D012). Branch claude/2026-12-10-demo-menu, made from origin/main ebef08e. First commit a7122e8 (menu, MD1, W018). Second commit (this batch, Sean's 16:12 "Start MD2 to MD7"): DemoScripts/script_demo_plotRoad_{points3D,maps,traces,lanes,animation,testTrackDrive}.m, one Documents/Documentation_PlotRoad_Demo<Name>.md each, step pictures in Images/ (PNG; JPEG for the two satellite-map demos), the menu list of 7, and the 25 old example sections removed from script_demo_plotRoad.m (Q014 A).
+Files touched (uncommitted): none after the commit. Sean discarded the 31 unneeded PNGs in GitHub Desktop at 4:45 PM (Q023 A).
 Running now: nothing
-Next step: Sean merges claude/2026-12-08-plotroad-review-fixes (pull request; Files changed tab). Then W016, W009 (test sections), W011 (headers), W010 (README), W012 (migration), W013 (release).
+Next step: Sean runs T002 (work queue, Waiting on the user) and answers the "Review now" questions in the docs; then the merge request. Then W016, W009, W011, W010 (README: mention the menu), W012, W013.
+Third commit: Sean's answers Q017 A, Q018 A (D013) and Q021 A (D014: demos 5 and 6 use the whole lap, 1098 points, not the 539-point stretch; Q019 withdrawn, its premise was wrong).
+Q020 A (keep the computed distance in demo 7) and Q023 A (D015).
 Open questions: Q011 (plotTraces default figure 678532; Claude applied A, keep it).
-Waiting on the user: the merge; Q011; DONE EDITING for Documents/Documentation_PlotRoad_review_2026-12-08.md, so Claude can add findings A14–A21 to it (they are in work_queue.md under W007 until then).
-Waiting on other repos: W015 (REQ_PlotRoad_W015 in the _Kit mailbox: -noFigureWindows in matlab-from-claude).
-Gotchas found this session: B001, hidden test runs must start MATLAB with -noFigureWindows (D010); figure(n) on a hidden figure shows it. Every test script stops at its first failure, so a new test case placed after a failing one is only seen failing once the first is fixed.
-Test evidence: Project_PlotRoad\scratch\testResults_2026-12-09_0159.txt, 20 of 20 test scripts passed.
-Commit messages: Project_PlotRoad\commits\PlotRoad\commit_message_PlotRoad_2026_12_09_*_PASTE_THIS.txt, one per commit.
+Waiting on the user: T002; the merge; B002 checked on Sean's next run (key press closes the figure); Q011; DONE EDITING for Documents/Documentation_PlotRoad_review_2026-12-08.md (to add A14–A21).
+Waiting on other repos: W019 (REQ_PlotRoad_W019 in the Templates mailbox). W018's kit receipt: Done (a7122e8); close W018 after the merge.
+Gotchas found this session: plotRoad plotting functions reset the title and axis labels each call, so a narrating demo puts them back after each step. plotXYI/plotLLI pick the NEAREST color, so with N colors the end bands are half width; for colors that match fixed bands, pass the band number (MD7). calcLaneBoundaries and calcLaneBoundingBox clf the figure they are given: call with -1 and draw the results. animatePlot needs 3 data columns; animateHandlesDataSlide/OnOff need numeric handles (double()); plotLLCircle and plotTraceLL need [lat lon alt]. SampleCV2XData.mat has NaN rows, gaps and exact repeats. Satellite maps are ~700 kB as PNG: use JPEG for step pictures. A PNG saved again has new bytes even when the picture is the same, so the stand-in pause now replaces a step picture only when its pixels differ (reports "same" or "new" per step). Step pictures come from the demo's own run through a stand-in pause (Project_PlotRoad\scratch\W017_capture\pause.m; pauses under 1 s are frames, not steps).
+Test evidence: Project_PlotRoad\scratch\claudeRun_W017_testDemos.m (7 demos) and claudeRun_W017_testDemoMenuInRepo.m (menu), 2026-12-10: ALL CASES PASSED. Code Analyzer: no issues in the 7 demo scripts and script_demo_plotRoad.m.
+Commit messages: Project_PlotRoad\commits\PlotRoad\commit_message_PlotRoad_2026_12_10_*_PASTE_THIS.txt.
 Context not carried over: none

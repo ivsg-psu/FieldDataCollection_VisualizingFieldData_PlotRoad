@@ -64,3 +64,34 @@ Affects: CLAUDE.md (Never open, Git), W007 onward.
 After "Test plots are bleeding through into user visibility." (16:17, B001): Q009 "A: Run it now" (a one-figure check of MATLAB's -noFigureWindows option); Q010 "C: Wasn't watching"; Q010b "A: Nothing appeared" after a 5-second hold. Claude's test MATLAB is always started with -noFigureWindows: `matlab -batch "claudeRun_<what>" -noFigureWindows -sd "<Project_PlotRoad>\scratch"`.  ← Q009, Q010, B001
 Why: PlotRoad's functions call figure(n) on a figure that already exists, which shows a hidden figure; DefaultFigureVisible 'off' cannot stop that. The command still fits the kit's pre-approved rule `matlab -batch "claudeRun_*`.
 Affects: every MATLAB test run by Claude; kit request REQ_PlotRoad_W015 (skill matlab-from-claude).
+
+## D011 · 2026-12-10 approx. 15:36 ET (answer time not read from a clock) · Sean Brennan
+The demo menu for script_demo_plotRoad (W017; Sean, 15:24: "develop an appropriate menu system for the demo", after the template, DebugTools and VDClass's "assertion/evidence format - a very good approach for complex demos"): Q013 "A: 7 topic demos" (MD1 points XY, MD2 3D, MD3 maps, MD4 traces, MD5 lanes, MD6 animation, MD7 a Test Track CV2X drive told end to end); Q014 "A: move into demos" (the 25 example sections of script_demo_plotRoad move into the demo scripts; the main demo keeps setup and menu, as in template v1.4); Q015 "A: menu + MD1 first" (Sean tries MD1, then the rest in one batch).  ← Q013, Q014, Q015
+Why: recommended options.
+Affects: W017, script_demo_plotRoad.m, DemoScripts/.
+
+## D012 · 2026-12-10 15:47 and approx. 15:53 ET · Sean Brennan
+After trying MD1 (T001: "looks good. It demonstrates several key tools in the repo very quickly and clearly."):
+- "the press any key option does not seem to be working to close the figure", then Q016 "A: key closes the figure": a key press or a click at a demo's end closes its figure (B002). The Templates rule leaves it open; a change request goes to Templates.  ← Q016, B002
+- "it would be good to follow the structure of the template even when reviewing": demos under review go in the repo's DemoScripts/ on a claude/ branch, not in Claude's scratch folder.
+- "in the documentation folder, there's expected to be a panel-by-panel explanation of what the demonstration is supposed to show ... Documentation_VDClass_Demo<nameOfDemo>.md ... would also help, especially on this review step where the images being seen go by rather quickly": one Documents/Documentation_PlotRoad_Demo<Name>.md per menu demo, with a picture of each step.
+- "whether or not we want to show the LLA version of this as the last item": held until the other demos exist (TO-DO in MD1).
+Affects: W017, DemoScripts/, Documents/, Templates (change request).
+
+## D013 · 2026-12-10 approx. 16:34 ET · Sean Brennan
+- Q017 "A: keep Pendulum (Recommended)": menu demos 3 and 7 keep the radio rings at the Large Impact Pendulum, labeled "for illustration".  ← Q017
+- Q018 "A: keep the grey (Recommended)": menu demo 4 keeps the grey background that fcn_plotRoad_plotTraceXY sets.  ← Q018
+- Q019: "I don't understand this question's context. Would need a plot to be shown. Paste into the chat interface, please." The plot Claude made then showed the question's premise was wrong (the whole recording gives a clean lane polygon once NaN rows and repeats are dropped), so Q019 is withdrawn and replaced by Q021, asked with the picture.
+Why: Sean's answers; the picture for Q019, per Sean's request.
+Affects: W017, Documentation_PlotRoad_DemoMaps.md, Documentation_PlotRoad_DemoTraces.md, Documentation_PlotRoad_DemoLanes.md (Review now).
+
+## D014 · 2026-12-10 approx. 16:37 ET · Sean Brennan
+Q021 "A: whole recording (Recommended)", after Claude's comparison picture (Project_PlotRoad\scratch\W017_Q019_compare.png): menu demos 5 (lanes) and 6 (animation) use the whole recorded drive of SampleCV2XData, with NaN rows and exact repeats dropped, not only its longest unbroken stretch.  ← Q021 (replaces Q019)
+Why: the picture showed the whole recording gives a clean lane polygon once those rows are dropped; the stretch threw away half the data for no reason.
+Affects: W017, DemoScripts/script_demo_plotRoad_lanes.m, script_demo_plotRoad_animation.m and their docs and pictures.
+
+## D015 · 2026-12-10 approx. 16:43 ET · Sean Brennan
+Q020 "A: keep computed (Recommended)": menu demo 7 keeps coloring the drive by its computed distance to the radio (SampleCV2XData holds positions only).  ← Q020
+Q022 (how to clear the open PNGs before the merge): "Question is confusing, there's 32 PNG's listed as changed". Q022 withdrawn; asked again as Q023 with the files counted plainly (31 PNGs and work_queue.md).
+Q023 "A: discard all 31 (Recommended)": Sean discards the 31 unneeded PNGs in GitHub Desktop (18 re-saved with the same picture go back to their committed copies; 13 large map PNGs go to the Recycle Bin).  ← Q023
+Affects: W017, Documentation_PlotRoad_DemoTestTrackDrive.md.
