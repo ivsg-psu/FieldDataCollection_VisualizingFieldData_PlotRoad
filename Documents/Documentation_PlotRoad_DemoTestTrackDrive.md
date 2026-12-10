@@ -7,7 +7,6 @@
 ## Review now
 **(Claude to user)**
 - The pictures in section 3: one per step, saved from Claude's hidden run of the demo itself (2026-12-10). JPEG, as in menu demo 3 (a satellite map is about 700 kB as PNG).
-- Section 1, "The color": the data file holds positions only, so the color is a computed distance to a radio placed at the Pendulum for illustration. If there is a file with measured CV2X signal values that may be committed, the same steps could show real signal strength instead.
 
 ## 1. What it is for
 The last demo in the menu: the functions of demos 1 to 6 used together, as in a typical study. From one recorded drive to a picture of where a roadside radio could reach it:
@@ -82,9 +81,10 @@ Code checks (no person needed), Claude's hidden test `C:\Users\snb10\Desktop\Cla
 ## Open questions
 
 ### Question list
-(none numbered yet; the data question is in "Review now")
+(none)
 
 ## Change log
+- 2026-12-10, Q020 (Claude to Sean): the color is a computed distance, since the file holds positions only; keep it, or use a measured CV2X signal file? Sean: "A: keep computed (Recommended)" (D015).
 - 2026-12-10, Claude: file written (W017), with the step pictures from the demo's own run. Earlier runs: the point colors did not line up with the rings (raw distances), so the colors became distance bands; `plotTraceLL` needs 3 columns.
 
 ## Sources

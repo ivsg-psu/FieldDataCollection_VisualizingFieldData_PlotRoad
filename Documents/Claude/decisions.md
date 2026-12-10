@@ -89,3 +89,9 @@ Affects: W017, Documentation_PlotRoad_DemoMaps.md, Documentation_PlotRoad_DemoTr
 Q021 "A: whole recording (Recommended)", after Claude's comparison picture (Project_PlotRoad\scratch\W017_Q019_compare.png): menu demos 5 (lanes) and 6 (animation) use the whole recorded drive of SampleCV2XData, with NaN rows and exact repeats dropped, not only its longest unbroken stretch.  ← Q021 (replaces Q019)
 Why: the picture showed the whole recording gives a clean lane polygon once those rows are dropped; the stretch threw away half the data for no reason.
 Affects: W017, DemoScripts/script_demo_plotRoad_lanes.m, script_demo_plotRoad_animation.m and their docs and pictures.
+
+## D015 · 2026-12-10 approx. 16:43 ET · Sean Brennan
+Q020 "A: keep computed (Recommended)": menu demo 7 keeps coloring the drive by its computed distance to the radio (SampleCV2XData holds positions only).  ← Q020
+Q022 (how to clear the open PNGs before the merge): "Question is confusing, there's 32 PNG's listed as changed". Q022 withdrawn; asked again as Q023 with the files counted plainly (31 PNGs and work_queue.md).
+Q023 "A: discard all 31 (Recommended)": Sean discards the 31 unneeded PNGs in GitHub Desktop (18 re-saved with the same picture go back to their committed copies; 13 large map PNGs go to the Recycle Bin).  ← Q023
+Affects: W017, Documentation_PlotRoad_DemoTestTrackDrive.md.
