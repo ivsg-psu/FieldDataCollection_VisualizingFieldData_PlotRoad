@@ -78,7 +78,7 @@ How the bands fall: `plotXYI` gives each point the *nearest* of the N colors. So
 ## 5. Plan
 1. Sean's look at the pictures above.
 2. Maybe a last step with the same data in latitude-longitude (Sean's T001 note, 2026-12-10 15:47), once the other demos exist; MD3 (maps) shows `plotLL` and `plotLLI` in any case.
-3. The other menu demos, MD2 to MD7: `Project_PlotRoad\scratch\Documentation_PlotRoad_demoMenu_DRAFT.md` (Claude's design notes, moving into `Documents/` with them).
+3. The other menu demos, MD2 to MD7: built 2026-12-10, each with its own file (`Documentation_PlotRoad_DemoPoints3D.md`, `...DemoMaps.md`, `...DemoTraces.md`, `...DemoLanes.md`, `...DemoAnimation.md`, `...DemoTestTrackDrive.md`).
 
 ## Tests for the user
 - T001 passed (2026-12-10 15:47), apart from the key press at the end (B002, fixed since; Sean's next run of the demo will show it).

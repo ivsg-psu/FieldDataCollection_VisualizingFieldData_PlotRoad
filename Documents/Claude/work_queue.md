@@ -1,10 +1,10 @@
 # Work queue: PlotRoad   (updated 2026-12-10)
-Next IDs: Q017 · S001 · W020 · D013 · T002 · B003 · L006 · R001
+Next IDs: Q017 · S001 · W020 · D013 · T003 · B003 · L006 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
 *What Claude is actively doing; at most two items, each with what "done" looks like.*
-- W017 demo menu: the menu and MD1 are on claude/2026-12-10-demo-menu, with Documents/Documentation_PlotRoad_DemoPointsXY.md — done when: Sean has looked at the step pictures; then MD2 to MD7 in one batch (D011)
+- W017 demo menu: all 7 demos (MD1 to MD7) are on claude/2026-12-10-demo-menu, each with its Documents/Documentation_PlotRoad_Demo<Name>.md; the 25 example sections are out of script_demo_plotRoad.m — done when: Sean has run T002 and merged
 
 ## Priorities
 *W- and T-items, highest first, grouped High / Medium / Low / Someday. Redrawn after each finished item; finished items are ticked and struck through: `- [x] ~~W031 Title~~`. Format: `- [ ] (Input) W### Title — done when: … — links: Q/D/B IDs`*
@@ -12,8 +12,9 @@ Next IDs: Q017 · S001 · W020 · D013 · T002 · B003 · L006 · R001
 *Order of W007–W013 follows the review's plan (Documents/Documentation_PlotRoad_review_2026-12-08.md, section 7) and Claude's recommended answer to Q005; Sean's answer may reorder it.*
 ### High
 - [ ] (Heavy Sean) W017 A demo menu for script_demo_plotRoad (Sean, 2026-12-10 15:24), template v1.4 menu, demos in DemoScripts/ told in assertion-evidence style, one Documents/Documentation_PlotRoad_Demo<Name>.md each with a picture per step — done when: MD1 to MD7 are in the menu and the 25 example sections have moved into them (Q014 A) — links: D011, D012, B002
-  - Done 2026-12-10: the menu; MD1 script_demo_plotRoad_pointsXY (T001 passed); its doc. Design notes for MD2 to MD7: Project_PlotRoad\scratch\Documentation_PlotRoad_demoMenu_DRAFT.md (move into Documents/ with them).
-  - Held: an LLA last step for MD1 (Sean's T001 note), after the other demos.
+  - Done 2026-12-10: the menu; MD1 script_demo_plotRoad_pointsXY (T001 passed); its doc. Then (16:12 "Start MD2 to MD7"): MD2 points3D, MD3 maps, MD4 traces, MD5 lanes, MD6 animation, MD7 testTrackDrive, each with its doc and step pictures (map demos as JPEG); menu list of 7; the 25 example sections removed (Q014 A). Hidden test Project_PlotRoad\scratch\claudeRun_W017_testDemos.m: ALL CASES PASSED (each demo runs, prints nothing, saves its step pictures, leaves one figure).
+  - Left: T002; the design notes (Project_PlotRoad\scratch\Documentation_PlotRoad_demoMenu_DRAFT.md) are now covered by the 7 docs, so they stay in scratch as history.
+  - Held: an LLA last step for MD1 (Sean's T001 note); MD3 and MD7 now show the same kind of data on a map, so it may not be needed.
 - [ ] (Offline) W018 REQ__Kit_W067: project code KT → PLTRD (CLAUDE.md line 1, claude_app_project_instructions.md line 8) — done when: committed and the kit's receipt says Done
 - [ ] (Offline) W016 script_test_fcn_plotRoad_calcLaneBoundaries.m:1256 re-saves Data/SampleCV2XData.mat on every run (input data changed by a test; shows as modified in git) — done when: the test no longer writes into Data/ and the .mat is back to its committed copy (Sean restores it in GitHub Desktop, Discard changes, or Claude asks). Q012 A (Sean, 2026-12-10 14:10): Sean discards the re-saved .mat; it stays out of the merge.
 ### Medium
@@ -36,7 +37,8 @@ Next IDs: Q017 · S001 · W020 · D013 · T002 · B003 · L006 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- (none open) T001 (MD1 look and pace) passed 2026-12-10 15:47; Documents/Documentation_PlotRoad_DemoPointsXY.md, Review now: the step pictures.
+- T002 (W017, menu demos 2 to 7; Sean judges what code cannot: pace, whether each step's claim is plain from its figure, colors, the animation's smoothness). Setup: in GitHub Desktop, branch claude/2026-12-10-demo-menu; in MATLAB, `cd` to the repo root and run `script_demo_plotRoad`. Steps: (1) in the menu, run options 2 to 7, one at a time; (2) at each demo's end, press a key in the figure: it should close (B002); (3) note any step whose claim is not plain from its picture. Each demo's steps, with pictures: Documents/Documentation_PlotRoad_Demo<Name>.md (Points3D, Maps, Traces, Lanes, Animation, TestTrackDrive). Questions in their "Review now": the ring center (Maps), the grey background (Traces), the unbroken stretch (Lanes), measured signal data (TestTrackDrive).
+- T001 (MD1 look and pace) passed 2026-12-10 15:47.
 
 ## Blocked
 - 
