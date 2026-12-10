@@ -14,6 +14,11 @@
 % If you have questions or comments, please contact Sean Brennan at
 % sbrennan@psu.edu
 %
+% HOW TO USE THIS DEMO: run it. After the examples, a menu lists the
+% demonstrations in the DemoScripts folder; type a demo's number and press
+% Enter to run it. Each demo tells its story in one figure, and each is
+% explained step by step in Documents/Documentation_PlotRoad_Demo<name>.md.
+%
 % IVSG template: main demo v1.2 (2026-11-29)
 
 
@@ -158,6 +163,15 @@
 %   % * The demo's animateHandlesDataSlide GIF is off by default, like the
 %   %   % others; when on, every demo run rewrote the committed GIF
 % - fcn_plotRoad_animateHandlesDataSlide.gif moved from the root to Images/
+%
+% 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_plotRoad
+%   % * A demo menu at the end (W017), copied from the Templates repo
+%   %   % (template v1.4, "The demo menu"); its demos are scripts in the new
+%   %   % folder DemoScripts, which is added to ProjectFolders
+%   % * First menu demo: script_demo_plotRoad_pointsXY (plotXY, plotXYI,
+%   %   % reduceColorMap on the Test Track centerline). The example
+%   %   % sections above move into menu demos as those are built
 
 
 % TO-DO:
@@ -199,7 +213,7 @@ repoSettings.RepoShortName = 'plotRoad';
 repoSettings.ExpectedRelease = '2025b';
 
 % Folders of this repo to add to the MATLAB path
-repoSettings.ProjectFolders = {'Functions','Data'};
+repoSettings.ProjectFolders = {'Functions','Data','DemoScripts'};
 
 % Class repos only: set to true to create the Submissions and StudentWork
 % folders. Folders go on the path only if listed in ProjectFolders above
@@ -1874,6 +1888,78 @@ title(sprintf('Example %.0d: showing use of simple formatting string',fig_num), 
 
 % Check results
 assert(ishandle(h_geoplot));
+
+
+%% The demo menu
+% A menu, in the Command Window, of the demos in the DemoScripts folder:
+% type an option's number and press Enter. Each option says about how long
+% it takes. Each demo is one script that shows its work in one figure,
+% titled with the option's number, told in assertion-evidence style: each
+% step's title is one claim, and the figure shows the evidence for it
+% (one explanation per demo, step by step with pictures:
+% Documents/Documentation_PlotRoad_Demo<name>.md). The menu runs it in the
+% base workspace, so its results are there afterward, then prints the one
+% line that runs it outside the menu, so it can be copied. q leaves the
+% menu; s clears the "shown" marks. The menu remembers which demos were
+% shown in Data/answersSoFar_plotRoad_demo.mat (git-ignored). It needs a
+% person at the keyboard, so it is skipped when MATLAB was started with
+% -batch, unless a test gives it scripted answers (see below).
+% (Copied from the Templates repo, template v1.4, "The demo menu"; only
+% demoList and AssignmentString differ.)
+
+% EDIT HERE: false skips the menu (for example, to only install)
+flagShowDemoMenu = true;
+
+% EDIT HERE: the demos, one row each: the script's name (in DemoScripts),
+% its title, and about how long it takes. This is the only list of demos.
+demoList = {
+    'script_demo_plotRoad_pointsXY', 'Plotting XY points: format, intensity color, fewer colors', 'about 15 s';
+    };
+
+if flagShowDemoMenu
+    % One menu entry per demo, then "s" and "q"
+    demoMenu = struct('MenuChar', cell(1,size(demoList,1)));
+    for ith_demo = 1:size(demoList,1)
+        demoMenu(ith_demo).MenuChar = sprintf('%.0f', ith_demo);
+        demoMenu(ith_demo).Text = sprintf('%s (%s)', demoList{ith_demo,2}, demoList{ith_demo,3});
+        % Tells the demo its option number (for its figure's title), runs
+        % it in the base workspace, marks it shown, then prints the one
+        % line that runs it outside the menu and keeps it on screen until a
+        % key is pressed. The menu passes this text through sprintf, so it
+        % holds no % or \
+        demoMenu(ith_demo).FunctionSubmission = sprintf(['assignin(''base'',''demoMenuChoice'',''%s''); ' ...
+            'evalin(''base'',''%s''); answers{%.0f} = ''shown''; ' ...
+            'disp('' ''); disp(''The previous demonstration can be run outside the menu via the following command:''); ' ...
+            'disp(''    %s''); disp('' ''); disp(''Press any key to return to the menu.''); pause;'], ...
+            demoMenu(ith_demo).MenuChar, demoList{ith_demo,1}, ith_demo, demoList{ith_demo,1});
+    end
+    demoMenu(end+1).MenuChar = 's';
+    demoMenu(end).Text = 'Start over: clear the "shown" marks';
+    demoMenu(end).FunctionSubmission = 'answers = cell(size(answers));';
+    demoMenu(end+1).MenuChar = 'q';
+    demoMenu(end).Text = 'Quit the menu';
+    demoMenu(end).FunctionSubmission = 'flag_exitMain = 1;';
+    [demoMenu.AnswerDefault] = deal(' ');
+    [demoMenu.FunctionMore] = deal('');
+    [demoMenu.isAllowableMenuOption] = deal(true);
+    [demoMenu.AssignmentString] = deal('plotRoad_demo');
+    % No line submits anything, so "s" (start over) never asks "Do you
+    % really want to submit this?"; Enter, once every demo has been shown,
+    % picks "q" (these two fields need DebugTools 2026_12_07b or later;
+    % the bootstrap installs the newest release)
+    [demoMenu.IsSubmit] = deal(false);
+    [demoMenu.IsDefaultWhenDone] = deal(false);
+    demoMenu(end).IsDefaultWhenDone = true;
+
+    % Under matlab -batch no one can type, so the menu is skipped, unless a
+    % test has listed the answers in MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES
+    % (for example '1|q': run demo 1, then quit)
+    if batchStartupOptionUsed && isempty(getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES'))
+        fprintf(1,'The demo menu is skipped: MATLAB was started with -batch, so no one can answer it.\n');
+    else
+        fcn_DebugTools_menuManageSelections(demoMenu);
+    end
+end
 
 
 %% Functions follow

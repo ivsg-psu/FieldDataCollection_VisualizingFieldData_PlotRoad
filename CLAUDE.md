@@ -1,4 +1,4 @@
-# PlotRoad   (project code KT)
+# PlotRoad   (project code PLTRD)
 <!-- Kit v0.9 (DRAFT), roles per KIT-D029. Made from Claude_BrennanStarterKit profiles: core, matlab on 2026-12-08. Fill in every <...>; delete sections that don't apply. Keep under ~100 lines: this file loads in every session in this repo. -->
 
 **Owner: Sean Brennan (sbrennan@psu.edu)**   <!-- The repo owner (KIT-D029): reviews and merges into main (in branch mode Claude makes its own claude/ branches, KIT-D053; in owner-commits mode the owner makes them), approves exceptions, deletions and copies between repos. Skills say "the repo owner" and mean this person. -->
@@ -43,6 +43,8 @@ MATLAB functions (`fcn_plotRoad_...`) that plot and animate road and vehicle dat
 - Short name is `plotRoad` (lower-case p); renaming it to `PlotRoad` is deferred (SD010 on the kit's someday list).
 - Git commands run with GitHub Desktop's own git.exe (the newest `app-*` folder; path in `CLAUDE.local.md`), never the git on Claude's shell path: Sean works in GitHub Desktop, and nothing goes around it (D007, L002).
 - Every message that asks Sean for a commit or a merge shows the whole message in ONE copy/paste box in the chat. That includes a reminder or a repeat of an earlier request, and any message after a change to the branch. Never only a pointer to an earlier message or to the `PASTE_THIS` file (Sean, 2026-12-10 14:11: "Please set up a project rule to echo merge messages into copy-paste text boxes in the chat."; L004). The kit's rule (global `CLAUDE.md`, Git) covers the first request; this rule adds every later one.
+- Before asking Sean for a merge, `git status` shows no open changes. A change that should not be committed is copied to `Project_PlotRoad\scratch\`, and Sean discards it in GitHub Desktop (Sean, 2026-12-10 14:14: "Whenever doing merges, Sean prefers that there be no changes open. It's too easy to make a mistake with uncommitted changes."; L005).
+- Each menu demo in `DemoScripts/` has its own `Documents/Documentation_PlotRoad_Demo<Name>.md`, explaining it step by step with a picture of each step from the demo's own run (in `Images/`). Demos under review live in the repo on a `claude/` branch, as the template lays them out, never only in scratch (D012).
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
 - Errata_Tutorials_DebugTools: installer, input checking, the release test; installed into `Utilities/` from its latest release.
