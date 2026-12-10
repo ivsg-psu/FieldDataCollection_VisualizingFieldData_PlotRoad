@@ -10,6 +10,11 @@
 % 
 % 2025_11_01 - Aneesh Batchu
 % - Updated the script to the latest format
+%
+% 2026_12_09 by S. Brennan, drafted with Claude
+% - Second figure 20005 renumbered 20006 (figure numbers unique, X4)
+% - Added TEST case 20007 (one-column LLdata gives a clear error) and FAST
+%   case 80001 (figNum = -1 opens no figure), bug A9
 
 % TO-DO:
 % 
@@ -312,7 +317,7 @@ assert(ishandle(h_plot));
 
 %% Test case: Start of the PennDOT site 1 area
 
-figNum = 20005;
+figNum = 20006;
 titleString = sprintf('Test case: Start of the PennDOT site 1 area');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
@@ -338,6 +343,27 @@ title(sprintf('Example %.0d: showing use of format structure',figNum), 'Interpre
 % Check results
 assert(ishandle(h_geoplot));
 
+%% Test case: LLdata with one column gives a clear error
+% Bug A9 (review of 2026-12-08): LLdata was never checked, so bad data
+% failed deep inside geoplot with a message that did not say what was wrong.
+
+figNum = 20007;
+titleString = sprintf('Test case: LLdata with one column gives a clear error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Only latitudes, no longitudes
+LLdata = [40.8642; 40.8643; 40.8644];
+
+errorID = '';
+try
+    fcn_plotRoad_plotLL((LLdata), ([]), (figNum));
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'fcn_plotRoad_plotLL:badLLdata'));
+close all;
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -355,7 +381,29 @@ assert(ishandle(h_geoplot));
 
 close all;
 fprintf(1,'Figure: 8XXXXXX: TEST mode cases\n');
-fprintf(1, 'Plot function - No fast mode tests')
+
+%% FAST case: figNum = -1, nothing is plotted
+% Bug A9 (review of 2026-12-08), fast-mode part: with figNum = -1 the
+% function cleared figNum and opened a new figure to plot in.
+
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+% Fill in data
+LLdata = [
+    40.86426763900005, -77.83108116099999, 0
+    40.86432365200005, -77.83098509099995, 0
+    40.86435301300003, -77.83093857199998, 0];
+
+% Test the function in fast mode
+h_geoplot = fcn_plotRoad_plotLL((LLdata), ([]), (-1));
+
+% Nothing plotted: the handle stays at its starting value
+assert(isequal(h_geoplot,0));
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
 
 % %% Basic example - NO FIGURE
 % 

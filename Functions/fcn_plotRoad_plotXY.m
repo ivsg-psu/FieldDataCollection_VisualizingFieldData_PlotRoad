@@ -66,6 +66,14 @@ function h_plot = fcn_plotRoad_plotXY(XYdata, varargin)
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Modified debug options to handle NaNs in the inputs
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - figNum is read only when it is given (the 3rd input). Before, a call
+%   with plotFormat but no figNum used plotFormat as the figure number and
+%   stopped with an error (A14)
+% - XYdata check: removed the try/catch with disp('stop here'); error;
+%   which replaced the check's own message by "Not enough input
+%   arguments" (A18)
 
 % TO-DO:
 % 
@@ -125,13 +133,8 @@ if 0==flag_max_speed
         narginchk(1,MAX_NARGIN);
 
         % Check the XYdata input
-        try
-            fcn_DebugTools_checkInputsToFunctions(...
-                XYdata, '2or3column_of_mixed');
-        catch
-            disp('stop here');
-            error;
-        end
+        fcn_DebugTools_checkInputsToFunctions(...
+            XYdata, '2or3column_of_mixed');
 
     end
 end
@@ -162,7 +165,7 @@ end
 
 % Does user want to specify figNum?
 flag_do_plots = 0;
-if (0==flag_max_speed) &&  (2<=nargin)
+if (0==flag_max_speed) &&  (MAX_NARGIN<=nargin)
     temp = varargin{end};
     if ~isempty(temp)
         figNum = temp;

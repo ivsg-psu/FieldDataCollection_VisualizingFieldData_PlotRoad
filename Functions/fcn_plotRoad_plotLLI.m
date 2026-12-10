@@ -78,6 +78,13 @@ function [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, varargi
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Modified debug options to handle NaNs in the inputs
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Default color: no longer read with gcf/gca, which opened a figure even
+%   when nothing was plotted (A20) and stopped with "Unrecognized ...
+%   flag_make_new_plot" when the figure already had a plot (A21)
+% - A colorMap given by name is looked up without colormap(), which
+%   opened a figure (A19)
 
 % TO-DO:
 % 
@@ -172,8 +179,11 @@ if (3<=nargin)
     temp = varargin{2};
     if ~isempty(temp)
         colorMapToUse = temp;
-        if ischar(colorMapToUse)
-            colorMapToUse = colormap(colorMapToUse);
+        if ischar(colorMapToUse) || isstring(colorMapToUse)
+            % Look up the colormap by its function name (hot, turbo, ...),
+            % 256 colors. colormap(name) is not used: it opens a figure
+            % even when nothing is plotted (A19).
+            colorMapToUse = feval(char(colorMapToUse), 256);
         end
     end
 end
@@ -220,19 +230,17 @@ if isempty(colorMapToUse)
     if isfield(plotFormat,'Color')
         colorToScale = plotFormat.Color;
     else
-        % Find the next color
-        if isempty(plotFormat)
-            % Is the figure clear?
-            temp_fig_handle = gcf;
-            if isempty(temp_fig_handle.Children)
-                flag_make_new_plot = 1;
-            end
-            colors = get(gca,'ColorOrder');
-            index  = get(gca,'ColorOrderIndex');
-
-            % Clear the figure again?
-            if flag_make_new_plot
-                clf;
+        % Find the next color: from the target figure's axes if they
+        % already exist, else MATLAB's first default color. gcf and gca are
+        % not used: they open a figure even when nothing is plotted (A20),
+        % and the old code stopped when the figure already had a plot (A21)
+        colors = get(groot,'DefaultAxesColorOrder');
+        index  = 1;
+        if 1==flag_do_plots && ishghandle(figNum)
+            existingAxes = get(figNum,'CurrentAxes');
+            if ~isempty(existingAxes) && isprop(existingAxes,'ColorOrderIndex')
+                colors = get(existingAxes,'ColorOrder');
+                index  = get(existingAxes,'ColorOrderIndex');
             end
         end
         colorToScale = colors(index,:);

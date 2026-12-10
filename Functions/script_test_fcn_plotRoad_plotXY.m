@@ -13,6 +13,10 @@
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Added a test case with NaNs in the input data
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Added TEST case 20004: plotFormat given, figNum left out (bug A14)
+% - Added TEST case 20005: bad XYdata gives the check's own message (A18)
 
 % TO-DO:
 % 
@@ -167,6 +171,55 @@ title(sprintf('Example %.0d: showing  color numbers',figNum), 'Interpreter','non
 
 % Check results
 assert(ishandle(h_plot));
+
+%% Test case: plotFormat given, figNum left out
+% Bug A14 (found 2026-12-09): the function took the last input as the figure
+% number whenever there were 2 inputs, so a plotFormat given without a
+% figNum was used as a figure number and the call stopped with an error.
+
+figNum = 20004;
+titleString = sprintf('Test case: plotFormat given, figNum left out');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+close all;
+
+time = linspace(0,10,100)';
+XYdata = [time sin(time)];
+
+% Test the function, with no figNum
+plotFormat = 'b-';
+h_plot = fcn_plotRoad_plotXY(XYdata, (plotFormat));
+
+% Check results: nothing plotted, so the handle stays at its starting value
+assert(isequal(h_plot,0));
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
+
+%% Test case: bad XYdata gives the input check's own message
+% Bug A18 (found 2026-12-09): the input check was wrapped in try/catch with
+% disp('stop here'); error; so the check's message was replaced by MATLAB's
+% "Not enough input arguments."
+
+figNum = 20005;
+titleString = sprintf('Test case: bad XYdata gives the input check''s own message');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% One column only: not valid XY data
+XYdata = (1:5)';
+
+errorMessage = '';
+try
+    fcn_plotRoad_plotXY(XYdata, ('b-'), (figNum));
+catch thisError
+    errorMessage = thisError.message;
+end
+
+% An error came, and it is not MATLAB's "Not enough input arguments"
+assert(~isempty(errorMessage));
+assert(~contains(errorMessage, 'Not enough input arguments'));
+close all;
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

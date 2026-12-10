@@ -21,3 +21,46 @@ Affects: CLAUDE.md, .claude/, Documents/Claude/.
 "B: commit kit first": commit the kit setup files as they are on a claude/ branch first; draft the CLAUDE.md fill-ins (Purpose, Commands, Layout, Related repos) as a second, separate commit.  ← Q001
 Why: (not stated; option B as offered.)
 Affects: branch claude/2026-12-08-plotroad-kit-setup, CLAUDE.md.
+
+## D003 · 2026-12-08 15:21 ET · Sean Brennan
+"Please use GitHub desktop as staging area. It's easiest to see changes for me."
+Claude no longer runs git add, commit or push in this repo; it leaves its edits uncommitted so they show in GitHub Desktop's Changes tab, and posts the commit message box; Sean commits and pushes there. Commit 18da2f7 (W001), already pushed, stays as it is. How this maps onto the git mode line is Q002.
+Why: "It's easiest to see changes for me."
+Affects: git-workflow use in this repo, W002 and later; L001.
+
+## D004 · 2026-12-08 15:23 ET · Sean Brennan
+"A: branch mode + note": keep "Git mode: branch mode"; add a line under "Conventions for this repo" in CLAUDE.md: Claude makes the claude/ branch and edits, never commits or pushes; Sean stages, commits and pushes in GitHub Desktop.  ← Q002
+Why: (not stated; recommended option.) Then, 15:23: "please see git related skills"; Claude found the skill describes this as owner-commits mode, put to Sean as Q003 before CLAUDE.md is changed.
+Affects: CLAUDE.md (Conventions), W002.
+
+## D005 · 2026-12-08 15:24 ET · Sean Brennan
+"B: Q002 A + kit request": keep D004 (branch mode + the GitHub Desktop note in CLAUDE.md) in PlotRoad, and send the kit a request to add this as a third git mode with its own settings guard.  ← Q003
+Why: (not stated; Q003 noted that owner-commits mode in the skill has Sean make branches, and that D004 alone has no settings guard.)
+Affects: CLAUDE.md (Conventions), W003 (kit request REQ_PlotRoad_W003).
+
+## D006 · 2026-12-08 15:28 ET · Sean Brennan
+"No, please use branch mode. Claude commits and pushes only to branches. Claude can make branches. Only Sean can merge."
+Supersedes D003, D004 and D005. PlotRoad uses the kit's standard branch mode, unchanged; the GitHub Desktop line comes out of CLAUDE.md, and item 1 of REQ_PlotRoad_W003 (a third git mode) is withdrawn. Sean sees Claude's commits in the pull request's "Files changed" tab or GitHub Desktop's History tab.
+Why: (not stated.)
+Affects: CLAUDE.md (Conventions, Gotchas), W003, W004.
+
+## D007 · 2026-12-08 15:30 ET · Sean Brennan
+"The comment about GitHub desktop is that it's the app that I'm using, not to set a mode. The prior commit by PlotRoad went through a git command, bypassing GitHub desktop. Please do not bypass GitHub." Then "A: GitHub Desktop's git.exe": Claude runs every git command in this repo with GitHub Desktop's own bundled git.exe (the newest app-* folder; the path is in CLAUDE.local.md), never the git on Claude's shell path. Branch mode as in D006.  ← Q004, L002
+Why: Sean uses GitHub Desktop; commits 18da2f7 and 6b0cb7f went around it.
+Affects: CLAUDE.md (Conventions), every git command; permission rules for that git.exe go in .claude/settings.local.json (Sean pastes them).
+
+## D008 · 2026-12-08 16:05 ET · Sean Brennan
+"A: use work_queue.md": the living document for the Priorities list is Documents/Claude/work_queue.md (its top section); no second copy. Claude keeps it current and says so after each change.  ← Q006
+Why: Sean asked (16:04) for a living Markdown file in the Documents folder to open and review live; this one already is, and one fact has one home.
+Affects: work_queue.md.
+
+## D009 · 2026-12-08 16:14 ET · Sean Brennan
+Q005: A (fix the argument bugs first, each with a failing test first). Q007: A (no file in PlotRoad is private; the "Never open" list is "none"). Q008: A (LargeData/ not backed up yet; it is empty; Claude asks again when the first file goes in).  ← Q005, Q007, Q008
+Then: "After answers are submitted, please work through the options going from high to low in task ordering. Please create commits as appropriate by topic, but hold off on the merge request until hitting either a blocking item or finishing."
+Why: recommended options.
+Affects: CLAUDE.md (Never open, Git), W007 onward.
+
+## D010 · between 2026-12-08 16:17 and 2026-12-09 00:58 ET (answer times not read from a clock) · Sean Brennan
+After "Test plots are bleeding through into user visibility." (16:17, B001): Q009 "A: Run it now" (a one-figure check of MATLAB's -noFigureWindows option); Q010 "C: Wasn't watching"; Q010b "A: Nothing appeared" after a 5-second hold. Claude's test MATLAB is always started with -noFigureWindows: `matlab -batch "claudeRun_<what>" -noFigureWindows -sd "<Project_PlotRoad>\scratch"`.  ← Q009, Q010, B001
+Why: PlotRoad's functions call figure(n) on a figure that already exists, which shows a hidden figure; DefaultFigureVisible 'off' cannot stop that. The command still fits the kit's pre-approved rule `matlab -batch "claudeRun_*`.
+Affects: every MATLAB test run by Claude; kit request REQ_PlotRoad_W015 (skill matlab-from-claude).

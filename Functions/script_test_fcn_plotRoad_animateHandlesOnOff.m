@@ -10,6 +10,13 @@
 % 
 % 2025_10_31 - Aneesh Batchu
 % - Updated the script to the latest format
+%
+% 2026_12_09 by S. Brennan, drafted with Claude
+% - Added TEST case 20004: [MxN] line segments with input checks on (A10)
+%
+% 2026_12_10 by S. Brennan, drafted with Claude
+% - The animated GIF (when switched on) is saved into Images/, not into
+%   % the current folder
 
 % TO-DO:
 %
@@ -236,8 +243,8 @@ subtitle('Showing animation of expanding circles');
 %%%% Do the animation 
 Nrings = length(AllLatData(:,1));
 skipInterval = 40;
-% filename = cat(2,filesep,'Images',filesep,'fcn_plotRoad_animateHandlesOnOff.gif');
-filename = 'fcn_plotRoad_animateHandlesOnOff.gif';
+% GIFs go into the repo's Images folder (the tests run from the repo root)
+filename = fullfile(cd,'Images','fcn_plotRoad_animateHandlesOnOff.gif');
 flagFirstTime = 1;
 for timeIndex = 1:200
 
@@ -326,6 +333,38 @@ end
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
+
+%% Test case: line segments [MxN] with input checks on
+% Bug A10 (review of 2026-12-08): the header says Xdata and Ydata are
+% [MxN] (one row per handle), but the input check demanded one column, so
+% line-segment data failed whenever the checks were on (every other test
+% here passes -1, which skips the checks).
+
+figNum = 20004;
+titleString = sprintf('Test case: line segments [MxN] with input checks on');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+% Three short line segments, one per handle, 4 points each
+allDataX = [1 2 3 4; 2 3 4 5; 3 4 5 6];
+allDataY = [0 1 0 1; 1 0 1 0; 0 1 0 1];
+h_plots = zeros(3,1);
+for ith_plot = 1:3
+    h_plots(ith_plot) = fcn_plotRoad_plotXY([allDataX(ith_plot,:)' allDataY(ith_plot,:)'], ('b-'), (figNum));
+end
+
+% Animate with the checks on (no -1)
+skipInterval = [];
+for timeIndex = 1:6
+    fcn_plotRoad_animateHandlesOnOff(timeIndex, h_plots, allDataX, allDataY, skipInterval);
+end
+
+% Exactly one handle is "on", and it shows its whole segment
+isOn = arrayfun(@(h) ~all(isnan(get(h,'XData'))), h_plots);
+assert(sum(isOn)==1);
+onHandle = find(isOn);
+assert(isequal(get(h_plots(onHandle),'XData'), allDataX(onHandle,:)));
+close all;
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

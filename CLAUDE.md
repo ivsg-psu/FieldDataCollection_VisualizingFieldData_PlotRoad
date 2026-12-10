@@ -8,14 +8,14 @@
 **This file and `Documents/Claude/` are this project's rules and record.** Nothing else holds project rules (no copies in a Claude app project, no stray how-we-work files). If another document disagrees with this one, say so to the user.
 
 ## Never open   <!-- KIT-D042. Files and folders Claude must never read, search, copy or check, even when asked indirectly. Each line here ALSO gets deny rules in .claude/settings.json, so Claude Code enforces it: "Read(/<path>)", "Edit(/<path>)" and "Bash(*<distinctive part of the name>*)" (a single leading / means "from the repo root"; use /<folder>/** for a whole folder). Never "//C:/...": with the colon it matches nothing (sandbox test 2026-12-07). The Read rule stops Claude's file tools and cat; only the Bash rule stops Windows type and Get-Content; the rule in the global CLAUDE.md covers everything else (scripts, MATLAB, wildcard names). Delete this section only if the repo has no such files. -->
-- <path from the repo root>: <why, in a few words: e.g. access codes; student data>
+- none (Sean, 2026-12-08, Q007 → D009: no private files in PlotRoad; the files in `Data/` are road and radio test logs from the Test Track)
 
 ## Git
 - **Git mode: branch mode**   <!-- "branch mode" (default: Claude commits and pushes only claude/… branches; the repo owner merges into main) or "owner commits" (opt-out: Claude never commits). The two modes differ in .claude/settings.json. To switch modes, the repo owner runs the kit's update_repo_kit.ps1 -GitMode branch (or owner): it changes this line and the settings together, keeping the repo's own rules. Details: skill git-workflow. -->
-- File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand: <where>; Claude reminds them after major data changes and weekly.
+- File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand: not yet (made empty on 2026-12-08, D009); Claude asks where when the first file goes in, then reminds after major data changes and weekly.
 
 ## Purpose
-<2–3 sentences: what this repo does, for whom.>
+MATLAB functions (`fcn_plotRoad_...`) that plot and animate road and vehicle data collected in the field: XY, XYZ and latitude-longitude (LL) points, with or without an intensity colour, traces, lane boundaries, coverage circles and vehicle rectangles. Built for the PennDOT ADS work-zone project (CV2X data at the PSU Test Track); used by IVSG students and researchers, and installed as a library by other IVSG repos.
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).
@@ -24,26 +24,37 @@
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-- <how to run the demo>
-- <how to run the full test suite>
-- <any rebuild / batch command>
+- Demo and install: `script_demo_plotRoad.m` in the repo root. The first run downloads DebugTools and GPSClass into `Utilities/` (internet needed); later runs use what is there. Claude runs it only through a `claudeRun_` script (skill `matlab-from-claude`).
+- One function's tests: `Functions/script_test_fcn_plotRoad_<name>.m`.
+- Full test suite (slow, before a release): the "Check if repo is ready for release" block in `script_demo_plotRoad.m`, which calls `fcn_DebugTools_testRepoForRelease('_plotRoad_', 999999)`; switched off (`if 1==0`) by default.
 
 ## Layout (only what differs from the profile's standard)
-- <folder>: <what's in it>
+- `Installer/`: `fcn_DebugTools_autoInstallRepos.m`, a copy from DebugTools that the demo uses to install dependencies; it updates itself when it runs (commit that change without a warning, skill `git-workflow` L006).
+- `Utilities/`: made by the installer, one folder per library and release date; git-ignored.
+- `Data/`: `.mat` inputs for the tests and demo (see `Data/README_DATA.md`).
+- `Images/`: README figures and animated GIFs, one per function.
 
 ## Single sources ("one list in one place")
-- <what list>: <the one function or file that holds it, and its EDIT HERE block>   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
+- Dependencies and folders put on the path: `script_demo_plotRoad.m`, "Settings for this repo (EDIT HERE)".
+- ENU origin and geoplot alignment shifts (`MATLABFLAG_PLOTROAD_...` environment flags): `script_demo_plotRoad.m`, "Settings for this library (EDIT HERE)".
 
 ## Conventions for this repo
-- Units and coordinates: <e.g. meters; x forward, y left, z up>
-- <anything else that differs from the global rules>
-
+- Units and coordinates: ENU in meters, with the origin at the Test Track base station (set by the `MATLABFLAG_PLOTROAD_REFERENCE_...` flags); LL in degrees.
+- Short name is `plotRoad` (lower-case p); renaming it to `PlotRoad` is deferred (SD010 on the kit's someday list).
+- Git commands run with GitHub Desktop's own git.exe (the newest `app-*` folder; path in `CLAUDE.local.md`), never the git on Claude's shell path: Sean works in GitHub Desktop, and nothing goes around it (D007, L002).
+- Every message that asks Sean for a commit or a merge shows the whole message in ONE copy/paste box in the chat. That includes a reminder or a repeat of an earlier request, and any message after a change to the branch. Never only a pointer to an earlier message or to the `PASTE_THIS` file (Sean, 2026-12-10 14:11: "Please set up a project rule to echo merge messages into copy-paste text boxes in the chat."; L004). The kit's rule (global `CLAUDE.md`, Git) covers the first request; this rule adds every later one.
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- <repo>: <how this one depends on it>
+- Errata_Tutorials_DebugTools: installer, input checking, the release test; installed into `Utilities/` from its latest release.
+- FieldDataCollection_GPSRelatedCodes_GPSClass: conversions between ENU, LLA and ECEF; installed into `Utilities/` from its latest release.
+- A fix to either goes to that repo as a change request and reaches PlotRoad only through its next release.
 
 ## Glossary
-- <term>: <meaning in this project>
+- ENU: East-North-Up coordinates, in meters, from a reference point.
+- LL / LLA: latitude, longitude (and altitude).
+- I (as in `plotXYI`, `plotLLI`): an intensity value per point, shown as colour.
+- CV2X: cellular vehicle-to-everything radio; the data this repo was first built to plot.
 
 ## Gotchas
-- <one line each, with its L- or D-ID>
+- Commits made by Claude never show in GitHub Desktop's Changes tab; every merge request says where to see them: the pull request's "Files changed" tab, or GitHub Desktop's History tab (L001, D006).
+- GitHub Desktop's git.exe moves to a new `app-<version>` folder with each update; before git work, Claude checks for the newest one, and if it changed, drafts the permission rules again in `Project_PlotRoad\scratch\` (D007).

@@ -7,7 +7,7 @@ function h_plot = fcn_plotRoad_plotXYZ(XYZdata, varargin)
 %
 % INPUTS:  
 %
-%      h_plot = XYZdata: an [Nx3+] vector data to plot where N is the
+%      XYZdata: an [Nx3+] vector data to plot where N is the
 %      number of points, and there are 3 or more columns. Each row of data
 %      correspond to the [X Y Z] coordinate of the point to plot in the
 %      1st, 2nd, and 3rd column.
@@ -66,6 +66,12 @@ function h_plot = fcn_plotRoad_plotXYZ(XYZdata, varargin)
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Modified debug options to handle NaNs in the inputs
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - figNum is read only when it is given (the 3rd input). Before, a call
+%   with plotFormat but no figNum used plotFormat as the figure number and
+%   stopped with an error (A16)
+% - Header: removed a stray "h_plot =" before XYZdata in INPUTS (H6)
 
 % TO-DO:
 % 
@@ -193,7 +199,7 @@ end
 
 % Does user want to specify figNum?
 flag_do_plots = 0;
-if (0==flag_max_speed) &&  (2<=nargin)
+if (0==flag_max_speed) &&  (MAX_NARGIN<=nargin)
     temp = varargin{end};
     if ~isempty(temp)
         figNum = temp;

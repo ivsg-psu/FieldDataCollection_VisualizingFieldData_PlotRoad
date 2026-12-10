@@ -13,6 +13,10 @@
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Added a test case with NaNs in the input data
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Added TEST case 20007: optional inputs left out (bug A15)
+% - Added TEST case 20008: no figure opens when nothing is plotted (A19, A20)
 
 % TO-DO:
 % 
@@ -320,7 +324,65 @@ for ith_handle = 1:length(h_plot)
     assert(isequal(NumInPlot,length(indiciesInEachPlot{ith_handle})));
 end
 
+%% Test case: Optional inputs left out
+% Bug A15 (found 2026-12-09): the function read the colorMap input (the 3rd)
+% whenever there was 1 input or more, and the figure number whenever there
+% were 2 or more. So a call with only XYIdata, or without figNum, stopped
+% with an error.
 
+figNum = 20007;
+titleString = sprintf('Test case: Optional inputs left out');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYIdata = [time sin(time) cos(time)];
+
+% Only the data: no error (the default color comes from the current axes)
+[h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata);
+assert(iscell(indiciesInEachPlot));
+close all;
+
+% Data and plotFormat, no colorMap and no figNum: nothing plotted
+plotFormat = 'r';
+[h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, (plotFormat));
+assert(all(isnan(h_plot)));
+assert(isempty(findall(groot,'Type','figure')));
+
+% Data, plotFormat and a colorMap matrix, no figNum: nothing plotted
+colorMapMatrix = hot(10);
+[h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, (plotFormat), (colorMapMatrix));
+assert(all(isnan(h_plot)));
+assert(isempty(findall(groot,'Type','figure')));
+
+%% Test case: no figure opens when nothing is plotted
+% Bugs A19, A20 (found 2026-12-09): a colorMap given by name was looked up
+% with colormap(name), and the default color with gca; both open a figure
+% even when no figNum is given. A plotFormat without a Color and no
+% colorMap stopped with "Unrecognized ... colors".
+
+figNum = 20008;
+titleString = sprintf('Test case: no figure opens when nothing is plotted');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+close all;
+
+time = linspace(0,10,100)';
+XYIdata = [time sin(time) cos(time)];
+
+% Only the data
+fcn_plotRoad_plotXYI(XYIdata);
+assert(isempty(findall(groot,'Type','figure')));
+
+% A colorMap given by name
+fcn_plotRoad_plotXYI(XYIdata, ('r'), ('hot'));
+assert(isempty(findall(groot,'Type','figure')));
+
+% A plotFormat with no Color, and no colorMap
+clear plotFormat
+plotFormat.MarkerSize = 5;
+fcn_plotRoad_plotXYI(XYIdata, (plotFormat));
+assert(isempty(findall(groot,'Type','figure')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

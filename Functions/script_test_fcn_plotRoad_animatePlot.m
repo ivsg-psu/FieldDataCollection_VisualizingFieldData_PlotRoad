@@ -24,6 +24,10 @@
 %   % * All 16 set/get calls on the axes now name the axes explicitly,
 %   %   % found from the plot handles by fcn_INTERNAL_axesOfPlot, instead
 %   %   % of using gca
+%
+% 2026_12_10 by S. Brennan, drafted with Claude
+% - Animated GIFs (when switched on) are saved into Images/, not into the
+%   % current folder
 
 % TO-DO:
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
@@ -331,7 +335,7 @@ assert(all(ishandle(h_animatedPlot(:))));
 % Create an animated GIF with "following"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotLLI_follow.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotLLI_follow.gif');
     flagFirstTime = 1;
 
     figure(figNum);
@@ -362,7 +366,7 @@ end
 % Create an animated GIF with "global view"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotLLI_global.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotLLI_global.gif');
     flagFirstTime = 1;
 
     figure(figNum);
@@ -457,7 +461,7 @@ assert(all(ishandle(h_animatedPlot(:))));
 % Create an animated GIF with "following"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotLL_follow.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotLL_follow.gif');
     flagFirstTime = 1;
 
     figure(figNum);
@@ -488,7 +492,7 @@ end
 % Create an animated GIF with "global view"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotLL_global.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotLL_global.gif');
     flagFirstTime = 1;
 
     figure(figNum);
@@ -588,7 +592,7 @@ assert(all(ishandle(h_animatedPlot(:))));
 % Create an animated GIF with "following"?
 if 1==0
     timeDelay = 0.05;
-    filename = 'fcn_plotRoad_animatePlot_plotXYI_follow.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotXYI_follow.gif');
     flagFirstTime = 1;
 
     figure(figNum);
@@ -620,7 +624,7 @@ end
 % Create an animated GIF with "global view"?
 if 1==0
     timeDelay = 0.05;
-    filename = 'fcn_plotRoad_animatePlot_plotXYI_global.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotXYI_global.gif');
     flagFirstTime = 1;
 
     figure(figNum);
@@ -715,7 +719,7 @@ assert(all(ishandle(h_animatedPlot(:))));
 % Create an animated GIF with "following"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotXY_follow.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotXY_follow.gif');
     flagFirstTime = 1;
 
     figure(figNum);
@@ -746,7 +750,7 @@ end
 % Create an animated GIF with "global view"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotXY_global.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotXY_global.gif');
     flagFirstTime = 1;
 
     figure(figNum);

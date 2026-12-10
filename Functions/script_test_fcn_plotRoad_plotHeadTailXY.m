@@ -197,73 +197,45 @@ assert(ishandle(h_plot));
 
 close all;
 fprintf(1,'Figure: 8XXXXXX: TEST mode cases\n');
-fprintf(1, 'Plot function - No fast mode tests')
 
-%% Basic example - NO FIGURE
-% 
-% figNum = 80001;
-% fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Basic example - NO FIGURE
-% 
-% figNum = 80002;
-% fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
-% 
-% figNum = 80003;
-% fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% Niterations = 100;
-% 
-% % Do calculation without pre-calculation
-% tic;
-% for ith_test = 1:Niterations
-% 
-% 
-% 
-% end
-% slow_method = toc;
-% 
-% % Do calculation with pre-calculation, FAST_MODE on
-% tic;
-% 
-% for ith_test = 1:Niterations
-% 
-% 
-% 
-% end
-% fast_method = toc;
-% 
-% 
-% % Plot results as bar chart
-% figure(373737);
-% clf;
-% hold on;
-% 
-% X = categorical({'Normal mode','Fast mode'});
-% X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
-% Y = [slow_method fast_method ]*1000/Niterations;
-% bar(X,Y)
-% ylabel('Execution time (Milliseconds)')
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
+%% FAST case: empty figNum, nothing is plotted
+% Bug A4 (review of 2026-12-08): the function always set flag_do_plots = 1,
+% so it worked out the head and tail even with no figure. With a single
+% point (nothing to draw a head or tail from) that stopped with an error.
+
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYdata = [time sin(time)];
+
+% Test the function: no figure number given (empty)
+fcn_plotRoad_plotHeadTailXY(XYdata, []);
+
+% A single point: nothing to plot, so no error either
+fcn_plotRoad_plotHeadTailXY(XYdata(1,:), []);
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
+
+%% FAST case: figNum = -1, fastest mode, nothing is plotted
+% Bug A3 (review of 2026-12-08): fast mode was tested on the last input
+% (plotFormat), not on figNum, so figNum = -1 never turned it on.
+
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYdata = [time sin(time)];
+
+% Test the function in fast mode
+fcn_plotRoad_plotHeadTailXY(XYdata, -1);
+fcn_plotRoad_plotHeadTailXY(XYdata(1,:), -1);
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

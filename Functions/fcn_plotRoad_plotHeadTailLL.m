@@ -59,6 +59,13 @@ function fcn_plotRoad_plotHeadTailLL(LLdata, figNum, varargin)
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Modified debug options to handle NaNs in the inputs
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Fast mode is now set by figNum = -1 (figNum is the 2nd input); before,
+%   it was tested on the last input, plotFormat, so it never turned on (A3)
+% - Nothing is plotted when figNum is empty or -1; before, plotLL was
+%   always called, and it opened a new figure (A4)
+% - Comment: the default colour [1 0 1] is magenta, not cyan (H8)
 
 % TO-DO:
 % 
@@ -73,7 +80,7 @@ function fcn_plotRoad_plotHeadTailLL(LLdata, figNum, varargin)
 % number.
 MAX_NARGIN = 3; % The largest Number of argument inputs to the function
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if (2<=nargin && isequal(figNum,-1)) % figNum is the 2nd input here
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -127,7 +134,7 @@ end
 
 % Set default plotFormat
 formatting_type = 3;
-plotFormat.Color = [1 0 1]; % Default is cyan
+plotFormat.Color = [1 0 1]; % Default is magenta
 plotFormat.Marker = '.';
 plotFormat.MarkerSize = 10;
 plotFormat.LineStyle = '-';
@@ -152,16 +159,12 @@ if 3 <= nargin
     end
 end
 
-% Does user want to specify figNum?
-flag_do_plots = 1;
-
-% if (0==flag_max_speed) &&  (2<=nargin)
-%     temp = varargin{end};
-%     if ~isempty(temp)
-%         figNum = temp;
-%         flag_do_plots = 1;
-%     end
-% end
+% Does user want to plot? figNum is the 2nd (required) input: empty means
+% no plot, and -1 means fast mode (no plot).
+flag_do_plots = 0;
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
+end
 
 
 %% Solve for the Maxs and Mins

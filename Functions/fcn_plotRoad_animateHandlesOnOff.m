@@ -35,9 +35,9 @@ function fcn_plotRoad_animateHandlesOnOff(timeIndex, handleList, Xdata, Ydata, v
 %      skipInterval: the interval between "on" handles. Default is to have
 %      only one handle on at a time, e.g. skipInterval = length(handleList)
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
-%      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed.
+%      figNum: set to -1 to skip input checking and debugging, for
+%      maximum speed. The function never plots (it only changes the data of
+%      existing handles), so any other value is accepted and not used.
 %
 % OUTPUTS:
 %
@@ -66,6 +66,13 @@ function fcn_plotRoad_animateHandlesOnOff(timeIndex, handleList, Xdata, Ydata, v
 % 2025_10_31 - Aneesh Batchu
 % - Added MAX_NARGIN option to the function
 % - Added debug tools to check the inputs
+%
+% 2026_12_09 by S. Brennan, drafted with Claude
+% - Xdata and Ydata are checked as [MxN] matrices of the same size, as the
+%   header says; before, the check demanded one column, so line-segment
+%   data failed whenever the checks were on (A10)
+% - figNum: header and code now say it only sets fast mode (-1); the
+%   commented-out figure code is removed (A11)
 
 % TO-DO:
 % 
@@ -132,13 +139,12 @@ if 0==flag_max_speed
         fcn_DebugTools_checkInputsToFunctions(...
             handleList(~isnan(handleList(:,1)),:), '1column_of_numbers');
 
-        % Check the Xdata input 
-        fcn_DebugTools_checkInputsToFunctions(...
-            Xdata(~isnan(Xdata(:,1)),:), '1column_of_numbers');
-
-        % Check the points input 
-        fcn_DebugTools_checkInputsToFunctions(...
-            Ydata(~isnan(Ydata(:,1)),:), '1column_of_numbers');
+        % Check the Xdata and Ydata inputs: numeric [MxN] matrices of the
+        % same size, one row per handle (N points per row; N may be 1)
+        if ~isnumeric(Xdata) || ~isnumeric(Ydata) || ~isequal(size(Xdata),size(Ydata))
+            error('fcn_plotRoad_animateHandlesOnOff:badXYdata', ...
+                'Xdata and Ydata must be numeric [MxN] matrices of the same size.');
+        end
         
     end
 end
@@ -154,15 +160,10 @@ if (5<=nargin)
     end
 end
 
-% Does user want to specify figNum?
+% figNum: this function only changes the data of handles that already
+% exist, so it never plots. figNum = -1 turns on fast mode (no input
+% checks); any other figNum is accepted and not used.
 flag_do_plots = 0;
-if (0==flag_max_speed) &&  (MAX_NARGIN<=nargin)
-    % temp = varargin{end};
-    % if ~isempty(temp)
-    %     figNum = temp;
-    %     flag_do_plots = 1;
-    % end
-end
 
 %% Solve for the Maxs and Mins
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

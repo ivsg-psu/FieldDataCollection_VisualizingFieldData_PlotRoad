@@ -62,6 +62,10 @@ function h_plot = fcn_plotRoad_plotTraceXY(XYdata, varargin)
 % 2025_11_02 - Aneesh Batchu
 % - Added MAX_NARGIN option to the function
 % - Added debug tools to check the inputs
+%
+% 2026_12_09 - S. Brennan, drafted with Claude
+% - Background and grid colors are set on the trace figure's own axes
+%   handle instead of gca (MUST 11, M3)
 
 % TO-DO:
 % 
@@ -219,11 +223,14 @@ if flag_do_plots == 1
 
 
     % Set background to near-black?
-    h_axis = gca;
+    h_axis = get(temp_h,'CurrentAxes');
+    if isempty(h_axis)
+        h_axis = axes(temp_h);
+    end
     if isempty(h_axis.Children)
-        set(gca,'Color',[1 1 1]*0.4);
-        grid on;
-        set(gca,'GridColor', [1 1 1]*0.85);
+        set(h_axis,'Color',[1 1 1]*0.4);
+        grid(h_axis,'on');
+        set(h_axis,'GridColor', [1 1 1]*0.85);
     end
 
     axis equal

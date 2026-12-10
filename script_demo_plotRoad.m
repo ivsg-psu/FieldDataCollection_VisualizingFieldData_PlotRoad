@@ -149,6 +149,15 @@
 % - .gitignore: added Office lock files
 % - Bootstrap v1.2 (from the template): ProjectFolders is the only list
 %   % of folders put on the path; no change for this repo
+%
+% 2026_12_10 by S. Brennan, drafted with Claude
+% - In script_demo_plotRoad, script_test_fcn_plotRoad_animatePlot and
+%   % script_test_fcn_plotRoad_animateHandlesOnOff
+%   % * Animated GIFs are saved into Images/, not into the current folder
+%   %   % (one had landed in the repo root, so the README image was missing)
+%   % * The demo's animateHandlesDataSlide GIF is off by default, like the
+%   %   % others; when on, every demo run rewrote the committed GIF
+% - fcn_plotRoad_animateHandlesDataSlide.gif moved from the root to Images/
 
 
 % TO-DO:
@@ -537,8 +546,8 @@ subtitle('Showing animation of expanding circles');
 %%%% Do the animation 
 Nrings = length(AllLatData(:,1));
 skipInterval = 40;
-% filename = cat(2,filesep,'Images',filesep,'fcn_plotRoad_animateHandlesOnOff.gif');
-filename = 'fcn_plotRoad_animateHandlesOnOff.gif';
+% GIFs go into the repo's Images folder (this demo runs from the repo root)
+filename = fullfile(cd,'Images','fcn_plotRoad_animateHandlesOnOff.gif');
 flagFirstTime = 1;
 for timeIndex = 1:50
 
@@ -668,14 +677,16 @@ handleList = h_geoplots;
 Xdata = LLdata(:,1);
 Ydata = LLdata(:,2);
 afterPlotColor = [1 1 0]; % Yellow
-filename = 'fcn_plotRoad_animateHandlesDataSlide.gif';
+% GIFs go into the repo's Images folder (this demo runs from the repo root)
+filename = fullfile(cd,'Images','fcn_plotRoad_animateHandlesDataSlide.gif');
 flagFirstTime = 1;
 
 for timeIndex = 1:40
     fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (fig_num))
 
-    % Create an animated gif?
-    if 1==1
+    % Create an animated gif? Off by default, like the other GIFs: when on,
+    % every demo run rewrites the committed GIF in Images/
+    if 1==0
         frame = getframe(gcf);
         current_image = frame2im(frame);
         [A,map] = rgb2ind(current_image,256);
@@ -752,7 +763,7 @@ assert(all(ishandle(h_animatedPlot(:))));
 % Create an animated GIF with "following"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotLLI_follow.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotLLI_follow.gif');
     flagFirstTime = 1;
 
     figure(fig_num);
@@ -783,7 +794,7 @@ end
 % Create an animated GIF with "global view"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotLLI_global.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotLLI_global.gif');
     flagFirstTime = 1;
 
     figure(fig_num);
@@ -872,7 +883,7 @@ assert(all(ishandle(h_animatedPlot(:))));
 % Create an animated GIF with "following"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotLL_follow.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotLL_follow.gif');
     flagFirstTime = 1;
 
     figure(fig_num);
@@ -903,7 +914,7 @@ end
 % Create an animated GIF with "global view"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotLL_global.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotLL_global.gif');
     flagFirstTime = 1;
 
     figure(fig_num);
@@ -996,7 +1007,7 @@ assert(all(ishandle(h_animatedPlot(:))));
 % Create an animated GIF with "following"?
 if 1==0
     timeDelay = 0.05;
-    filename = 'fcn_plotRoad_animatePlot_plotXYI_follow.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotXYI_follow.gif');
     flagFirstTime = 1;
 
     figure(fig_num);
@@ -1028,7 +1039,7 @@ end
 % Create an animated GIF with "global view"?
 if 1==0
     timeDelay = 0.05;
-    filename = 'fcn_plotRoad_animatePlot_plotXYI_global.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotXYI_global.gif');
     flagFirstTime = 1;
 
     figure(fig_num);
@@ -1117,7 +1128,7 @@ assert(all(ishandle(h_animatedPlot(:))));
 % Create an animated GIF with "following"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotXY_follow.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotXY_follow.gif');
     flagFirstTime = 1;
 
     figure(fig_num);
@@ -1148,7 +1159,7 @@ end
 % Create an animated GIF with "global view"?
 if 1==0
     timeDelay = 0.2;
-    filename = 'fcn_plotRoad_animatePlot_plotXY_global.gif';
+    filename = fullfile(cd,'Images','fcn_plotRoad_animatePlot_plotXY_global.gif');
     flagFirstTime = 1;
 
     figure(fig_num);
