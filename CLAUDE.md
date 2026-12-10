@@ -42,6 +42,7 @@ MATLAB functions (`fcn_plotRoad_...`) that plot and animate road and vehicle dat
 - Units and coordinates: ENU in meters, with the origin at the Test Track base station (set by the `MATLABFLAG_PLOTROAD_REFERENCE_...` flags); LL in degrees.
 - Short name is `plotRoad` (lower-case p); renaming it to `PlotRoad` is deferred (SD010 on the kit's someday list).
 - Git commands run with GitHub Desktop's own git.exe (the newest `app-*` folder; path in `CLAUDE.local.md`), never the git on Claude's shell path: Sean works in GitHub Desktop, and nothing goes around it (D007, L002).
+- Every message that asks Sean for a commit or a merge shows the whole message in ONE copy/paste box in the chat. That includes a reminder or a repeat of an earlier request, and any message after a change to the branch. Never only a pointer to an earlier message or to the `PASTE_THIS` file (Sean, 2026-12-10 14:11: "Please set up a project rule to echo merge messages into copy-paste text boxes in the chat."; L004). The kit's rule (global `CLAUDE.md`, Git) covers the first request; this rule adds every later one.
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
 - Errata_Tutorials_DebugTools: installer, input checking, the release test; installed into `Utilities/` from its latest release.

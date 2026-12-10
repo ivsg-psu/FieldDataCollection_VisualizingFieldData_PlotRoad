@@ -1,5 +1,5 @@
-# Work queue: PlotRoad   (updated 2026-12-09)
-Next IDs: Q012 · S001 · W017 · D011 · T001 · B002 · L004 · R001
+# Work queue: PlotRoad   (updated 2026-12-10)
+Next IDs: Q013 · S001 · W017 · D011 · T001 · B002 · L005 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
@@ -22,7 +22,7 @@ Next IDs: Q012 · S001 · W017 · D011 · T001 · B002 · L004 · R001
     - A21 (fixed): plotLLCircle and plotLLI with no plotFormat, plotting into a figure that already holds a plot, stopped with "Unrecognized … flag_make_new_plot".
 - [ ] (Light Sean) W008 MUST 11: name the axes in set calls, M1–M3 (and M4 in the same files) (review section 4) — done when: no set(gca,…) left in Functions/, tests pass — links: Q005
   - Done 2026-12-09: M1 (plotLL), M2 (plotLLCircle), M3 (plotTraceXY); M4 in plotLLCircle, plotLLI, plotXYI, plotXYZI (with A20). Only commented-out set(gca,…) lines remain. M4 left (SHOULD, other files): reduceColorMap colormap(gca,…), zoomToRegion h_axis = gca, plotLL temp_fig_handle, plotTraceLL.
-- [ ] (Offline) W016 script_test_fcn_plotRoad_calcLaneBoundaries.m:1256 re-saves Data/SampleCV2XData.mat on every run (input data changed by a test; shows as modified in git) — done when: the test no longer writes into Data/ and the .mat is back to its committed copy (Sean restores it in GitHub Desktop, Discard changes, or Claude asks)
+- [ ] (Offline) W016 script_test_fcn_plotRoad_calcLaneBoundaries.m:1256 re-saves Data/SampleCV2XData.mat on every run (input data changed by a test; shows as modified in git) — done when: the test no longer writes into Data/ and the .mat is back to its committed copy (Sean restores it in GitHub Desktop, Discard changes, or Claude asks). Q012 A (Sean, 2026-12-10 14:10): Sean discards the re-saved .mat; it stays out of the merge.
 ### Medium
 - [ ] (Offline) W009 Missing test sections X1–X6: FAST cases in 10 scripts, TEST cases in calcLaneBoundingBox, unique figure numbers (review section 5) — done when: every test script has DEMO, TEST, FAST, BUG and fail sections, and passes
 - [ ] (Light Sean) W010 README fixes R1–R10 (review section 6); Sean looks at the two new GIFs — done when: every function documented, FORMAT lines match the headers, no broken image or link
@@ -65,6 +65,7 @@ Next IDs: Q012 · S001 · W017 · D011 · T001 · B002 · L004 · R001
 - L001 (Sean, 2026-12-08 15:21) "Please use GitHub desktop as staging area. It's easiest to see changes for me." Context: Claude had committed and pushed W001 from the command line, so the files never showed in GitHub Desktop's Changes tab and Sean could not find them. → proposed layer: skill (git-workflow: in branch mode, leave changes uncommitted for the owner to see and commit in GitHub Desktop), D003, Q002. Superseded 15:28 by D006 (Sean: "No, please use branch mode. Claude commits and pushes only to branches."); what remains for the kit is the wording: a merge request says where Claude's committed files are seen (W003 item 2).
 - L002 (Sean, 2026-12-08 15:29) "The comment about GitHub desktop is that it's the app that I'm using, not to set a mode. The prior commit by PlotRoad went through a git command, bypassing GitHub desktop. Please do not bypass GitHub." Commits 18da2f7 and 6b0cb7f were both made with the git on Claude's shell path. How to follow it: Q004 A → D007 (GitHub Desktop's own git.exe for every git command). → proposed layer: skill (git-workflow)
 - L003 (Sean, 2026-12-08 16:08) "In priority list, after each box and before the W item listing, please indicate if the item can be run offline, with little input from Sean, or significant Sean input. For example (box) (Offline) WNNN <description>" Done here as (Offline) / (Light Sean) / (Heavy Sean), key under the Priorities heading. → proposed layer: global (Docs and state, "The priorities list") and the kit's work_queue template
+- L004 (Sean, 2026-12-10 14:11) "Please set up a project rule to echo merge messages into copy-paste text boxes in the chat. I thought that was in the Kit rules, but maybe not?" Context: the kit rule exists (global CLAUDE.md, Git: every commit or merge request comes with ONE copy/paste box), but Claude's 2:10 PM merge reminder only pointed back to the 2:01 AM box and the PASTE_THIS file. Done here as a line in CLAUDE.md, Conventions: every later request or reminder repeats the whole box. → proposed layer: global (Git: "every request, reminder or repeat")
 
 ## Done (last two weeks)
 *Finished items, newest first.*
