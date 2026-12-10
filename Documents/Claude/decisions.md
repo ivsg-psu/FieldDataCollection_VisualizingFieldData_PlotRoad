@@ -95,3 +95,7 @@ Q020 "A: keep computed (Recommended)": menu demo 7 keeps coloring the drive by i
 Q022 (how to clear the open PNGs before the merge): "Question is confusing, there's 32 PNG's listed as changed". Q022 withdrawn; asked again as Q023 with the files counted plainly (31 PNGs and work_queue.md).
 Q023 "A: discard all 31 (Recommended)": Sean discards the 31 unneeded PNGs in GitHub Desktop (18 re-saved with the same picture go back to their committed copies; 13 large map PNGs go to the Recycle Bin).  ← Q023
 Affects: W017, Documentation_PlotRoad_DemoTestTrackDrive.md.
+
+## D016 · 2026-12-10 approx. 17:15 ET · Sean Brennan
+At 17:02: "For the demo maps, I'm wondering whether or not we want to show via another panel or even two the ability to relocate on different named zoom to regions. For example, having a bunch of subplots that show those different zoom in locations. by region name. ... Maybe we should prototype that image before committing to it." After Claude's prototype picture (Project_PlotRoad\scratch\W017_regionsPrototype.jpg), Q024 "A: tour, then the grid (Recommended)": menu demo 3's step 5 tours all 8 named regions of fcn_plotRoad_zoomToRegion on the one map (1 s each), and a new step 6 shows an overview with the 8 regions numbered beside one zoomed panel per region.  ← Q024
+Affects: W017, DemoScripts/script_demo_plotRoad_maps.m, Documentation_PlotRoad_DemoMaps.md, script_demo_plotRoad.m (menu line).

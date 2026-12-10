@@ -1,10 +1,10 @@
 # Work queue: PlotRoad   (updated 2026-12-10)
-Next IDs: Q024 · S001 · W020 · D016 · T003 · B003 · L006 · R001
+Next IDs: Q025 · S001 · W020 · D017 · T003 · B003 · L006 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
 *What Claude is actively doing; at most two items, each with what "done" looks like.*
-- W017 demo menu: all 7 demos (MD1 to MD7) are on claude/2026-12-10-demo-menu, each with its Documents/Documentation_PlotRoad_Demo<Name>.md; the 25 example sections are out of script_demo_plotRoad.m — done when: Sean has run T002 and merged
+- W017 demo menu: all 7 demos merged (pull request #6, origin/main 00ce7cc). Demo 3's region tour and grid (Q024 A, D016) on claude/2026-12-10-demo-maps-regions — done when: Sean has run T002 and merged that branch
 
 ## Priorities
 *W- and T-items, highest first, grouped High / Medium / Low / Someday. Redrawn after each finished item; finished items are ticked and struck through: `- [x] ~~W031 Title~~`. Format: `- [ ] (Input) W### Title — done when: … — links: Q/D/B IDs`*
@@ -13,9 +13,9 @@ Next IDs: Q024 · S001 · W020 · D016 · T003 · B003 · L006 · R001
 ### High
 - [ ] (Heavy Sean) W017 A demo menu for script_demo_plotRoad (Sean, 2026-12-10 15:24), template v1.4 menu, demos in DemoScripts/ told in assertion-evidence style, one Documents/Documentation_PlotRoad_Demo<Name>.md each with a picture per step — done when: MD1 to MD7 are in the menu and the 25 example sections have moved into them (Q014 A) — links: D011, D012, B002
   - Done 2026-12-10: the menu; MD1 script_demo_plotRoad_pointsXY (T001 passed); its doc. Then (16:12 "Start MD2 to MD7"): MD2 points3D, MD3 maps, MD4 traces, MD5 lanes, MD6 animation, MD7 testTrackDrive, each with its doc and step pictures (map demos as JPEG); menu list of 7; the 25 example sections removed (Q014 A). Hidden test Project_PlotRoad\scratch\claudeRun_W017_testDemos.m: ALL CASES PASSED (each demo runs, prints nothing, saves its step pictures, leaves one figure).
+  - Merged 2026-12-10 (pull request #6, 00ce7cc), after Sean's answers Q017, Q018, Q020, Q021, Q023 (D013 to D015). Then Sean's idea (17:02): demo 3 shows all the named regions; prototype, then Q024 A (D016): step 5 tours the 8 regions, new step 6 shows an overview and one panel each.
   - Left: T002; the design notes (Project_PlotRoad\scratch\Documentation_PlotRoad_demoMenu_DRAFT.md) are now covered by the 7 docs, so they stay in scratch as history.
   - Held: an LLA last step for MD1 (Sean's T001 note); MD3 and MD7 now show the same kind of data on a map, so it may not be needed.
-- [ ] (Offline) W018 REQ__Kit_W067: project code KT → PLTRD (CLAUDE.md line 1, claude_app_project_instructions.md line 8) — done when: committed and the kit's receipt says Done
 - [ ] (Offline) W016 script_test_fcn_plotRoad_calcLaneBoundaries.m:1256 re-saves Data/SampleCV2XData.mat on every run (input data changed by a test; shows as modified in git) — done when: the test no longer writes into Data/ and the .mat is back to its committed copy (Sean restores it in GitHub Desktop, Discard changes, or Claude asks). Q012 A (Sean, 2026-12-10 14:10): Sean discards the re-saved .mat; it stays out of the merge.
 ### Medium
 - [ ] (Offline) W009 Missing test sections X1–X6: FAST cases in 10 scripts, TEST cases in calcLaneBoundingBox, unique figure numbers (review section 5) — done when: every test script has DEMO, TEST, FAST, BUG and fail sections, and passes
@@ -38,7 +38,7 @@ Next IDs: Q024 · S001 · W020 · D016 · T003 · B003 · L006 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- T002 (W017, menu demos 2 to 7; Sean judges what code cannot: pace, whether each step's claim is plain from its figure, colors, the animation's smoothness). Setup: in GitHub Desktop, branch claude/2026-12-10-demo-menu; in MATLAB, `cd` to the repo root and run `script_demo_plotRoad`. Steps: (1) in the menu, run options 2 to 7, one at a time; (2) at each demo's end, press a key in the figure: it should close (B002); (3) note any step whose claim is not plain from its picture. Each demo's steps, with pictures: Documents/Documentation_PlotRoad_Demo<Name>.md (Points3D, Maps, Traces, Lanes, Animation, TestTrackDrive). Answered: Q017 A, Q018 A, Q021 A, Q020 A (D013 to D015).
+- T002 (W017, menu demos 2 to 7; Sean judges what code cannot: pace, whether each step's claim is plain from its figure, colors, the animation's smoothness). Setup: in GitHub Desktop, branch claude/2026-12-10-demo-maps-regions (main plus demo 3's region tour); in MATLAB, `cd` to the repo root and run `script_demo_plotRoad`. Steps: (1) in the menu, run options 2 to 7, one at a time; (2) at each demo's end, press a key in the figure: it should close (B002); (3) note any step whose claim is not plain from its picture. Each demo's steps, with pictures: Documents/Documentation_PlotRoad_Demo<Name>.md (Points3D, Maps, Traces, Lanes, Animation, TestTrackDrive). Answered: Q017 A, Q018 A, Q021 A, Q020 A (D013 to D015).
 - T001 (MD1 look and pace) passed 2026-12-10 15:47.
 
 ## Blocked
@@ -71,6 +71,7 @@ Next IDs: Q024 · S001 · W020 · D016 · T003 · B003 · L006 · R001
 
 ## Done (last two weeks)
 *Finished items, newest first.*
+- 2026-12-10 W018 closed: project code PLTRD merged by Sean (pull request #6, origin/main 00ce7cc); the kit's receipt says Done (a7122e8).
 - 2026-12-10 W002, W007, W008 merged by Sean (pull request #5, squash, origin/main ebef08e). A14–A21 still wait for Sean's DONE EDITING on Documents/Documentation_PlotRoad_review_2026-12-08.md (they are listed in commit history: 7a833f1, 1d2da6d).
 - 2026-12-10 15:35 W015 closed: the kit's Done receipt checked in the installed global CLAUDE.md ("Running code" line has `-noFigureWindows`).
 - 2026-12-09 02:01 W003, W004, W005 closed: the kit's Done receipts checked in the installed files (git-workflow SKILL.md has "Files changed tab" and "where the repo has one"; user settings.json denies `git push * --force*` in both forms). Kit commit d648959.

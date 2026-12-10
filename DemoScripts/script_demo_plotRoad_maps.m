@@ -3,7 +3,8 @@
 % meters East and North to latitude and longitude, is drawn over a
 % satellite image with fcn_plotRoad_plotLL and fcn_plotRoad_plotLLI; rings
 % around a point come from fcn_plotRoad_plotLLCircle, and
-% fcn_plotRoad_zoomToRegion jumps to a named area of the Test Track.
+% fcn_plotRoad_zoomToRegion jumps to the named areas of the Test Track,
+% one after another, then shows them all at once, one panel each.
 %
 % How to run: first run script_demo_plotRoad from the repo root (it puts
 % this repo's folders on the path), then either choose this demo from its
@@ -28,7 +29,10 @@
 %
 % 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write (W017, menu demo MD3), from the plotLL, plotLLI,
-%   % plotLLCircle and zoomToRegion sections of script_demo_plotRoad
+%   plotLLCircle and zoomToRegion sections of script_demo_plotRoad
+% - Step 5 tours all 8 named regions; a new step 6 shows them at once,
+%   an overview and one panel each (Sean's idea, prototype approved as
+%   Q024 A)
 
 % TO-DO:
 %
@@ -45,7 +49,14 @@ end
 keepEveryNth = 10;      % points kept from the centerline (every 10th), for speed
 ringRadius = 150;       % step 4: radius of the outer ring, in meters
 numberOfRings = 6;      % step 4: rings, from the center out to ringRadius
-zoomLevelForRegion = 18; % step 5: map zoom level for the named region
+zoomLevelForRegion = 18; % steps 5 and 6: map zoom level for the named regions
+secondsPerRegion = 1;    % step 5: seconds at each region of the tour (the last stays secondsPerStep)
+% Steps 5 and 6: the Test Track regions fcn_plotRoad_zoomToRegion knows (the
+% list is in its header). Spaces and capitals are allowed: the function
+% removes them.
+regionNames = {'Bridge', 'Pendulum', 'Vegetation Site One', 'Vegetation Site Two', ...
+    'Nominal Site', 'Vehicle Durability Course', 'Crash Test Course', 'Vehicle Handling Area'};
+numRegions = numel(regionNames);
 
 %% Check that this repo is set up
 if ~exist('fcn_plotRoad_plotLL','file') || ~exist('GPS','class')
@@ -134,14 +145,27 @@ fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['fcn_plotRoad_plotLLCircle(cen
     'rings in meters: here, %.0f rings out to %.0f m around the Pendulum, as a radio''s range might be shown'], ...
     numberOfRings, ringRadius)], setupText, secondsPerStep);
 
-%% Step 5: zoomToRegion jumps to a named area of the Test Track
-fcn_plotRoad_zoomToRegion('Test Track', 'Pendulum', zoomLevelForRegion, figNum);
-fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['fcn_plotRoad_zoomToRegion(''Test Track'', ''Pendulum'', ' ...
-    '%.0f, figNum) jumps to a named area, here the Pendulum, at zoom level %.0f'], zoomLevelForRegion, zoomLevelForRegion)], ...
-    setupText, secondsPerStep);
+%% Step 5: zoomToRegion jumps to a named area of the Test Track: a tour of all of them
+% zoomToRegion zooms the figure's current axes, here the one map
+for ith_region = 1:numRegions
+    fcn_plotRoad_zoomToRegion('Test Track', regionNames{ith_region}, zoomLevelForRegion, figNum);
+    if ith_region < numRegions
+        secondsToShow = secondsPerRegion;
+    else
+        secondsToShow = secondsPerStep;
+    end
+    fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['fcn_plotRoad_zoomToRegion(''Test Track'', regionName, ' ...
+        '%.0f, figNum) jumps to a named area at zoom level %.0f: %d of %d, ''%s'''], zoomLevelForRegion, ...
+        zoomLevelForRegion, ith_region, numRegions, regionNames{ith_region})], setupText, secondsToShow);
+end
 
-%% Step 6: the summary, then wait for the user
-fcn_INTERNAL_narrate(demoAxes, [goalText 'plotLL and plotLLI draw latitude and longitude on a satellite ' ...
+%% Step 6: all the named areas at once, one panel each, and an overview
+regionLayout = fcn_INTERNAL_showRegionGrid(demoFigure, centerlineLL, regionNames, zoomLevelForRegion, mapLimits);
+fcn_INTERNAL_narrate(regionLayout, [goalText sprintf(['all %d named areas at once: each panel is zoomed by one ' ...
+    'fcn_plotRoad_zoomToRegion call; the overview numbers them'], numRegions)], setupText, secondsPerStep);
+
+%% Step 7: the summary, then wait for the user
+fcn_INTERNAL_narrate(regionLayout, [goalText 'plotLL and plotLLI draw latitude and longitude on a satellite ' ...
     'map; plotLLCircle draws rings in meters; zoomToRegion jumps to a named area'], ...
     'Press any key or click in this figure to end the demo and close the figure.', 0);
 fcn_INTERNAL_waitForUser(demoFigure);
@@ -190,13 +214,70 @@ end
 set(demoFigure, 'Name', figureName, 'NumberTitle', 'off');
 end % Ends fcn_INTERNAL_openDemoFigure
 
+%% fcn_INTERNAL_showRegionGrid
+function regionLayout = fcn_INTERNAL_showRegionGrid(demoFigure, centerlineLL, regionNames, zoomLevel, mapLimits)
+% Replaces the one map with a grid: an overview of the Test Track on the
+% left, and on the right one panel per named region, each zoomed by
+% fcn_plotRoad_zoomToRegion itself. The overview's numbered markers sit at
+% the centers the panels were zoomed to, so the region list lives only in
+% zoomToRegion. The figure is widened to fit 9 maps (kept on the screen).
+numRegions = numel(regionNames);
+figurePosition = get(demoFigure, 'Position');
+screenSize = get(groot, 'ScreenSize');
+newWidth = min(1500, screenSize(3) - 40);
+newHeight = min(700, screenSize(4) - 120);
+newLeft = max(20, min(figurePosition(1), screenSize(3) - newWidth - 20));
+newBottom = max(40, min(figurePosition(2), screenSize(4) - newHeight - 80));
+set(demoFigure, 'Position', [newLeft newBottom newWidth newHeight]);
+clf(demoFigure);
+regionLayout = tiledlayout(demoFigure, 2, 6, 'TileSpacing', 'compact', 'Padding', 'compact');
+
+% The panels, 2 rows of 4, right of the overview
+tileNumbers = [3 4 5 6 9 10 11 12];
+regionCenters = nan(numRegions, 2);
+for ith_region = 1:numRegions
+    regionAxes = geoaxes(regionLayout);
+    regionAxes.Layout.Tile = tileNumbers(ith_region);
+    geobasemap(regionAxes, 'satellite');
+    hold(regionAxes, 'on');
+    geoplot(regionAxes, centerlineLL(:,1), centerlineLL(:,2), '-', 'Color', [1 1 0], 'LineWidth', 1.5);
+    set(demoFigure, 'CurrentAxes', regionAxes); % zoomToRegion zooms the current axes
+    fcn_plotRoad_zoomToRegion('Test Track', regionNames{ith_region}, zoomLevel, demoFigure.Number);
+    regionCenters(ith_region,:) = regionAxes.MapCenter;
+    title(regionAxes, sprintf('%d. ''%s''', ith_region, regionNames{ith_region}), 'FontSize', 9, 'Interpreter', 'none');
+    regionAxes.LatitudeAxis.TickLabels = {};
+    regionAxes.LongitudeAxis.TickLabels = {};
+    regionAxes.LatitudeLabel.String = '';
+    regionAxes.LongitudeLabel.String = '';
+    regionAxes.Scalebar.Visible = 'off';
+end
+
+% The overview, 2 by 2 tiles on the left
+overviewAxes = geoaxes(regionLayout);
+overviewAxes.Layout.Tile = 1;
+overviewAxes.Layout.TileSpan = [2 2];
+geobasemap(overviewAxes, 'satellite');
+hold(overviewAxes, 'on');
+geoplot(overviewAxes, centerlineLL(:,1), centerlineLL(:,2), '-', 'Color', [1 1 0], 'LineWidth', 1.5);
+geoscatter(overviewAxes, regionCenters(:,1), regionCenters(:,2), 140, [1 0.3 0.3], 'filled', ...
+    'MarkerEdgeColor', 'w', 'LineWidth', 1.5);
+for ith_region = 1:numRegions
+    text(overviewAxes, regionCenters(ith_region,1), regionCenters(ith_region,2), ...
+        sprintf('  %d', ith_region), 'Color', 'w', 'FontWeight', 'bold', 'FontSize', 13);
+end
+geolimits(overviewAxes, mapLimits(1,:), mapLimits(2,:));
+title(overviewAxes, sprintf('The Test Track: the %d named areas', numRegions));
+overviewAxes.LatitudeLabel.String = '';
+overviewAxes.LongitudeLabel.String = '';
+end % Ends fcn_INTERNAL_showRegionGrid
+
 %% fcn_INTERNAL_narrate
 function fcn_INTERNAL_narrate(demoAxes, assertionText, subtitleText, secondsToShow)
 % The step's claim (the assertion) is the title; the subtitle stays the
-% same. Map axes have no X and Y labels (latitude and longitude are on
+% same. demoAxes may also be a tiled layout (step 6), titled the same way. Map axes have no X and Y labels (latitude and longitude are on
 % the ticks). Then a pause, so the step can be read before the next one
 % changes the figure.
-title(demoAxes, fcn_INTERNAL_wrap(assertionText, 90), 'Interpreter', 'none');
+title(demoAxes, fcn_INTERNAL_wrap(assertionText, 90), 'Interpreter', 'none', 'FontWeight', 'bold');
 subtitle(demoAxes, subtitleText, 'Interpreter', 'none');
 drawnow;
 pause(secondsToShow);

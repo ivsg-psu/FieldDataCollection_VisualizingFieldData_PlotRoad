@@ -178,6 +178,8 @@
 %   % * The 25 example sections are removed (Q014 A): every function they
 %   %   % showed is in a menu demo, and its test script shows every way to
 %   %   % call it. The deprecated breakArrayByNans section went with them
+%   % * Menu demo 3 tours the 8 named regions and shows them side by
+%   %   % side (Q024 A); its menu line and time updated
 
 
 % TO-DO:
@@ -354,7 +356,7 @@ flagShowDemoMenu = true;
 demoList = {
     'script_demo_plotRoad_pointsXY',        'Plotting XY points: format, intensity color, fewer colors', 'about 15 s';
     'script_demo_plotRoad_points3D',        'Plotting points in 3D: height, stretching, color', 'about 15 s';
-    'script_demo_plotRoad_maps',            'Plotting on a map: lines, intensity color, rings, zoom to a region', 'about 20 s';
+    'script_demo_plotRoad_maps',            'Plotting on a map: lines, intensity color, rings, the named regions', 'about 30 s';
     'script_demo_plotRoad_traces',          'Plotting traces: starts and ends marked, LLA converted', 'about 15 s';
     'script_demo_plotRoad_lanes',           'Lanes from a path: lane edges and the lane polygon', 'about 15 s';
     'script_demo_plotRoad_animation',       'Animating road data: trail, car outline, comet, rings', 'about 40 s';
