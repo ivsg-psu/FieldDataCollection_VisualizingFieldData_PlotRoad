@@ -1,5 +1,5 @@
 # Work queue: PlotRoad   (updated 2026-12-10)
-Next IDs: Q017 · S001 · W020 · D013 · T003 · B003 · L006 · R001
+Next IDs: Q022 · S001 · W020 · D015 · T003 · B003 · L006 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
@@ -35,9 +35,11 @@ Next IDs: Q017 · S001 · W020 · D013 · T003 · B003 · L006 · R001
 *Self-contained: files, items, options (recommended first), what each leads to.*
 - Q011 (asked 2026-12-09 while Sean was away; Claude went ahead on A) fcn_plotRoad_plotTraces.m: when no figure number is given, it plots the trace in latitude-longitude into figure 678532 (review A6). Should that stay? (A) *Recommended, applied for now:* keep it; DEMO case 10001 and users rely on "plot without naming a figure". (B) Plot nothing unless a figure number is given, like the other functions; changes what users see, so every caller must be listed first. Fast mode (-1) no longer plots either way.
 
+- Q020 (W017) Menu demo 7 colors the drive by a computed distance to the radio, because SampleCV2XData holds positions only. (A) *Recommended:* keep the computed distance. (B) Sean names a file of measured CV2X signal values that may be committed, and the demo shows real signal strength.
+
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- T002 (W017, menu demos 2 to 7; Sean judges what code cannot: pace, whether each step's claim is plain from its figure, colors, the animation's smoothness). Setup: in GitHub Desktop, branch claude/2026-12-10-demo-menu; in MATLAB, `cd` to the repo root and run `script_demo_plotRoad`. Steps: (1) in the menu, run options 2 to 7, one at a time; (2) at each demo's end, press a key in the figure: it should close (B002); (3) note any step whose claim is not plain from its picture. Each demo's steps, with pictures: Documents/Documentation_PlotRoad_Demo<Name>.md (Points3D, Maps, Traces, Lanes, Animation, TestTrackDrive). Questions in their "Review now": the ring center (Maps), the grey background (Traces), the unbroken stretch (Lanes), measured signal data (TestTrackDrive).
+- T002 (W017, menu demos 2 to 7; Sean judges what code cannot: pace, whether each step's claim is plain from its figure, colors, the animation's smoothness). Setup: in GitHub Desktop, branch claude/2026-12-10-demo-menu; in MATLAB, `cd` to the repo root and run `script_demo_plotRoad`. Steps: (1) in the menu, run options 2 to 7, one at a time; (2) at each demo's end, press a key in the figure: it should close (B002); (3) note any step whose claim is not plain from its picture. Each demo's steps, with pictures: Documents/Documentation_PlotRoad_Demo<Name>.md (Points3D, Maps, Traces, Lanes, Animation, TestTrackDrive). Answered so far: Q017 A, Q018 A, Q021 A (D013, D014); Q020 still open.
 - T001 (MD1 look and pace) passed 2026-12-10 15:47.
 
 ## Blocked

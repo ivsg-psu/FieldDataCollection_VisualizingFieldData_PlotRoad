@@ -44,7 +44,6 @@ if ~exist('secondsPerStep','var')
 end
 secondsPerFrame = 0.02;   % the pause between animation frames
 pointsPerFrame = 5;       % the path advances this many points each frame
-maxStepLength = 5;        % the data: a longer step between points counts as a gap, in meters
 carLengthWidth = [4.8 1.9]; % step 3: the car outline, in meters
 followHalfWidth = 25;     % step 3: half the width of the view that follows the car
 cometLength = 8;          % step 4: points in the comet (its head and fading tail)
@@ -64,18 +63,11 @@ if ~exist(dataFile,'file')
 end
 loadedData = load(dataFile,'XYdata');
 recordedXY = loadedData.XYdata(:,1:2);
-% A point repeated exactly has no heading to the next one, so repeats are
-% dropped first
-recordedXY = recordedXY([true; any(diff(recordedXY,1,1) ~= 0, 2)], :);
-% The recording has gaps (rows of NaN, and jumps where messages were
-% missed), so the demo uses the longest unbroken stretch: no NaN, and no
-% step longer than maxStepLength
-stepLengths = sqrt(sum(diff(recordedXY,1,1).^2,2));
-isGoodStep = [stepLengths < maxStepLength; false]; % NaN steps compare as false
-runStarts = find(isGoodStep & ~[false; isGoodStep(1:end-1)]);
-runEnds = find(isGoodStep & ~[isGoodStep(2:end); false]);
-[~, longestRun] = max(runEnds - runStarts);
-pathXY = recordedXY(runStarts(longestRun):runEnds(longestRun)+1, :);
+% Two clean-ups (Q021 A): rows of NaN (gaps in the recording) are dropped,
+% so the path joins straight across each gap; then points repeated
+% exactly are dropped, since a repeated point has no heading to the next
+pathXY = recordedXY(all(~isnan(recordedXY),2), :);
+pathXY = pathXY([true; any(diff(pathXY,1,1) ~= 0, 2)], :);
 numPoints = size(pathXY,1);
 pathLength = sum(sqrt(sum(diff(pathXY,1,1).^2,2)));
 % The heading at each point, for the car outline (radians from East)
@@ -98,7 +90,7 @@ else
     demoLabel = 'Demo';
 end
 goalText = 'Animating road data: ';
-setupText = sprintf('Data: the longest unbroken stretch of a vehicle''s path at the Test Track, %.0f points over %.0f m, in meters East and North', ...
+setupText = sprintf('Data: a vehicle''s path at the Test Track, %.0f points over %.0f m, in meters East and North of the base station', ...
     numPoints, pathLength);
 
 demoFigure = fcn_INTERNAL_openDemoFigure('script_demo_plotRoad_animation', sprintf('%s: animating road data', demoLabel));

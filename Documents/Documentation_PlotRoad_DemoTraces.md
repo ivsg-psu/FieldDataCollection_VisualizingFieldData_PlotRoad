@@ -7,7 +7,6 @@
 ## Review now
 **(Claude to user)**
 - The pictures in section 3: one per step, saved from Claude's hidden run of the demo itself (2026-12-10).
-- The grey background comes from `fcn_plotRoad_plotTraceXY` itself (it sets it on empty axes). Keep it, or should the demo ask for a white background?
 
 ## 1. What it is for
 The fourth demo in the menu. A **trace** is an ordered line of points, such as a surveyed lane marking or one lap of a drive: its start and end matter. The demo shows:
@@ -63,7 +62,7 @@ As in menu demo 1 (`Documentation_PlotRoad_DemoPointsXY.md`, section 2): each st
 - **One figure:** `plotTraces` can draw up to three figures; given only the ENU figure number, it uses only the demo's figure. (Given no figure number at all, it draws an LLA map in figure 678532; Q011.)
 
 ## 5. Plan
-1. Sean's look at the pictures above, and the answer to the background question in "Review now".
+1. Sean's look at the pictures above (T002).
 
 ## Tests for the user
 - T002 (Sean runs menu demos 2 to 7 and judges them: pace, whether each claim is plain from its figure): its steps are in `Documents/Claude/work_queue.md`, "Waiting on the user".
@@ -73,9 +72,10 @@ Code checks (no person needed), Claude's hidden test `C:\Users\snb10\Desktop\Cla
 ## Open questions
 
 ### Question list
-(none numbered yet; the background question is in "Review now")
+(none)
 
 ## Change log
+- 2026-12-10, Q018 (Claude to Sean): `plotTraceXY` turns the axes grey by itself; keep the grey, or set white? Sean: "A: keep the grey (Recommended)" (D013).
 - 2026-12-10, Claude: file written (W017), with the step pictures from the demo's own run.
 
 ## Sources

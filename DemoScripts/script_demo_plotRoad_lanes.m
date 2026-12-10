@@ -45,7 +45,6 @@ if ~exist('secondsPerStep','var')
 end
 zoomHalfWidth = 20;          % steps 3 to 5: half the width of the zoomed view, in meters
 wideLeftDistance = 3*12/2/3.281; % step 4: 18 ft to the left, in meters (this lane and the next)
-maxStepLength = 5;           % the data: a longer step between points counts as a gap, in meters
 
 %% Check that this repo is set up
 if ~exist('fcn_plotRoad_calcLaneBoundaries','file')
@@ -59,19 +58,12 @@ if ~exist(dataFile,'file')
 end
 loadedData = load(dataFile,'XYdata');
 recordedXY = loadedData.XYdata(:,1:2);
-% A point repeated exactly has no direction to the next one, so repeats
-% are dropped first
-recordedXY = recordedXY([true; any(diff(recordedXY,1,1) ~= 0, 2)], :);
-% The recording has gaps (rows of NaN, and jumps where messages were
-% missed), and a lane polygon across a gap would cut across the track. So
-% the demo uses the longest unbroken stretch: no NaN, and no step longer
-% than maxStepLength.
-stepLengths = sqrt(sum(diff(recordedXY,1,1).^2,2));
-isGoodStep = [stepLengths < maxStepLength; false]; % NaN steps compare as false
-runStarts = find(isGoodStep & ~[false; isGoodStep(1:end-1)]);
-runEnds = find(isGoodStep & ~[isGoodStep(2:end); false]);
-[~, longestRun] = max(runEnds - runStarts);
-pathXY = recordedXY(runStarts(longestRun):runEnds(longestRun)+1, :);
+% Two clean-ups (Q021 A): rows of NaN (gaps in the recording) are dropped,
+% so the path joins straight across each gap; then points repeated
+% exactly are dropped, since a repeated point has no direction to the
+% next one, and the lane edges there would be NaN
+pathXY = recordedXY(all(~isnan(recordedXY),2), :);
+pathXY = pathXY([true; any(diff(pathXY,1,1) ~= 0, 2)], :);
 numPoints = size(pathXY,1);
 pathLength = sum(sqrt(sum(diff(pathXY,1,1).^2,2)));
 
@@ -92,7 +84,7 @@ else
     demoLabel = 'Demo';
 end
 goalText = 'Lanes from a path: ';
-setupText = sprintf('Data: the longest unbroken stretch of a vehicle''s path at the Test Track, %.0f points over %.0f m, in meters East and North', ...
+setupText = sprintf('Data: a vehicle''s path at the Test Track, %.0f points over %.0f m, in meters East and North of the base station', ...
     numPoints, pathLength);
 
 demoFigure = fcn_INTERNAL_openDemoFigure('script_demo_plotRoad_lanes', sprintf('%s: lanes from a path', demoLabel));

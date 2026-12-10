@@ -7,7 +7,6 @@
 ## Review now
 **(Claude to user)**
 - The pictures in section 3: one per step, saved from Claude's hidden run of the demo itself (2026-12-10). They are JPEG, not PNG: a satellite map is about 700 kB as PNG and about 150 kB as JPEG.
-- Step 4: the rings are placed at the Pendulum for illustration only. Is there a real roadside unit location that should be used instead?
 
 ## 1. What it is for
 The third demo in the menu: the map versions of the point functions, and two map helpers.
@@ -68,7 +67,7 @@ As in menu demo 1 (`Documentation_PlotRoad_DemoPointsXY.md`, section 2): each st
 - **The color bar** matches the colors `plotLLI` used (end bands half width, as in menu demo 1). In step 4 it is removed, since the rings use other colors.
 
 ## 5. Plan
-1. Sean's look at the pictures above, and the answer to the question in "Review now" about the ring center.
+1. Sean's look at the pictures above (T002).
 
 ## Tests for the user
 - T002 (Sean runs menu demos 2 to 7 and judges them: pace, whether each claim is plain from its figure): its steps are in `Documents/Claude/work_queue.md`, "Waiting on the user".
@@ -78,9 +77,10 @@ Code checks (no person needed), Claude's hidden test `C:\Users\snb10\Desktop\Cla
 ## Open questions
 
 ### Question list
-(none numbered yet; the ring center question is in "Review now")
+(none)
 
 ## Change log
+- 2026-12-10, Q017 (Claude to Sean): the rings sit at the Pendulum for illustration; keep, or use a real roadside-unit location? Sean: "A: keep Pendulum (Recommended)" (D013).
 - 2026-12-10, Claude: file written (W017), with the step pictures from the demo's own run. First run: `plotLLCircle` needs the center as `[lat lon alt]` (3 columns); fixed in the demo.
 
 ## Sources

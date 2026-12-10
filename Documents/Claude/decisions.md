@@ -77,3 +77,15 @@ After trying MD1 (T001: "looks good. It demonstrates several key tools in the re
 - "in the documentation folder, there's expected to be a panel-by-panel explanation of what the demonstration is supposed to show ... Documentation_VDClass_Demo<nameOfDemo>.md ... would also help, especially on this review step where the images being seen go by rather quickly": one Documents/Documentation_PlotRoad_Demo<Name>.md per menu demo, with a picture of each step.
 - "whether or not we want to show the LLA version of this as the last item": held until the other demos exist (TO-DO in MD1).
 Affects: W017, DemoScripts/, Documents/, Templates (change request).
+
+## D013 · 2026-12-10 approx. 16:34 ET · Sean Brennan
+- Q017 "A: keep Pendulum (Recommended)": menu demos 3 and 7 keep the radio rings at the Large Impact Pendulum, labeled "for illustration".  ← Q017
+- Q018 "A: keep the grey (Recommended)": menu demo 4 keeps the grey background that fcn_plotRoad_plotTraceXY sets.  ← Q018
+- Q019: "I don't understand this question's context. Would need a plot to be shown. Paste into the chat interface, please." The plot Claude made then showed the question's premise was wrong (the whole recording gives a clean lane polygon once NaN rows and repeats are dropped), so Q019 is withdrawn and replaced by Q021, asked with the picture.
+Why: Sean's answers; the picture for Q019, per Sean's request.
+Affects: W017, Documentation_PlotRoad_DemoMaps.md, Documentation_PlotRoad_DemoTraces.md, Documentation_PlotRoad_DemoLanes.md (Review now).
+
+## D014 · 2026-12-10 approx. 16:37 ET · Sean Brennan
+Q021 "A: whole recording (Recommended)", after Claude's comparison picture (Project_PlotRoad\scratch\W017_Q019_compare.png): menu demos 5 (lanes) and 6 (animation) use the whole recorded drive of SampleCV2XData, with NaN rows and exact repeats dropped, not only its longest unbroken stretch.  ← Q021 (replaces Q019)
+Why: the picture showed the whole recording gives a clean lane polygon once those rows are dropped; the stretch threw away half the data for no reason.
+Affects: W017, DemoScripts/script_demo_plotRoad_lanes.m, script_demo_plotRoad_animation.m and their docs and pictures.
