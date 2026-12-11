@@ -15,6 +15,10 @@
 % - Added TEST case 20006 (defaults into a figure with a plot, A21) and
 %   20007 (no figure opens when nothing is plotted, A19, A20)
 % - Header names this script's own function
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added FAST cases 80001 (empty figNum) and 80002 (-1 gives the same
+%   outputs as normal mode); neither opens a figure (W009, X1)
 
 % TO-DO:
 % 
@@ -529,8 +533,47 @@ assert(isempty(findall(groot,'Type','figure')));
 % FAST Mode figures start with 8
 
 close all;
-fprintf(1,'Figure: 8XXXXXX: TEST mode cases\n');
-fprintf(1, 'Plot function - No fast mode tests\n')
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+% With an empty figure number or -1 the function only calculates the
+% circle points: it must open no figure, and fast mode must give the same
+% points as normal mode.
+
+%% Basic example - NO FIGURE
+
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+figure(figNum); close(figNum);
+
+LLcenter = [40.43073, -79.87261, 0];
+radius = 1000;
+Nfigures = numel(findall(groot,'Type','figure'));
+
+[~, AllLatData, AllLonData] = fcn_plotRoad_plotLLCircle(LLcenter, radius, ([]), ([]), ([16 90]), ([]));
+
+% No figure opened, and the points were calculated
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+assert(~isempty(AllLatData) && isequal(size(AllLatData), size(AllLonData)));
+
+%% Basic example - NO FIGURE, fast mode gives the same points
+
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+LLcenter = [40.43073, -79.87261, 0];
+radius = 1000;
+Nfigures = numel(findall(groot,'Type','figure'));
+
+[~, normalLat, normalLon, normalX, normalY, normalColors] = fcn_plotRoad_plotLLCircle(LLcenter, radius, ([]), ([]), ([16 90]), ([]));
+[~, fastLat,   fastLon,   fastX,   fastY,   fastColors]   = fcn_plotRoad_plotLLCircle(LLcenter, radius, ([]), ([]), ([16 90]), (-1));
+
+% No figure opened, and fast mode gave the same outputs
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+assert(isequaln(fastLat, normalLat));
+assert(isequaln(fastLon, normalLon));
+assert(isequaln(fastX, normalX));
+assert(isequaln(fastY, normalY));
+assert(isequal(fastColors, normalColors));
 
 %% testing speed of function
 % Nothing to test - figure number is an argument

@@ -18,6 +18,10 @@
 % 2026_12_09 by S. Brennan, drafted with Claude
 % - Second figure 20001 renumbered 20003 (figure numbers unique, X3)
 % - Added TEST case 20004: animation stays in the handles' figure (A13)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added FAST cases 80001 (empty figNum) and 80002 (-1 moves the handles
+%   exactly as normal mode does); neither opens a figure (W009, X1)
 
 % TO-DO:
 % 
@@ -388,8 +392,75 @@ close all;
 % FAST Mode figures start with 8
 
 close all;
-fprintf(1,'Figure: 8XXXXXX: TEST mode cases\n');
-fprintf(1,'Not applicable - only a plotting function\n');
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+% This function moves the data of handles that already exist. With no
+% figure number (empty or -1) it must still move them, in their own
+% figure, and open no other figure.
+
+%% Basic example - empty figNum
+
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+figure(figNum); clf;
+
+% Fill in data
+Npoints = 50;
+time = linspace(0,15,Npoints)';
+ydata = sin(time);
+
+% Plot 3 handles into figure 80001, one point each
+Ncolors = 3;
+h_plots = zeros(Ncolors,1);
+for ith_plot = 1:Ncolors
+    h_plots(ith_plot) = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([0 0 1]), (figNum));
+end
+startXData = get(h_plots,'XData');
+Nfigures = numel(findall(groot,'Type','figure'));
+
+% Animate with an empty figNum
+for timeIndex = 1:10
+    fcn_plotRoad_animateHandlesDataSlide(timeIndex, h_plots, time, ydata, ([0.5 0.5 0.5]), ([]));
+end
+
+% No figure opened, and the handles moved
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+assert(all(ishandle(h_plots)));
+assert(~isequal(get(h_plots,'XData'), startXData));
+close(figNum);
+
+%% Basic example - figNum = -1 moves the handles exactly as normal mode does
+
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); clf;
+
+% Fill in data
+Npoints = 50;
+time = linspace(0,15,Npoints)';
+ydata = sin(time);
+
+% Two identical sets of 3 handles in figure 80002: one animated in normal
+% mode, one in fast mode
+Ncolors = 3;
+h_normal = zeros(Ncolors,1);
+h_fast = zeros(Ncolors,1);
+for ith_plot = 1:Ncolors
+    h_normal(ith_plot) = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([0 0 1]), (figNum));
+    h_fast(ith_plot)   = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([0 0 1]), (figNum));
+end
+Nfigures = numel(findall(groot,'Type','figure'));
+
+for timeIndex = 1:10
+    fcn_plotRoad_animateHandlesDataSlide(timeIndex, h_normal, time, ydata, ([0.5 0.5 0.5]), ([]));
+    fcn_plotRoad_animateHandlesDataSlide(timeIndex, h_fast,   time, ydata, ([0.5 0.5 0.5]), (-1));
+end
+
+% No figure opened, and fast mode gave the same data and colours
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+assert(isequal(get(h_fast,'XData'), get(h_normal,'XData')));
+assert(isequal(get(h_fast,'YData'), get(h_normal,'YData')));
+assert(isequal(get(h_fast,'Color'), get(h_normal,'Color')));
+close(figNum);
 
 %% testing speed of function
 % Not applicable - only a plotting function

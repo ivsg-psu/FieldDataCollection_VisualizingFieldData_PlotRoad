@@ -15,6 +15,10 @@
 % - Second figure 20005 renumbered 20006 (figure numbers unique, X4)
 % - Added TEST case 20007 (one-column LLdata gives a clear error) and FAST
 %   case 80001 (figNum = -1 opens no figure), bug A9
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The fail-condition section is code again (it was commented out), with
+%   case 90001: one-column LLdata (W009, X4)
 
 % TO-DO:
 % 
@@ -490,19 +494,21 @@ assert(isempty(findall(groot,'Type','figure')));
 
 %% BUG
 
-% %% Fail conditions
-% if 1==0
-% 
-%     %% Should throw error because XYdata must have 2 columns
-% 
-%     figNum = 90001;
-%     fprintf(1,'Figure: %.0f:Bug case\n',figNum);
-%     figure(figNum); close(figNum);
-% 
-%     % Make sure plot did NOT open up
-%     figHandles = get(groot, 'Children');
-%     assert(~any(figHandles==figNum));
-% end
+%% Fail conditions
+% These calls are meant to stop with an error, so they never run in the
+% test suite; change 1==0 to 1==1 to see each error message.
+if 1==0
+
+    %% FAIL 1: LLdata must have 2 or 3 columns (latitude, longitude, (altitude))
+
+    figNum = 90001;
+    fprintf(1,'Figure: %.0f: FAIL case, LLdata with one column\n',figNum);
+    figure(figNum); close(figNum);
+
+    LLdata = [40.86426763900005; 40.86432365200005];
+    fcn_plotRoad_plotLL((LLdata), ([]), (figNum));
+
+end
 
 
 % %% testing speed of function

@@ -62,6 +62,10 @@ function h_plot = fcn_plotRoad_plotTraceLL(LLdata, varargin)
 % 2025_11_01 - Aneesh Batchu
 % - Added MAX_NARGIN option to the function
 % - Added debug tools to check the inputs
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Fast mode (figNum = -1) plots nothing and opens no figure; it used to
+%   stop with an error at figure(-1) (B003)
 
 % TO-DO:
 % 
@@ -150,11 +154,16 @@ if 3 <= nargin
 end
 
 
-% Does user want to specify figNum?
+% Does user want to specify figNum? In fast mode (figNum = -1) nothing is
+% plotted and no figure is opened (B003).
 flag_do_plots = 1;
 flag_make_new_plot = 1; % Default to make a new plot, which will clear the plot and start a new plot
+if 1==flag_max_speed
+    flag_do_plots = 0;
+    flag_make_new_plot = 0;
+end
 figNum = []; % Initialize the figure number to be empty
-if 4 <= nargin
+if (0==flag_max_speed) && (4 <= nargin)
     temp = varargin{end};
     if ~isempty(temp)
         figNum = temp;

@@ -1,5 +1,5 @@
 # Work queue: PlotRoad   (updated 2026-12-10)
-Next IDs: Q025 · S001 · W020 · D017 · T003 · B003 · L006 · R001
+Next IDs: Q025 · S001 · W020 · D017 · T003 · B004 · L007 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
@@ -18,7 +18,7 @@ Next IDs: Q025 · S001 · W020 · D017 · T003 · B003 · L006 · R001
   - Held: an LLA last step for MD1 (Sean's T001 note); MD3 and MD7 now show the same kind of data on a map, so it may not be needed.
 - [ ] (Offline) W016 script_test_fcn_plotRoad_calcLaneBoundaries.m:1256 re-saves Data/SampleCV2XData.mat on every run (input data changed by a test; shows as modified in git) — done when: the test no longer writes into Data/ and the .mat is back to its committed copy (Sean restores it in GitHub Desktop, Discard changes, or Claude asks). Q012 A (Sean, 2026-12-10 14:10): Sean discards the re-saved .mat; it stays out of the merge.
 ### Medium
-- [ ] (Offline) W009 Missing test sections X1–X6: FAST cases in 10 scripts, TEST cases in calcLaneBoundingBox, unique figure numbers (review section 5) — done when: every test script has DEMO, TEST, FAST, BUG and fail sections, and passes
+- [x] ~~(Offline) W009 Missing test sections X1–X6~~ — done 2026-12-11 on claude/2026-12-11-unattended: X2, X3 and four of X1's ten scripts were already done by W007/W008; added FAST cases to the other six (animateHandlesDataSlide, animateHandlesOnOff, animatePlot, plotLLCircle, plotTraceLL, plotTraceXY), fail-condition cases to plotTraces, plotTraceXY and plotLL (X4, X6), handle count and type checks for cell input (X5). Found and fixed B003. All 20 scripts have the five sections; the changed scripts pass.
 - [ ] (Light Sean) W010 README fixes R1–R10 (review section 6); Sean looks at the two new GIFs — done when: every function documented, FORMAT lines match the headers, no broken image or link
 - [ ] (Offline) W011 Header fixes H1–H9 (review section 3) — done when: each header matches its code (fold into W007 where files overlap)
 - [ ] (Light Sean) W012 Template migration v1.2 → v1.4, T1–T4 (review section 2; skill repo-migration: Sean approves the change list and runs the owner test) — done when: dependencies.json, version lines, bootstrap v1.3, test section names, all tests pass
@@ -57,6 +57,11 @@ Next IDs: Q025 · S001 · W020 · D017 · T003 · B003 · L006 · R001
   - Expected (Q016 A): the demo ends and the figure closes.
   - Actual: the demo ended but the figure stayed open. Cause (from reading the code): fcn_INTERNAL_waitForUser, copied from the Templates demo scripts, only waits; the Templates rule keeps the figure open.
   - Fixed 2026-12-10: after the key press or click, the figure is closed; the closing text says so. Not checkable in a hidden run (waitforbuttonpress needs a person); closes on Sean's next run of MD1. Templates request W019.
+- B003 plotTraceXY and plotTraceLL stop with an error in fast mode (found by Claude, 2026-12-11 03:04, while adding W009's FAST cases; not in the review)
+  - Repro: `fcn_plotRoad_plotTraceXY(ENU_positions_cell_array, [], 0, -1)` (and the same for plotTraceLL); FAST case 80002 in each test script.
+  - Expected: fast mode, as in the header: no input checks, no figure, no error (as plotXY and plotLL do).
+  - Actual: "Single input must be an existing figure handle or a scalar integer from 1 to 2147483646" at plotTraceXY line 218 (plotTraceLL line 213): `flag_do_plots` stays 1, so the function calls `figure(-1)`.
+  - Closed 2026-12-11. **Cause:** in fast mode the figure-number parsing still ran and `flag_do_plots` stayed 1. **Fix:** fcn_plotRoad_plotTraceXY.m, fcn_plotRoad_plotTraceLL.m: fast mode sets `flag_do_plots = 0` and skips the parsing, as plotLL does (A9). **Guard:** FAST case 80002 in both test scripts (failed before the fix, passes after). No new rule needed.
 
 ## Parked / Someday
 - 
