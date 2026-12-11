@@ -66,6 +66,8 @@ function h_plot = fcn_plotRoad_plotTraceLL(LLdata, varargin)
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Fast mode (figNum = -1) plots nothing and opens no figure; it used to
 %   stop with an error at figure(-1) (B003)
+% - The default color's comment says magenta, which [1 0 1] is (was
+%   "cyan"; W011, as H8)
 
 % TO-DO:
 % 
@@ -132,7 +134,7 @@ end
 
 % Check to see if user specifies plotFormat?
 % Set defaults
-plotFormat.Color = [1 0 1]; % Default is cyan
+plotFormat.Color = [1 0 1]; % Default is magenta
 plotFormat.Marker = '.';
 plotFormat.MarkerSize = 10;
 plotFormat.LineStyle = '-';

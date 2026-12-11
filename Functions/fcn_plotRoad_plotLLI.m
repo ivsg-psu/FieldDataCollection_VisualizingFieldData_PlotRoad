@@ -3,7 +3,7 @@ function [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, varargi
 % 
 % FORMAT:
 %
-%      [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLdata, (plotFormat), (colorMap), (figNum))
+%      [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, (plotFormat), (colorMap), (figNum))
 %
 % INPUTS:  
 %
@@ -51,7 +51,9 @@ function [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, varargi
 %
 % DEPENDENCIES:
 %
-%      fcn_plotRoad_plotXY
+%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DebugTools_extractPlotFormatFromString
+%      fcn_plotRoad_plotLL
 %
 % EXAMPLES:
 %
@@ -85,6 +87,11 @@ function [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, varargi
 %   flag_make_new_plot" when the figure already had a plot (A21)
 % - A colorMap given by name is looked up without colormap(), which
 %   opened a figure (A19)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header: FORMAT names the first input LLIdata, as in the code (was
+%   LLdata); DEPENDENCIES lists the functions called (was plotXY, which
+%   is not called) (W011, H4)
 
 % TO-DO:
 % 

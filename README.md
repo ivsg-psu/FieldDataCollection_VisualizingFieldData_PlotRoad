@@ -16,7 +16,7 @@ Search for this, and you will find!
   </h2>
 
   <pre align="center">
-    <img src=".\Images\plotRoad.jpg" alt="Plot of a trace on the road of LTI Test Track" width="960" height="540">
+    <img src="./Images/plotRoad.jpg" alt="Plot of a trace on the road of LTI Test Track" width="960" height="540">
 </pre>
 
   <p align="center">
@@ -45,7 +45,7 @@ IVSG template: README v1.0 (2026-11-29)
     </li>
     <li><a href="#repo-structure">Repo Structure</a>
       <ul>
-        <li><a href="#directories">Top-Level Directories</li>
+        <li><a href="#top-level-directories">Top-Level Directories</li>
         <li><a href="#dependencies">Dependencies</li>
       </ul>
     </li>
@@ -54,11 +54,11 @@ IVSG template: README v1.0 (2026-11-29)
         <li><a href="#core-functions">Core Functions</li>
         <ul>
           <li><a href="#fcn_plotroad_plotxy">fcn_plotRoad_plotXY - plots XY data with user-defined formatting</li>
-          <li><a href="#fcn_plotroad_plotxyi">fcn_plotRoad_plotXYI - plots XY data with intensiy color mapping</li>
+          <li><a href="#fcn_plotroad_plotxyi">fcn_plotRoad_plotXYI - plots XY data with intensity color mapping</li>
           <li><a href="#fcn_plotroad_plotxyz">fcn_plotRoad_plotXYZ - plots XYZ data with user-defined formatting strings</li>
-          <li><a href="#fcn_plotroad_plotxyzi">fcn_plotRoad_plotXYZI - plots XYZ data with intensiy color mapping</li>
+          <li><a href="#fcn_plotroad_plotxyzi">fcn_plotRoad_plotXYZI - plots XYZ data with intensity color mapping</li>
           <li><a href="#fcn_plotroad_plotll">fcn_plotRoad_plotLL - geoplots Latitude and Longitude data with user-defined formatting strings</li>
-          <li><a href="#fcn_plotroad_plotlli">fcn_plotRoad_plotLLI - geoplots Latitude and Longitude data with intensiy color mapping</li>
+          <li><a href="#fcn_plotroad_plotlli">fcn_plotRoad_plotLLI - geoplots Latitude and Longitude data with intensity color mapping</li>
         </ul>
         <li><a href="#animation-functions">Animation Functions</li>
         <ul>
@@ -71,19 +71,17 @@ IVSG template: README v1.0 (2026-11-29)
           <li><a href="#fcn_plotroad_calcrectanglexyz">fcn_plotRoad_calcRectangleXYZ - finds the XY(Z) coordinates of a rectangle</li>
           <li><a href="#fcn_plotroad_plottracexy">fcn_plotRoad_plotTraceXY - plots EN components of ENU data as a trace</li>
           <li><a href="#fcn_plotroad_plottracell">fcn_plotRoad_plotTraceLL - plots LL components of LLA data as a trace</li>
+          <li><a href="#fcn_plotroad_plotheadtailxy">fcn_plotRoad_plotHeadTailXY - marks the start and end of XY data</li>
+          <li><a href="#fcn_plotroad_plotheadtailll">fcn_plotRoad_plotHeadTailLL - marks the start and end of LL data on a map</li>
           <li><a href="#fcn_plotroad_plottraces">fcn_plotRoad_plotTraces - plots traces in LLA, ENU, and/or STH coords given one of three formats, returning all formats</li>
           <li><a href="#fcn_plotroad_calclaneboundaries">fcn_plotRoad_calcLaneBoundaries - calculates left and right lane boundaries by projecting a fixed distance from XYdata</li>
           <li><a href="#fcn_plotroad_calclaneboundingbox">fcn_plotRoad_calcLaneBoundingBox - generates polyshape bounding box of lane</li>
-          <li><a href="#fcn_plotroad_plotllcircle">fcn_plotRoad_plotLLcircle - geoplots a circle</li>
+          <li><a href="#fcn_plotroad_plotllcircle">fcn_plotRoad_plotLLCircle - geoplots a circle</li>
           <li><a href="#fcn_plotroad_reducecolormap">fcn_plotRoad_reduceColorMap - produces a reduced colorMap matrix</li>
           <li><a href="#fcn_plotroad_zoomtoregion">fcn_plotRoad_zoomToRegion - zooms into a pre-specified region</li>
         </ul>
       </ul>
-    <li><a href="#usage">Usage Examples</a></li>
-     <ul>
-     <li><a href="#general-usage">General Usage</li>
-     <li><a href="#examples">Advanced Examples</li>
-     </ul>
+    <li><a href="#usage">Usage</a></li>
     <li><a href="#release-notes">Release notes</a></li>
     <li><a href="#license">License</a></li>
     <li><a href="#contact">Contact</a></li>
@@ -102,7 +100,7 @@ The team has identified 17 common work zone scenarios/configurations in differen
 You can find more information about the ADS project at :
 <a href="https://www.penndot.pa.gov/ProjectAndPrograms/ResearchandTesting/Autonomous%20_Vehicles/Pages/ADS-Demonstration.aspx">PennDOT ADS Project</a>
 
-This repository was created to better visualize and plot the location and time data collected by the CV2X communication system. The functions in this repo can also be used to plot geometric shapes that represenat range of coverage and Autonomous Vehicle (as a rectangle).
+This repository was created to better visualize and plot the location and time data collected by the CV2X communication system. The functions in this repo can also be used to plot geometric shapes that represent range of coverage and Autonomous Vehicle (as a rectangle).
 
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
 
@@ -122,7 +120,7 @@ This repository was created to better visualize and plot the location and time d
 
 3. Run the main script in the root of the folder, script_demo_plotRoad.m. The first time it runs, it downloads the latest release of each required library from GitHub, unzips each into its own folder under ./Utilities, and adds those folders to the MATLAB path. An internet connection is needed for this first run. On later runs, or if the computer is offline, the libraries already in ./Utilities are used. To force a fresh install, delete the Utilities folder and run script_demo_plotRoad again.
 
-4. Confirm it works! If the code works, script_demo_plotRoad runs without errors. This script produces numerous example images such as those in this README file.
+4. Confirm it works! If the code works, script_demo_plotRoad runs without errors and then shows a menu of demos in the Command Window. Type a demo's number and press Enter to watch it, one step at a time; type q to leave the menu. See <a href="#usage">Usage</a>.
 
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
 
@@ -136,8 +134,9 @@ The following are the top level directories within the repository:
 <ul>
 <li>/Data folder: The data folder contains any .mat or csv files that are used as inputs for the plotting functions</li>
  <li>/Functions folder: Contains all functions and their test scripts.</li>
- <li>/Images folder: Images that are pertinant to the functions or any   documentations are stored in this folder.</li>
- <li>/Documents folder: Release checklist and other documents.</li>
+ <li>/DemoScripts folder: The demos that script_demo_plotRoad's menu runs, one script per topic. Each can also be run on its own.</li>
+ <li>/Images folder: Images that are pertinent to the functions or any   documentations are stored in this folder.</li>
+ <li>/Documents folder: One step-by-step guide per demo, with a picture of each step (Documentation_PlotRoad_Demo&lt;Name&gt;.md), and other documents.</li>
  <li>/Installer folder: The installer function that script_demo_plotRoad uses to download and install the dependencies. It is a copy of fcn_DebugTools_autoInstallRepos from DebugTools.</li>
  <li>/LargeData folder: Data files too large for GitHub. Not part of the repo (it is in .gitignore).</li>
  <li>/Utilities folder: Created by the installer on the first run of script_demo_plotRoad. Holds the dependencies, one folder per library, named by library and release date. Not part of the repo (it is in .gitignore).</li>
@@ -170,11 +169,11 @@ plots XY data with user-defined formatting strings
  **FORMAT:**
 
   ```Matlab
-    h_plot = fcn_plotRoad_plotXY(XYdata, (plotFormat), (fig_num))
+    h_plot = fcn_plotRoad_plotXY(XYdata, (plotFormat), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_plotXY.jpg" alt="fcn_plotRoad_plotXY picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_plotXY.jpg" alt="fcn_plotRoad_plotXY picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_plotXY</figcaption>
 </pre>
 
@@ -184,16 +183,16 @@ plots XY data with user-defined formatting strings
 
 #### **fcn_plotRoad_plotXYI**
 
-plots XY data with intensiy color mapping
+plots XY data with intensity color mapping
 
  **FORMAT:**
 
   ```Matlab
-    h_plot = fcn_plotRoad_plotXYI(XYIdata, (plotFormat), (colorMap), (fig_num))
+    [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, (plotFormat), (colorMapStringOrMatrix), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_plotXYI.jpg" alt="fcn_plotRoad_plotXYI picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_plotXYI.jpg" alt="fcn_plotRoad_plotXYI picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_plotXYI</figcaption>
 </pre>
 
@@ -208,11 +207,11 @@ plots XYZ data with user-defined formatting strings
  **FORMAT:**
 
   ```Matlab
-    h_plot = fcn_plotRoad_plotXYZ(XYZdata, (plotFormat), (fig_num))
+    h_plot = fcn_plotRoad_plotXYZ(XYZdata, (plotFormat), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_plotXYZ.jpg" alt="fcn_plotRoad_plotXYZ picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_plotXYZ.jpg" alt="fcn_plotRoad_plotXYZ picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_plotXYZ</figcaption>
 </pre>
 
@@ -222,16 +221,16 @@ plots XYZ data with user-defined formatting strings
 
 #### **fcn_plotRoad_plotXYZI**
 
-plots XYZ data with intensiy color mapping
+plots XYZ data with intensity color mapping
 
  **FORMAT:**
 
   ```Matlab
-    h_plot = fcn_plotRoad_plotXYZI(XYZIdata, (plotFormat), (colorMap), (fig_num))
+    [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYZI(XYZIdata, (plotFormat), (colorMap), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_plotXYZI.jpg" alt="fcn_plotRoad_plotXYZI picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_plotXYZI.jpg" alt="fcn_plotRoad_plotXYZI picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_plotXYZI</figcaption>
 </pre>
 
@@ -246,11 +245,11 @@ geoplots Latitude and Longitude data with user-defined formatting strings
  **FORMAT:**
 
   ```Matlab
-    h_geoplot = fcn_plotRoad_plotLL((LLdata), (plotFormat), (fig_num))
+    h_geoplot = fcn_plotRoad_plotLL((LLdata), (plotFormat), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_plotLL.jpg" alt="fcn_plotRoad_plotLL picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_plotLL.jpg" alt="fcn_plotRoad_plotLL picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_plotLL</figcaption>
 </pre>
 
@@ -260,16 +259,16 @@ geoplots Latitude and Longitude data with user-defined formatting strings
 
 #### **fcn_plotRoad_plotLLI**
 
-geoplots Latitude and Longitude data with intensiy color mapping
+geoplots Latitude and Longitude data with intensity color mapping
 
  **FORMAT:**
 
   ```Matlab
-    h_geoplot = fcn_plotRoad_plotLLI(LLdata, (plotFormat), (colorMap), (fig_num))
+    [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, (plotFormat), (colorMap), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_plotLLI.jpg" alt="fcn_plotRoad_plotLLI picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_plotLLI.jpg" alt="fcn_plotRoad_plotLLI picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_plotLLI</figcaption>
 </pre>
 
@@ -295,11 +294,11 @@ from (1 and 4 and 7...) to (2 and 5 and 8... ) etc.
  **FORMAT:**
 
   ```Matlab
-  fcn_plotRoad_animateHandlesOnOff(timeIndex, handleList, Xdata, Ydata, (skipInterval), (fig_num))
+  fcn_plotRoad_animateHandlesOnOff(timeIndex, handleList, Xdata, Ydata, (skipInterval), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_animateHandlesOnOff.gif" alt="fcn_plotRoad_animateHandlesOnOff picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_animateHandlesOnOff.gif" alt="fcn_plotRoad_animateHandlesOnOff picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_animateHandlesOnOff</figcaption>
 </pre>
 
@@ -329,11 +328,11 @@ animation.
  **FORMAT:**
 
   ```Matlab
-  fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (fig_num))
+  fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_animateHandlesDataSlide.gif" alt="fcn_plotRoad_animateHandlesDataSlide picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_animateHandlesDataSlide.gif" alt="fcn_plotRoad_animateHandlesDataSlide picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_animateHandlesDataSlide</figcaption>
 </pre>
 
@@ -348,32 +347,32 @@ creates animations of various plot types
  **FORMAT:**
 
   ```Matlab
-  h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, handleList, plotData, (plotFormat), (colorMap), (fig_num))
+  h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_animatedPlot, plotData, (plotFormat), (colorMap), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_animatePlot_plotXY_follow.gif" alt="fcn_plotRoad_animatePlot_plotXY_follow picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_animatePlot_plotXY_follow.gif" alt="fcn_plotRoad_animatePlot_plotXY_follow picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_animatePlot with PlotXY in follow mode</figcaption>
 
-  <img src=".\Images\fcn_plotRoad_animatePlot_plotXY_global.gif" alt="fcn_plotRoad_animatePlot_plotXY_global picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_animatePlot_plotXY_global.gif" alt="fcn_plotRoad_animatePlot_plotXY_global picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_animatePlot with PlotXY in global mode</figcaption>
 
-  <img src=".\Images\fcn_plotRoad_animatePlot_plotXYI_follow.gif" alt="fcn_plotRoad_animatePlot_plotXYI_follow picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_animatePlot_plotXYI_follow.gif" alt="fcn_plotRoad_animatePlot_plotXYI_follow picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_animatePlot with PlotXYI in follow mode</figcaption>
 
-  <img src=".\Images\fcn_plotRoad_animatePlot_plotXYI_global.gif" alt="fcn_plotRoad_animatePlot_plotXYI_global picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_animatePlot_plotXYI_global.gif" alt="fcn_plotRoad_animatePlot_plotXYI_global picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_animatePlot with PlotXYI in global mode</figcaption>
 
-  <img src=".\Images\fcn_plotRoad_animatePlot_plotLL_follow.gif" alt="fcn_plotRoad_animatePlot_plotLL_follow picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_animatePlot_plotLL_follow.gif" alt="fcn_plotRoad_animatePlot_plotLL_follow picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_animatePlot with PlotLL in follow mode</figcaption>
 
-  <img src=".\Images\fcn_plotRoad_animatePlot_plotLL_global.gif" alt="fcn_plotRoad_animatePlot_plotLL_global picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_animatePlot_plotLL_global.gif" alt="fcn_plotRoad_animatePlot_plotLL_global picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_animatePlot with PlotLL in global mode</figcaption>
 
-  <img src=".\Images\fcn_plotRoad_animatePlot_plotLLI_follow.gif" alt="fcn_plotRoad_animatePlot_plotLLI_follow picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_animatePlot_plotLLI_follow.gif" alt="fcn_plotRoad_animatePlot_plotLLI_follow picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_animatePlot with PlotLLI in follow mode</figcaption>
 
-  <img src=".\Images\fcn_plotRoad_animatePlot_plotLLI_global.gif" alt="fcn_plotRoad_animatePlot_plotLLI_global picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_animatePlot_plotLLI_global.gif" alt="fcn_plotRoad_animatePlot_plotLLI_global picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_animatePlot with PlotLLI in global mode</figcaption>
 
 </pre>
@@ -391,11 +390,11 @@ finds the XY(Z) coordinates of a rectangle
  **FORMAT:**
 
   ```Matlab
-    cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, (yawAngle), (centerOffsetLWH), (fig_num))
+    cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, (yawAngle), (centerOffsetLWH), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_calcRectangleXYZ.jpg" alt="fcn_plotRoad_calcRectangleXYZ picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_calcRectangleXYZ.jpg" alt="fcn_plotRoad_calcRectangleXYZ picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_calcRectangleXYZ</figcaption>
 </pre>
 
@@ -410,11 +409,11 @@ plots EN components of ENU data as a trace
  **FORMAT:**
 
   ```Matlab
-    h_plot = fcn_plotRoad_plotTraceXY(XYdata, (plotFormat), (flag_plot_headers_and_tailers), (fig_num))
+    h_plot = fcn_plotRoad_plotTraceXY(XYdata, (plotFormat), (flag_plot_headers_and_tailers), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_plotTraceXY.jpg" alt="fcn_plotRoad_plotTraceXY picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_plotTraceXY.jpg" alt="fcn_plotRoad_plotTraceXY picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_plotTraceXY</figcaption>
 </pre>
 
@@ -429,12 +428,50 @@ plots LL components of LLA data as a trace
  **FORMAT:**
 
   ```Matlab
-    h_plot = fcn_plotRoad_plotTraceLL(LLdata, (plotFormat), (flag_plot_headers_and_tailers), (fig_num))
+    h_plot = fcn_plotRoad_plotTraceLL(LLdata, (plotFormat), (flag_plot_headers_and_tailers), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_plotTraceLL.jpg" alt="fcn_plotRoad_plotTraceLL picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_plotTraceLL.jpg" alt="fcn_plotRoad_plotTraceLL picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_plotTraceLL</figcaption>
+</pre>
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
+
+#### **fcn_plotRoad_plotHeadTailXY**
+
+marks the start (head, green circle) and end (tail, red X) of XY data
+
+ **FORMAT:**
+
+  ```Matlab
+    fcn_plotRoad_plotHeadTailXY(XYdata, figNum, (plotFormat))
+  ```
+
+<pre align="center">
+  <img src="./Images/fcn_plotRoad_plotHeadTailXY.jpg" alt="fcn_plotRoad_plotHeadTailXY picture" width="500" height="400">
+  <figcaption>Example of fcn_plotRoad_plotHeadTailXY</figcaption>
+</pre>
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
+
+#### **fcn_plotRoad_plotHeadTailLL**
+
+marks the start (head, green circle) and end (tail, red X) of LL data on a map
+
+ **FORMAT:**
+
+  ```Matlab
+    fcn_plotRoad_plotHeadTailLL(LLdata, figNum, (plotFormat))
+  ```
+
+<pre align="center">
+  <img src="./Images/fcn_plotRoad_plotHeadTailLL.jpg" alt="fcn_plotRoad_plotHeadTailLL picture" width="500" height="400">
+  <figcaption>Example of fcn_plotRoad_plotHeadTailLL</figcaption>
 </pre>
 
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
@@ -453,11 +490,11 @@ plots traces in LLA, ENU, and/or STH coords given one of three formats, returnin
          (plotFormat),...
          (reference_unit_tangent_vector),...
          (flag_plot_headers_and_tailers),...
-         (LLA_fig_num), (ENU_fig_num), (STH_fig_num));
+         (LLA_figNum), (ENU_figNum), (STH_figNum));
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_plotTraces.jpg" alt="fcn_plotRoad_plotTraces picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_plotTraces.jpg" alt="fcn_plotRoad_plotTraces picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_plotTraces</figcaption>
 </pre>
 
@@ -472,11 +509,11 @@ calculates left and right lane boundaries by projecting a fixed distance from XY
  **FORMAT:**
 
   ```Matlab
-  [leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoundaries(XYdata, (projectionDistance), (fig_num))
+  [leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoundaries(XYdata, (projectionDistance), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_calcLaneBoundaries.jpg" alt="fcn_plotRoad_calcLaneBoundaries picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_calcLaneBoundaries.jpg" alt="fcn_plotRoad_calcLaneBoundaries picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_calcLaneBoundaries</figcaption>
 </pre>
 
@@ -491,11 +528,11 @@ generates polyshape bounding box of lane
  **FORMAT:**
 
   ```Matlab
-  boundingBoxXY = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY, (fig_num))
+  boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY, (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_calcLaneBoundingBox.jpg" alt="fcn_plotRoad_calcLaneBoundingBox picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_calcLaneBoundingBox.jpg" alt="fcn_plotRoad_calcLaneBoundingBox picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_calcLaneBoundingBox</figcaption>
 </pre>
 
@@ -503,18 +540,18 @@ generates polyshape bounding box of lane
 
 ***
 
-#### **fcn_plotRoad_plotLLcircle**
+#### **fcn_plotRoad_plotLLCircle**
 
 geoplots a circle
 
  **FORMAT:**
 
   ```Matlab
-  [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = fcn_plotRoad_plotLLCircle(LL_center, radius, (plotFormat), (colorMapStringOrMatrix), (maxColorsAngles), (fig_num))
+  [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = fcn_plotRoad_plotLLCircle(LLcenter, radius, (plotFormat), (colorMapStringOrMatrix), (maxColorsAngles), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_plotLLCircle.jpg" alt="fcn_plotRoad_plotLLCircle picture" width="500" height="400">
+  <img src="./Images/fcn_plotRoad_plotLLCircle.jpg" alt="fcn_plotRoad_plotLLCircle picture" width="500" height="400">
   <figcaption>Example of fcn_plotRoad_plotLLCircle</figcaption>
 </pre>
 
@@ -534,17 +571,17 @@ This integer defines which color to use in the reduced colormap. The
 first color of the input colorMap is always preserved.
 
 NOTE: if the number of colors requested is larger than the original
-colormap, the colormap is streteched but NOT resampled so that the number
+colormap, the colormap is stretched but NOT resampled so that the number
 of colors requested is always equal to the input Ncolors.
 
  **FORMAT:**
 
   ```Matlab
-  reducedColorMap = fcn_plotRoad_reduceColorMap(colorMapMatrix, Ncolors, (fig_num))
+  reducedColorMap = fcn_plotRoad_reduceColorMap(colorMapMatrix, Ncolors, (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_reduceColorMap.jpg" alt="fcn_plotRoad_reduceColorMap picture" width="800" height="400">
+  <img src="./Images/fcn_plotRoad_reduceColorMap.jpg" alt="fcn_plotRoad_reduceColorMap picture" width="800" height="400">
   <figcaption>Example of fcn_plotRoad_reduceColorMap</figcaption>
 </pre>
 
@@ -560,12 +597,12 @@ given scenario (e.g., Test Track)
  **FORMAT:**
 
   ```Matlab
-  fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, (zoom_level), (fig_num))
+  fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, (zoomLevel), (figNum))
   ```
 
 <pre align="center">
-  <img src=".\Images\fcn_plotRoad_zoomToRegion.png" alt="fcn_plotRoad_zoomToRegion picture" width="800" height="400">
-  <figcaption>Example of fcn_plotRoad_reduceColorMap</figcaption>
+  <img src="./Images/fcn_plotRoad_zoomToRegion.png" alt="fcn_plotRoad_zoomToRegion picture" width="800" height="400">
+  <figcaption>Example of fcn_plotRoad_zoomToRegion</figcaption>
 </pre>
 
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
@@ -573,6 +610,8 @@ given scenario (e.g., Test Track)
 ***
 <!-- USAGE EXAMPLES -->
 ### Usage
+
+The quickest way to see what the library does is the demo menu: run script_demo_plotRoad, then pick a demo by its number. Each demo shows a few functions working together on Test Track data, one step at a time, and ends by printing the command that runs it outside the menu. Each demo is explained step by step, with a picture of each step, in the Documents folder (Documentation_PlotRoad_Demo&lt;Name&gt;.md).
 
 Each of the functions has an associated test script, using the convention
 
@@ -598,9 +637,14 @@ NOTE: future versions may add GeoJSON, TopoJSON, or ASCII STL export, which GitH
 
 Releases are listed newest first. Each release is installed from GitHub.
 
-### 2026_11_29 (in progress): IVSG template v1.1
+### Next release (in progress, since 2026_11_29)
 
-* script_demo_plotRoad moved to IVSG template v1.1: settings are in "EDIT HERE" sections, and the install code is the verbatim "IVSG BOOTSTRAP" block, which adds an offline fallback, the MATLAB release check (R2025b), and a list of dependencies before installing.
+* A demo menu: script_demo_plotRoad ends with a menu of seven demos (points, 3D points, maps, traces, lanes, animation, a Test Track drive), each in the new DemoScripts folder and explained step by step in the Documents folder. The old example sections of script_demo_plotRoad moved into these demos.
+* Fixed: fast mode (figNum = -1) now skips plotting in every function; before, some functions still plotted, opened a figure, or stopped with an error (plotTraceXY, plotTraceLL, plotHeadTailXY, plotHeadTailLL, plotLL, plotTraces).
+* Fixed: functions no longer open a figure when nothing is plotted, and no longer draw into whichever figure happens to be current.
+* Fixed: animateHandlesOnOff's input check rejected line-segment data ([MxN] matrices, as its header describes); plotTraces gives a clear error for an unknown coordinate type, and accepts lower case ("enu").
+* This README now documents plotHeadTailXY and plotHeadTailLL, and its FORMAT lines match the function headers.
+* script_demo_plotRoad uses the IVSG template's settings layout: settings are in "EDIT HERE" sections, and the install code is the verbatim "IVSG BOOTSTRAP" block (v1.2), which adds an offline fallback, the MATLAB release check (R2025b), and a list of dependencies before installing.
 * Dependencies: GPSClass only. PathClass and BreakDataIntoLaps were removed, since no PlotRoad function, test, or demo calls them.
 * Removed the deprecated functions (Functions/DEPRECATED), the old release checklists, and the STL example from this README.
 * Planned (not in this release): rename the short name plotRoad to PlotRoad, and Name=Value optional inputs for all functions.

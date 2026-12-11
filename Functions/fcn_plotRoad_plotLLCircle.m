@@ -3,7 +3,7 @@ function [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = f
 % 
 % FORMAT:
 %
-%      [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = fcn_plotRoad_plotLLCircle(LL_center, radius, (plotFormat), (colorMapStringOrMatrix), (maxColorsAngles), (figNum))
+%      [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = fcn_plotRoad_plotLLCircle(LLcenter, radius, (plotFormat), (colorMapStringOrMatrix), (maxColorsAngles), (figNum))
 %
 % INPUTS:  
 %
@@ -69,7 +69,11 @@ function [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = f
 %
 % DEPENDENCIES:
 %
-%      fcn_plotRoad_plotXY
+%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DebugTools_extractPlotFormatFromString
+%      fcn_plotRoad_plotLL, fcn_plotRoad_reduceColorMap
+%      GPS class (GPSClass library), for the ENU to latitude-longitude
+%      conversion
 %
 % EXAMPLES:
 %
@@ -106,6 +110,11 @@ function [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = f
 % - A colorMap given by name is looked up without colormap(), which
 %   opened a figure (A19)
 % - set(...,'MapCenter') names the map axes instead of gca (MUST 11, M2)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header: FORMAT names the first input LLcenter, as in the code (was
+%   LL_center); DEPENDENCIES lists the functions called (was plotXY, which
+%   is not called) (W011, H7)
 
 % TO-DO:
 % 

@@ -1,5 +1,5 @@
 function fcn_plotRoad_plotHeadTailXY(XYdata, figNum, varargin)
-%fcn_plotRoad_plotHeadTailXY    plots XY data with user-defined formatting strings
+%fcn_plotRoad_plotHeadTailXY    marks the start (head, green circle) and end (tail, red X) of XY data
 % 
 % FORMAT:
 %
@@ -35,7 +35,9 @@ function fcn_plotRoad_plotHeadTailXY(XYdata, figNum, varargin)
 %
 % DEPENDENCIES:
 %
-%      none
+%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DebugTools_extractPlotFormatFromString
+%      fcn_plotRoad_plotXY
 %
 % EXAMPLES:
 %
@@ -66,6 +68,10 @@ function fcn_plotRoad_plotHeadTailXY(XYdata, figNum, varargin)
 % - Nothing is plotted or worked out when figNum is empty or -1; before,
 %   the head and tail were always worked out, and a single point errored (A4)
 % - Comment: the default colour [1 0 1] is magenta, not cyan (H8)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header: the one-line purpose says what the function does (it was
+%   copied from plotXY); DEPENDENCIES lists the functions called (W011)
 
 % TO-DO:
 % 

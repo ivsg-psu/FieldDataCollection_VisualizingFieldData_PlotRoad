@@ -36,7 +36,7 @@ function [leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoun
 %
 % DEPENDENCIES:
 %
-%      fcn_geometry_calcOrthogonalVector
+%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_plotRoad_plotTraceXY
 %
 % EXAMPLES:
@@ -61,6 +61,10 @@ function [leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoun
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Modified debug options to handle NaNs in the inputs
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header: DEPENDENCIES no longer lists fcn_geometry_calcOrthogonalVector
+%   (not called since 2025_07_15); it lists the input checker (W011, H2)
 
 % TO-DO:
 % 
