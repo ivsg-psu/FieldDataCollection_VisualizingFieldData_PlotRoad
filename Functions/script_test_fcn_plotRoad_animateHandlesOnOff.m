@@ -17,6 +17,10 @@
 % 2026_12_10 by S. Brennan, drafted with Claude
 % - The animated GIF (when switched on) is saved into Images/, not into
 %   % the current folder
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added FAST cases 80001 (empty figNum) and 80002 (-1 switches the
+%   handles exactly as normal mode does); neither opens a figure (W009, X1)
 
 % TO-DO:
 %
@@ -382,8 +386,63 @@ close all;
 % FAST Mode figures start with 8
 
 close all;
-fprintf(1,'Figure: 8XXXXXX: TEST mode cases\n');
-fprintf(1,'Not applicable - only a plotting function\n');
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+% This function switches handles that already exist on and off. With an
+% empty figure number or -1 it must still switch them, and open no figure.
+
+%% Basic example - empty figNum
+
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+figure(figNum); clf;
+
+% Three short line segments, one per handle, 4 points each
+allDataX = [1 2 3 4; 2 3 4 5; 3 4 5 6];
+allDataY = [0 1 0 1; 1 0 1 0; 0 1 0 1];
+h_plots = zeros(3,1);
+for ith_plot = 1:3
+    h_plots(ith_plot) = fcn_plotRoad_plotXY([allDataX(ith_plot,:)' allDataY(ith_plot,:)'], ('b-'), (figNum));
+end
+Nfigures = numel(findall(groot,'Type','figure'));
+
+for timeIndex = 1:6
+    fcn_plotRoad_animateHandlesOnOff(timeIndex, h_plots, allDataX, allDataY, ([]), ([]));
+end
+
+% No figure opened, and exactly one handle is "on"
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+isOn = arrayfun(@(h) ~all(isnan(get(h,'XData'))), h_plots);
+assert(sum(isOn)==1);
+close(figNum);
+
+%% Basic example - figNum = -1 switches the handles exactly as normal mode does
+
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); clf;
+
+% Two identical sets of 3 line segments: one animated in normal mode, one
+% in fast mode
+allDataX = [1 2 3 4; 2 3 4 5; 3 4 5 6];
+allDataY = [0 1 0 1; 1 0 1 0; 0 1 0 1];
+h_normal = zeros(3,1);
+h_fast = zeros(3,1);
+for ith_plot = 1:3
+    h_normal(ith_plot) = fcn_plotRoad_plotXY([allDataX(ith_plot,:)' allDataY(ith_plot,:)'], ('b-'), (figNum));
+    h_fast(ith_plot)   = fcn_plotRoad_plotXY([allDataX(ith_plot,:)' allDataY(ith_plot,:)'], ('b-'), (figNum));
+end
+Nfigures = numel(findall(groot,'Type','figure'));
+
+for timeIndex = 1:5
+    fcn_plotRoad_animateHandlesOnOff(timeIndex, h_normal, allDataX, allDataY, ([]), ([]));
+    fcn_plotRoad_animateHandlesOnOff(timeIndex, h_fast,   allDataX, allDataY, ([]), (-1));
+end
+
+% No figure opened, and fast mode left the same handles on
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+assert(isequaln(get(h_fast,'XData'), get(h_normal,'XData')));
+assert(isequaln(get(h_fast,'YData'), get(h_normal,'YData')));
+close(figNum);
 
 % %% Basic example - EMPTY FIGURE NUMBER 
 % 

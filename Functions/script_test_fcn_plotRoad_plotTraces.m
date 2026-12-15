@@ -41,6 +41,10 @@
 %   % * Added TEST cases 20012 (lower-case coordinate type) and 20013
 %   %   % (unknown type gives a clear error), bug A5
 %   % * Added FAST case 80001 (last input -1: outputs only, no plot), A6
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added fail-condition cases 90001 (coordinate type missing) and 90002
+%   (unknown coordinate type) (W009, X6)
 
 % TO-DO:
 % 
@@ -1132,9 +1136,33 @@ assert(isempty(findall(groot,'Type','figure')));
 %% BUG
 
 %% Fail conditions
+% These calls are meant to stop with an error, so they never run in the
+% test suite; change 1==0 to 1==1 to see each error message.
 if 1==0
 
+    %% FAIL 1: only one input (the coordinate type is required)
+    figNum = 90001;
+    fprintf(1,'Figure: %.0f: FAIL case, coordinate type missing\n',figNum);
+    figure(figNum); close(figNum);
 
+    Trace_coordinates = 1.0e+02 * [
+        -0.681049494040000  -1.444101004200000   0.225959982543000
+        -0.635840916402000  -1.480360972130000   0.225959615156000
+        ];
+
+    fcn_plotRoad_plotTraces(Trace_coordinates);
+
+    %% FAIL 2: an unknown coordinate type (only "LLA", "ENU" or "STH")
+    figNum = 90002;
+    fprintf(1,'Figure: %.0f: FAIL case, unknown coordinate type\n',figNum);
+    figure(figNum); close(figNum);
+
+    Trace_coordinates = 1.0e+02 * [
+        -0.681049494040000  -1.444101004200000   0.225959982543000
+        -0.635840916402000  -1.480360972130000   0.225959615156000
+        ];
+
+    fcn_plotRoad_plotTraces(Trace_coordinates, "XYZ");
 
 end
 

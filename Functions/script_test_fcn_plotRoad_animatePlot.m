@@ -28,6 +28,10 @@
 % 2026_12_10 by S. Brennan, drafted with Claude
 % - Animated GIFs (when switched on) are saved into Images/, not into the
 %   % current folder
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the FAST section with cases 80001 (empty figNum) and 80002
+%   (-1): no figure opens (W009, X1)
 
 % TO-DO:
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
@@ -835,8 +839,61 @@ assert(all(ishandle(figNum)));
 % Check results
 assert(all(ishandle(h_animatedPlot(:))));
 
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FAST Mode figures start with 8
+% This function only draws, so with no figure number (empty or -1) it has
+% nothing to do: it must open no figure and hand back the handles it got.
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic example - NO FIGURE
+
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,50)';
+plotData = [time, sin(time), cos(time)];
+Nfigures = numel(findall(groot,'Type','figure'));
+
+h_animatedPlot = fcn_plotRoad_animatePlot('plotXYI', 0, [], plotData, ([]), ([]), ([]));
+
+% No figure opened, and the (empty) handle list comes back unchanged
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+assert(isempty(h_animatedPlot));
+
+%% Basic example - NO FIGURE, fast mode
+
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,50)';
+plotData = [time, sin(time), cos(time)];
+Nfigures = numel(findall(groot,'Type','figure'));
+
+h_animatedPlot = fcn_plotRoad_animatePlot('plotXYI', 0, [], plotData, ([]), ([]), (-1));
+
+% No figure opened, and the (empty) handle list comes back unchanged
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+assert(isempty(h_animatedPlot));
+
 %% testing speed of function
-% Not applicable - only a plotting function
+% Not applicable - only a plotting function, and without a figure it does
+% nothing
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -10,6 +10,11 @@
 % 
 % 2025_11_01 - Aneesh Batchu
 % - Updated the script to the latest format
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added FAST cases 80001 (empty figNum: one new figure, one line handle
+%   per trace) and 80002 (-1: no figure; failed before the B003 fix)
+%   (W009, X1, X5)
 
 % TO-DO:
 % 
@@ -179,10 +184,44 @@ assert(all(ishandle(h_plot)));
 % FAST Mode figures start with 8
 
 close all;
-fprintf(1,'Figure: 8XXXXXX: TEST mode cases\n');
-fprintf(1, 'Plot function - No fast mode tests')
-% Speed testing not possible as this is a function where figure number is
-% required
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic example - empty figNum opens one new figure
+% An empty figure number means "plot into a new figure". A cell array of
+% traces gives one line handle per trace.
+
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+figure(figNum); close(figNum);
+
+LLA_positions_cell_array = fcn_INTERNAL_loadData;
+Nfigures = numel(findall(groot,'Type','figure'));
+
+h_plot = fcn_plotRoad_plotTraceLL(LLA_positions_cell_array, ([]), (0), ([]));
+
+% Exactly one new figure, and one line handle per trace
+assert(numel(findall(groot,'Type','figure'))==Nfigures+1);
+assert(numel(h_plot)==numel(LLA_positions_cell_array));
+assert(all(isgraphics(h_plot,'line')));
+close all;
+
+%% Basic example - figNum = -1 plots nothing
+% Fast mode: no input checks and no plot, so no figure may open.
+
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+LLA_positions_cell_array = fcn_INTERNAL_loadData;
+Nfigures = numel(findall(groot,'Type','figure'));
+
+fcn_plotRoad_plotTraceLL(LLA_positions_cell_array, ([]), (0), (-1));
+
+% No figure opened
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+
+% Speed testing not done: in fast mode the function draws nothing, so
+% there is nothing to time against
 
 % %% Basic example - NO FIGURE
 % 

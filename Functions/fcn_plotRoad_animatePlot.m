@@ -3,7 +3,7 @@ function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_
 % 
 % FORMAT:
 %
-%      h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, handleList, plotData, (plotFormat), (colorMap), (figNum))
+%      h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_animatedPlot, plotData, (plotFormat), (colorMap), (figNum))
 %
 % INPUTS:  
 %
@@ -24,8 +24,9 @@ function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_
 %      plot and initialize the handles for future plotting. Values of 1, 2,
 %      3, etc index the data to be plotted.
 %
-%      handleList: the handle to the plotting results, with one handle per
-%      colormap entryused for updating the plot with each timeIndex.
+%      h_animatedPlot: the handles to the plotting results, with one handle
+%      per colormap entry, used for updating the plot with each timeIndex.
+%      Give [] with timeIndex 0, then the handles that call returned.
 %
 %      plotData: an [Nx2+] or [Nx3+] vector data to plot where N is the
 %      number of points, and there are 2 or more columns. Each row of data
@@ -64,12 +65,14 @@ function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_
 %
 % OUTPUTS:
 %
-%      handleList: the handle to the plotting results, with one handle per
-%      colormap entry.
+%      h_animatedPlot: the handles to the plotting results, with one handle
+%      per colormap entry.
 %
 % DEPENDENCIES:
 %
-%      fcn_plotRoad_plotXY
+%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_plotRoad_plotXY, fcn_plotRoad_plotXYI
+%      fcn_plotRoad_plotLL, fcn_plotRoad_plotLLI
 %
 % EXAMPLES:
 %
@@ -93,6 +96,11 @@ function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Modified debug options to handle NaNs in the inputs
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header: the 3rd input and the output are named h_animatedPlot, as in
+%   the code (was handleList); DEPENDENCIES lists every function called
+%   (W011, H3)
 
 % TO-DO:
 % 

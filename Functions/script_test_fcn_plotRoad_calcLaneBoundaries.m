@@ -13,6 +13,11 @@
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Added a test case with NaNs in the input data
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Test case 20001 no longer saves its data over Data/SampleCV2XData.mat
+%   on every run; it checks that the committed copy holds the same values
+%   (W016)
 
 % TO-DO:
 % 
@@ -1253,7 +1258,13 @@ XYdata = [
     458.6878  124.6877
     ];
 
-save(cat(2,'Data',filesep,'SampleCV2XData.mat'),'XYdata');
+% The same array is committed as Data/SampleCV2XData.mat (the menu demos
+% use it). The test used to save it there on every run, so the data file
+% showed as changed in git (W016). Now it only checks that the committed
+% copy still holds the same values; it never writes into Data/.
+committedData = load(fullfile('Data','SampleCV2XData.mat'),'XYdata');
+assert(isequaln(committedData.XYdata, XYdata), ...
+    'Data/SampleCV2XData.mat no longer holds the same values as the XYdata array in this test');
 
 % Test the function
 csvFile = 'TestTrack_PendulumRSU_InstallTest_OuterLane1_2024_08_09.csv'; % Path to your CSV file

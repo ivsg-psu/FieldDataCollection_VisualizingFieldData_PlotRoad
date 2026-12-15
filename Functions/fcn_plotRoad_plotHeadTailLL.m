@@ -1,5 +1,5 @@
 function fcn_plotRoad_plotHeadTailLL(LLdata, figNum, varargin)
-%fcn_plotRoad_plotHeadTailLL    plots XY data with user-defined formatting strings
+%fcn_plotRoad_plotHeadTailLL    marks the start (head, green circle) and end (tail, red X) of LL data on a map
 % 
 % FORMAT:
 %
@@ -35,7 +35,9 @@ function fcn_plotRoad_plotHeadTailLL(LLdata, figNum, varargin)
 %
 % DEPENDENCIES:
 %
-%      none
+%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DebugTools_extractPlotFormatFromString
+%      fcn_plotRoad_plotLL
 %
 % EXAMPLES:
 %
@@ -66,6 +68,10 @@ function fcn_plotRoad_plotHeadTailLL(LLdata, figNum, varargin)
 % - Nothing is plotted when figNum is empty or -1; before, plotLL was
 %   always called, and it opened a new figure (A4)
 % - Comment: the default colour [1 0 1] is magenta, not cyan (H8)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Header: the one-line purpose says what the function does (it was
+%   copied from plotXY); DEPENDENCIES lists the functions called (W011)
 
 % TO-DO:
 % 
