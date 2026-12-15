@@ -99,3 +99,9 @@ Affects: W017, Documentation_PlotRoad_DemoTestTrackDrive.md.
 ## D016 · 2026-12-10 approx. 17:15 ET · Sean Brennan
 At 17:02: "For the demo maps, I'm wondering whether or not we want to show via another panel or even two the ability to relocate on different named zoom to regions. For example, having a bunch of subplots that show those different zoom in locations. by region name. ... Maybe we should prototype that image before committing to it." After Claude's prototype picture (Project_PlotRoad\scratch\W017_regionsPrototype.jpg), Q024 "A: tour, then the grid (Recommended)": menu demo 3's step 5 tours all 8 named regions of fcn_plotRoad_zoomToRegion on the one map (1 s each), and a new step 6 shows an overview with the 8 regions numbered beside one zoomed panel per region.  ← Q024
 Affects: W017, DemoScripts/script_demo_plotRoad_maps.m, Documentation_PlotRoad_DemoMaps.md, script_demo_plotRoad.m (menu line).
+
+## D017 · 2026-12-15 approx. 01:44 ET (answer time not read from a clock; recorded 01:45) · Sean Brennan
+- Q029 "A: Plain git (Recommended)": Claude runs git in PlotRoad with plain `git` (Git for Windows, on the PATH), as the kit's skill git-workflow §4 says since 2026-12-15; GitHub Desktop's own git.exe only where plain `git` is missing. **Supersedes D007.** GitHub Desktop still shows every branch and commit, so this does not go around it (the concern behind L002).  ← Q029, supersedes D007
+- Q028 "A: template-migration (Rec.)": the card edits of 2026-12-15 (W012's Next by, card W022, Q026, Q027) are the first commit on claude/2026-12-15-template-migration; the template migration (W012) follows on the same branch, one pull request.  ← Q028
+Why: recommended options; the skill and CLAUDE.md disagreed, and Sean chose the skill.
+Affects: CLAUDE.md (Conventions, Gotchas), CLAUDE.local.md (GitHub Desktop git line, now unused), every git command; W012.

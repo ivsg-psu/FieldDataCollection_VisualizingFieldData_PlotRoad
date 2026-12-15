@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q026 · S001 · W022 · D017 · T004 · B004 · L008 · R001
+Next IDs: Q030 · S001 · W023 · D018 · T004 · B004 · L008 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -15,7 +15,7 @@ Next IDs: Q026 · S001 · W022 · D017 · T004 · B004 · L008 · R001
 - **Template v1.4**: the current IVSG MATLAB repo layout (Errata_MATLAB_Templates repo); PlotRoad is on v1.2.
 
 ## Priorities
-*As of: 2026-12-15 00:48*
+*As of: 2026-12-15 00:56*
 
 ### #1 Sean has watched menu demos 2 to 7 and said whether each step's point is plain
 *Demos 2–7 are merged on main and pass Claude's hidden test, which checks that they run, not how they look. Only Sean can judge pace, colors and whether each picture makes its point. The same run checks that a key press at the end closes the figure (bug B002).*
@@ -90,12 +90,12 @@ Next IDs: Q026 · S001 · W022 · D017 · T004 · B004 · L008 · R001
 - **Why:** the installer and other IVSG repos expect the current layout; a release should be on it.
 - **How:** skill repo-migration: Claude drafts the change list, Sean approves it, Claude makes the changes on a branch, Sean runs the owner test.
 - **Then:** the release (card #6). The VDClass function (card #7) can ride in the same release.
-- **Next by:** Sean
-- **Next:** Claude drafts the change list for Sean to approve.
+- **Next by:** Claude
+- **Next:** Claude drafts the change list (skill repo-migration) for Sean to approve.
 - **Sean's part:** Light: approve the change list, run one owner test.
 - **Duration:** Claude 2 h, Sean 20 min
 - **Can start:** now
-- **As of:** 2026-12-15 00:37
+- **As of:** 2026-12-15 00:56
 - **ID:** W012
 
 ### #6 A new PlotRoad release is on GitHub
@@ -148,6 +148,23 @@ Next IDs: Q026 · S001 · W022 · D017 · T004 · B004 · L008 · R001
 - **As of:** 2026-12-15 00:37
 - **ID:** W014
 
+### #9 The review document lists every bug found since it was written
+*The review (Documents/Documentation_PlotRoad_review_2026-12-08.md) stops at A13. Argument bugs A14–A21 (fixed in pull request #5) and the fast-mode bug B003 (fixed in #8) are recorded only in commit history and the work queue. Sean has the file open, so Claude waits for Sean's DONE EDITING before writing to it. This task had no ID until 2026-12-15.*
+- **Status:** Waiting
+- **Goal:** G1
+- **What:** add A14–A21 and B003, each with its fix and commit, to the review document.
+- **Why:** the review is the one list of PlotRoad's known bugs; a reader of it today misses nine fixed bugs.
+- **How:** copy the entries from commits 7a833f1, 1d2da6d and 5bf174f into the review's argument-bug section.
+- **Then:** nothing further; Sean merges it with the next branch.
+- **Next by:** Sean
+- **Next:** Sean says DONE EDITING for the review document.
+- **Sean's part:** Light: one message.
+- **Duration:** Claude 20 min, Sean 1 min
+- **Can start:** after Sean's DONE EDITING
+- **Waits on:** Sean's DONE EDITING for Documents/Documentation_PlotRoad_review_2026-12-08.md
+- **As of:** 2026-12-15 00:56
+- **ID:** W022
+
 ## Someday (kit-wide, listed for sight only)
 - SD010 (Sean heavy) rename plotRoad → PlotRoad, SD011 Name=Value both-form functions (kit's someday list; listed here for sight only)
 
@@ -157,6 +174,8 @@ Next IDs: Q026 · S001 · W022 · D017 · T004 · B004 · L008 · R001
 *Self-contained: files, items, options (recommended first), what each leads to.*
 - Q011 (asked 2026-12-09 while Sean was away; Claude went ahead on A) fcn_plotRoad_plotTraces.m: when no figure number is given, it plots the trace in latitude-longitude into figure 678532 (review A6). Should that stay? (A) *Recommended, applied for now:* keep it; DEMO case 10001 and users rely on "plot without naming a figure". (B) Plot nothing unless a figure number is given, like the other functions; changes what users see, so every caller must be listed first. Fast mode (-1) no longer plots either way.
 - Q025 (asked 2026-12-15, at the change to cards) The work queue's three goals are Claude's drafts, marked (draft): G1 every PlotRoad function does what its header says, in normal and fast mode, and a test shows it; G2 a new IVSG student can learn PlotRoad from its demo menu and README alone; G3 other IVSG repos install a current PlotRoad release on the current IVSG template. (A) *Recommended:* keep all three as written; the (draft) marks come off. (B) Sean rewords, adds or drops goals; each card's Goal field follows.
+- Q026 (asked 2026-12-15 00:57) Sean said this session continues the move to the standard IVSG template. Should the template migration card (W012, now #5) move to #1? (A) *Recommended:* yes, W012 becomes #1 and the others keep their order below it. (B) Keep the current order.
+- Q027 (asked 2026-12-15 00:57) Bug B001 (hidden test figures showed on Sean's screen) was fixed with `-noFigureWindows`, and the full rerun on 2026-12-09 passed 20 of 20. Close it? (A) *Recommended:* close it; no window was reported since. (B) Keep it open; Sean saw a window during or after that rerun.
 
 
 ### Tests to run
