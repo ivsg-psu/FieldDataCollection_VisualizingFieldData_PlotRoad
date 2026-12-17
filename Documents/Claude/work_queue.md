@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q037 · S001 · W025 · D019 · T005 · B004 · L008 · R001
+Next IDs: Q037 · S001 · W025 · D020 · T005 · B004 · L008 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -16,10 +16,10 @@ Next IDs: Q037 · S001 · W025 · D019 · T005 · B004 · L008 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-17 02:43*
+*As of: 2026-12-17 02:52*
 
 ### #1 PlotRoad's menu and all seven demos play as panel demos, the template v1.6 way
-*Sean set this as the first goal on 2026-12-17 01:49 and approved the plan (Q031 A, Q032 A, Q035 A). Built unattended the same night: the figure menu and all seven demos play as panels, each with its explanation file and last-panel picture; Claude's hidden checks pass. Left: Sean's on-screen review (T004) and whether the 44 old step pictures go (Q036).*
+*Sean set this as the first goal on 2026-12-17 01:49 and approved the plan (Q031 A, Q032 A, Q035 A). Built unattended the same night: the figure menu and all seven demos play as panels, each with its explanation file and last-panel picture; Claude's hidden checks pass. Left: Sean's on-screen review (T004). The 44 old step pictures were removed (Q036 A, D019).*
 - **Status:** Waiting
 - **Goal:** G2
 - **What:** copy the template's three demo functions into PlotRoad (renamed `fcn_plotRoad_demoPanels`, `_demoMenu`, `_demoIcon`, with tests); convert pointsXY first as a spike; replace the menu in `script_demo_plotRoad.m`; convert the other six demos; rename and rewrite each guide as `Documentation_PlotRoad_DemoExplanation_<topic>.md` with a last-panel picture (Q034 A).
@@ -27,12 +27,12 @@ Next IDs: Q037 · S001 · W025 · D019 · T005 · B004 · L008 · R001
 - **How:** follow the Templates repo's `Documentation_Templates_DemoScripts.md`; PlotRoad's copy of the navigator also clears map axes (`geoaxes`) left by a step (Q033 A), and the same change goes to Templates as a change request.
 - **Then:** Sean reviews the demos on screen (a new T-step written when the work is done); card #3's old review run is replaced by it.
 - **Next by:** Sean
-- **Next:** Sean runs T004 (the menu and the seven demos on screen) and answers Q036 (remove the old step pictures).
-- **Sean's part:** Light: an on-screen review, about 20 minutes, and one answer.
+- **Next:** Sean runs T004 (the menu and the seven demos on screen).
+- **Sean's part:** Light: an on-screen review, about 20 minutes.
 - **Duration:** Claude 1 h for fixes after the review, Sean 20 min
 - **Can start:** now
-- **Waits on:** T004 and Q036 (Sean).
-- **As of:** 2026-12-17 02:43
+- **Waits on:** T004 (Sean).
+- **As of:** 2026-12-17 02:52
 - **ID:** W023
 
 ### #2 PlotRoad is on IVSG template v1.4
@@ -207,7 +207,6 @@ Next IDs: Q037 · S001 · W025 · D019 · T005 · B004 · L008 · R001
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
-- Q036 (W023, written 2026-12-17 02:43 while Sean was away; not yet asked) The panel demos' explanation files show one last-panel picture each, so the 44 old step pictures `Images/script_demo_plotRoad_<topic>_step<n>.png/.jpg` are no longer used anywhere in the repo (checked by a search). Remove them? (A) *Recommended:* yes, `git rm` them in the same pull request, so the repo carries no unused pictures. (B) Keep them for now.
 *Self-contained: files, items, options (recommended first), what each leads to.*
 - Q011 (asked 2026-12-09 while Sean was away; Claude went ahead on A) fcn_plotRoad_plotTraces.m: when no figure number is given, it plots the trace in latitude-longitude into figure 678532 (review A6). Should that stay? (A) *Recommended, applied for now:* keep it; DEMO case 10001 and users rely on "plot without naming a figure". (B) Plot nothing unless a figure number is given, like the other functions; changes what users see, so every caller must be listed first. Fast mode (-1) no longer plots either way.
 - Q025 (asked 2026-12-15, at the change to cards) The work queue's three goals are Claude's drafts, marked (draft): G1 every PlotRoad function does what its header says, in normal and fast mode, and a test shows it; G2 a new IVSG student can learn PlotRoad from its demo menu and README alone; G3 other IVSG repos install a current PlotRoad release on the current IVSG template. (A) *Recommended:* keep all three as written; the (draft) marks come off. (B) Sean rewords, adds or drops goals; each card's Goal field follows.

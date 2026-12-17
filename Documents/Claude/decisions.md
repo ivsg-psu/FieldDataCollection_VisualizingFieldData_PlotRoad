@@ -116,3 +116,8 @@ At 01:49: "Let's set up work tonight to fix demos, to run unattended. Please see
 - Q035 "A: Go": Claude runs the plan unattended; a demo the spike shows a problem with is stopped and recorded, not patched around.  ← Q035
 Why: recommended options throughout.
 Affects: W023, W012, T002, W017; DemoScripts/, script_demo_plotRoad.m, Functions/ (three new demo functions), Documents/ (guides), Images/.
+
+## D019 · 2026-12-17 02:52 ET · Sean Brennan
+- Q036 "A: Remove them": the 44 old step pictures of the menu demos (`Images/script_demo_plotRoad_<topic>_step<n>.png/.jpg`), unused since the panel demos' explanation files show one last-panel picture each, are removed with `git rm` in the same pull request.  ← Q036
+Why: recommended option; a search found no file that uses them.
+Affects: W023, Images/.
