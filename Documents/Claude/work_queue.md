@@ -16,7 +16,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-17 06:38*
+*As of: 2026-12-17 06:49*
 
 ### #1 Sean has looked at the three new README pictures
 *The README gained a GIF of expanding rings and two pictures of head-and-tail markers, now on main (Sean merged pull request #8 on 2026-12-15 without a comment on them, so this look is still open). Code checked that every image exists and every FORMAT line matches its header; only the look is left.*
@@ -58,12 +58,12 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **Why:** other repos get PlotRoad's fixes only through a release.
 - **How:** `fcn_DebugTools_testRepoForRelease` in a hidden MATLAB (`Project_PlotRoad\scratch\claudeRun_W013_releaseTest.m`, about 4 min); release notes per skill git-workflow and the Templates README "Making a release" (cut the demo's unreleased history into the README's release notes, one line left).
 - **Then:** other repos move to the release.
-- **Next by:** Claude
-- **Next:** prepare the release: the README release notes under the release's name, the demo's history line, a merge request; then Sean makes the GitHub release from Claude's notes.
+- **Next by:** Sean
+- **Next:** Sean merges claude/2026-12-17-after-merge (merge request MRG2: README release notes for PlotRoad_v2026_12_17, the demo's one-line history, README sections for the three demo functions), then makes the GitHub release PlotRoad_v2026_12_17 from the notes Claude posted in the chat (a full release, not a pre-release).
 - **Sean's part:** Light: merge, then make the release from Claude's notes.
-- **Duration:** Claude 30 min, Sean 10 min
+- **Duration:** Sean 10 min
 - **Can start:** now
-- **As of:** 2026-12-17 06:38
+- **As of:** 2026-12-17 06:49
 - **ID:** W013
 
 ### #4 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
