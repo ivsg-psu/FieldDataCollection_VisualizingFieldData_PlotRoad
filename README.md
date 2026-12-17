@@ -728,10 +728,37 @@ NOTE: future versions may add GeoJSON, TopoJSON, or ASCII STL export, which GitH
 
 Releases are listed newest first. Each release is installed from GitHub.
 
-### Next release (in progress, since 2026_12_17)
+### PlotRoad_v2026_12_17b
 
-* **The README is checked against the code by a test:** the new function fcn_plotRoad_checkReadme and its test script, which checks this README (a section and a matching FORMAT line for every function, every image present). It runs with the other tests and with the release check.
-* **plotHeadTailXY and plotHeadTailLL take the figure number last**, as every other function does: `(XYdata, (plotFormat), (figNum))`. The old order, figure number second, still works, so no existing call has to change. With no figure number, nothing is plotted.
+Every PlotRoad function now follows the IVSG function template v1.2: faster input checks with clear error IDs, a `FigNum=` option, and plots that always land in the figure asked for. Existing calls keep working. Tested with MATLAB R2025b: all 24 test scripts pass (564 sections), and all seven menu demos play through.
+
+**What's new**
+
+* **`FigNum=` option.** Every function except plotTraces takes its figure number as `FigNum=`, for example `fcn_plotRoad_plotXY(XYdata, 'b-', FigNum=1)`. The older form, with the figure number as the last input, still works and gives the same result. Giving both at once is an error.
+* **Faster input checks, without DebugTools.** Inputs are checked with MATLAB's own functions instead of `fcn_DebugTools_checkInputsToFunctions`. Each error has its own ID, `plotRoad:<function>:bad<Input>` (for example `plotRoad:plotXY:badXYdata`), and each function's header lists its errors.
+* **Plots stay in their own figure.** Every plotting call names its figure or axes, so a plot can no longer land in another figure that happened to be current.
+* **The README is checked against the code by a test:** the new function `fcn_plotRoad_checkReadme` and its test script check this README (a section and a matching FORMAT line for every function, every image present). It runs with the other tests and with the release check.
+* **plotHeadTailXY and plotHeadTailLL take the figure number last**, as every other function does: `(XYdata, (plotFormat), FigNum=(figNum))`. The old order, figure number second, still works.
+
+**Fixed**
+
+* `animateHandlesDataSlide` draws its trailing points in the axes that hold the animated lines; before, they could go into another figure.
+* Function headers now give the column counts their checks have always required (for example `plotXYZ` takes [Nx3], `plotLLI` [Nx3], `plotLLCircle` a [1x3] center).
+* `zoomToRegion`'s error for an unknown scenario now names the scenario, not the region.
+
+**How to update**
+
+* Pull the release, then run `script_demo_plotRoad` once, as before. No call has to change.
+
+**What may break, and known problems**
+
+* Three error IDs changed. Code that checks them by ID must use the new ones:
+  * `fcn_plotRoad_plotLL:badLLdata` is now `plotRoad:plotLL:badLLdata`
+  * `fcn_plotRoad_plotTraces:unknownCoordinateType` is now `plotRoad:plotTraces:badInputCoordinatesType`
+  * `fcn_plotRoad_animateHandlesOnOff:badXYdata` is now `plotRoad:animateHandlesOnOff:badXYdata`
+* Calling a function with too few inputs now gives MATLAB's `MATLAB:minrhs` error instead of `MATLAB:narginchk:notEnoughInputs`.
+* Some errors that came from MATLAB deep inside a function (a failed `assert`, a plotting error) now come at the start, with an ID: bad data to `plotTraceXY`, `plotTraceLL`, `animateHandlesOnOff` and `animateHandlesDataSlide`.
+* Known, not yet fixed: `fcn_plotRoad_plotLL(LLdata)` with data and no figure number stops with an error, as before; demo 7 can keep MATLAB busy at its end; the demo window's Play button can turn blank white after a click.
 
 ### PlotRoad_v2026_12_17
 
