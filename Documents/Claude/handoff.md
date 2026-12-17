@@ -1,10 +1,10 @@
-# Handoff — 2026-12-17 15:46 ET
-Was doing: card #1 W025, done: all 20 older functions on function template v1.2 (D028-D030), tests and README updated, full suite and all 7 demos pass hidden. Branch claude/2026-12-17-after-merge13 (from 61f5508), pushed for merge MRG5.
+# Handoff — 2026-12-17 16:18 ET
+Was doing: card W025 done and merged by Sean (pull request #14, origin/main 7c3adb9); Sean reports release PlotRoad_v2026_12_17b made (16:18; its tag did not come down with Claude's fetch). Records on branch claude/2026-12-17-after-merge14 (from 7c3adb9), records only, no merge needed yet. Cards renumbered: #1 W021, #2 W028, #3 W030, #4 W026, #5 W024.
 Files touched (uncommitted): none after this commit.
 Running now: nothing (no MATLAB, no background jobs, no agents, no scheduled tasks).
-Next step: Sean merges MRG5, then makes release PlotRoad_2026_12_17b with Claude's notes; then card #2 W021 (VDClass map function; needs Sean's folder approval for Project_VDClass\scratch\repro_W097).
+Next step: Sean asked (16:18) how close PlotRoad is to running without DebugTools; answered in the chat (two helpers left in the functions: fcn_DebugTools_extractPlotFormatFromString in 9 functions, fcn_DebugTools_breakArrayByNans in plotTraces; the installer and release test stay on DebugTools). Then card #1 W021 (VDClass map function; needs Sean's folder approval for Project_VDClass\scratch\repro_W097).
 Open questions: Q011, Q025, Q027 (in the work queue). Q053 A (plotTraces MUST 3 exception, style_exceptions.md) and Q054 A (B008 fixed: plotLL with data and no figure number plots nothing) answered, D031, 16:09.
-Waiting on the user: MRG5 merge and the release.
+Waiting on the user: nothing new (MRG5 merged, release made, 16:18).
 Slips this session: gh CLI used outside the git rules (logged in CLAUDE.local.md, 13:51); a time written before reading the clock (15:20 for 15:08, corrected).
 Update 15:46: W025 done. Old error IDs changed (release note, What may break): fcn_plotRoad_plotLL:badLLdata, fcn_plotRoad_plotTraces:unknownCoordinateType, fcn_plotRoad_animateHandlesOnOff:badXYdata; too few inputs now MATLAB:minrhs.
 Waiting on other repos: DebugTools (REQ_PlotRoad_W030), Templates (REQ_PlotRoad_W024, W026, W027); Templates was closed, no receipts yet.
