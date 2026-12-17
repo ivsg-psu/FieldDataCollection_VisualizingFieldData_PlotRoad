@@ -16,7 +16,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-17 06:14*
+*As of: 2026-12-17 06:38*
 
 ### #1 Sean has looked at the three new README pictures
 *The README gained a GIF of expanding rings and two pictures of head-and-tail markers, now on main (Sean merged pull request #8 on 2026-12-15 without a comment on them, so this look is still open). Code checked that every image exists and every FORMAT line matches its header; only the look is left.*
@@ -51,19 +51,19 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **ID:** W020
 
 ### #3 A new PlotRoad release is on GitHub
-*Many fixes, the panel demos and the move to template v1.6 are on main (pull request #10, 3b3b9e1, merged by Sean 2026-12-17) since the last release, PlotRoad_v2026_02_23. The release test takes hours and runs unattended. Two known on-screen bugs (card #9) are not fixed; the release notes name them under "What may break".*
+*Many fixes, the panel demos and the move to template v1.6 are on main (pull request #10, 3b3b9e1, merged by Sean 2026-12-17) since the last release, PlotRoad_v2026_02_23. The release test PASSED, run hidden by Claude 2026-12-17 06:34–06:38 (3.8 min; hours when run visibly on Sean's desktop): every repo check passed, all 23 test scripts ran with no failure; one warning on dependencies.json is a false alarm (the names it flags are in comments, and GPSClass is used through its class GPS). Log: Project_PlotRoad\scratch\W013_releaseTest_2026-12-17_0634.txt. Two known on-screen bugs (card #9) are not fixed; the release notes name them under "What may break".*
 - **Status:** Now
 - **Goal:** G3
 - **What:** run the release test, finish the README release notes, then Sean makes the GitHub release.
 - **Why:** other repos get PlotRoad's fixes only through a release.
-- **How:** `fcn_DebugTools_testRepoForRelease` in a hidden MATLAB; release notes per skill git-workflow.
+- **How:** `fcn_DebugTools_testRepoForRelease` in a hidden MATLAB (`Project_PlotRoad\scratch\claudeRun_W013_releaseTest.m`, about 4 min); release notes per skill git-workflow and the Templates README "Making a release" (cut the demo's unreleased history into the README's release notes, one line left).
 - **Then:** other repos move to the release.
 - **Next by:** Claude
-- **Next:** start the release test (hidden, unattended; hours), when Sean says go.
-- **Sean's part:** Light: say go; make the release from Claude's notes.
-- **Duration:** Claude 1 h plus the test's hours, Sean 10 min
+- **Next:** prepare the release: the README release notes under the release's name, the demo's history line, a merge request; then Sean makes the GitHub release from Claude's notes.
+- **Sean's part:** Light: merge, then make the release from Claude's notes.
+- **Duration:** Claude 30 min, Sean 10 min
 - **Can start:** now
-- **As of:** 2026-12-17 06:14
+- **As of:** 2026-12-17 06:38
 - **ID:** W013
 
 ### #4 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
