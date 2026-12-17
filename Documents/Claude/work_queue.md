@@ -1,11 +1,12 @@
 # Work queue: PlotRoad
-Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
+Next IDs: Q048 · S001 · W031 · D025 · T006 · B008 · L008 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
-- **G1 (draft) Every PlotRoad function does what its header says, in normal and fast mode, and a test shows it.** Done when: the full release test (`fcn_DebugTools_testRepoForRelease`) passes.
-- **G2 (draft) A new IVSG student can learn PlotRoad from its demo menu and README alone.** Done when: Sean has reviewed every menu demo, and a test checks the README against the code.
-- **G3 (draft) Other IVSG repos install a current PlotRoad release on the current IVSG template.** Done when: a GitHub release built on template v1.6 exists (v1.4 until Sean's Q040 A, 2026-12-17).
+*Status 2026-12-17 09:14: G1 and G3 are met; G2 is met once card #1 is merged. All three are still Claude's drafts (Q025). The open cards below are follow-ups, not steps toward an unmet goal; the next goal is Sean's call.*
+- **G1 (draft) Every PlotRoad function does what its header says, in normal and fast mode, and a test shows it.** Done when: the full release test (`fcn_DebugTools_testRepoForRelease`) passes. **Met** 2026-12-17 06:38 (hidden run, 23 of 23).
+- **G2 (draft) A new IVSG student can learn PlotRoad from its demo menu and README alone.** Done when: Sean has reviewed every menu demo, and a test checks the README against the code. Demos reviewed (T004, 03:00); the README test is card #1, met at its merge.
+- **G3 (draft) Other IVSG repos install a current PlotRoad release on the current IVSG template.** Done when: a GitHub release built on template v1.6 exists (v1.4 until Sean's Q040 A, 2026-12-17). **Met**: PlotRoad_v2026_12_17 (06:52).
 
 ## Names
 - **Menu demos (MD1–MD7)**: the seven demos in `DemoScripts/` that `script_demo_plotRoad` offers in its menu figure (pointsXY, points3D, maps, traces, lanes, animation, testTrackDrive); since 2026-12-17 each is a panel demo with a guide `Documents/Documentation_PlotRoad_DemoExplanation_<topic>.md`.
@@ -16,10 +17,10 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-17 07:08*
+*As of: 2026-12-17 09:14*
 
 ### #1 The README check runs as a test inside the repo
-*Sean, 2026-12-17 07:04: "Put the README check in Functions as a test script". Done on claude/2026-12-17-after-release as a pair, since the release test pairs every test script with a function: fcn_plotRoad_checkReadme and script_test_fcn_plotRoad_checkReadme, whose DEMO case checks this repo's README (passes) and whose TEST cases show each kind of problem is caught; 17 of 17 sections pass, run as the release test runs them. Left: the merge.*
+*Sean, 2026-12-17 07:04: "Put the README check in Functions as a test script". Done on claude/2026-12-17-after-release as a pair, since the release test pairs every test script with a function: fcn_plotRoad_checkReadme and script_test_fcn_plotRoad_checkReadme, whose DEMO case checks this repo's README (passes) and whose TEST cases show each kind of problem is caught; 17 of 17 sections pass, run as the release test runs them. At 09:13 Sean asked whether the whole README is up to date ("If not, please update this"): Claude read the sections code does not check and fixed two (Usage's test-script and help names, the Images folder line); the check still passes. Left: the merge (Sean, 09:13: "Not yet").*
 - **Status:** Waiting
 - **Goal:** G2
 - **What:** move the README check into the repo so it runs with the tests.
@@ -32,10 +33,42 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **Duration:** Sean 5 min
 - **Can start:** now
 - **Waits on:** Sean's merge.
-- **As of:** 2026-12-17 07:08
+- **As of:** 2026-12-17 09:14
 - **ID:** W020
 
-### #2 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
+### #2 Hidden test runs skip the animation tests' pauses
+*The release test takes 3.8 min hidden; 73% of that is three animation test scripts (animateHandlesDataSlide, animateHandlesOnOff, animatePlot), mostly `pause` calls that only matter when someone watches (Claude's timing run, 2026-12-17 06:32). Option 2 of the speed-up list; Sean chose option 1 (run hidden) for that release and has not ruled on this one.*
+- **Status:** Next
+- **Goal:** G1
+- **What:** the three animation test scripts pause only when figures are on screen, and their TEST cases use fewer frames (the long animations stay in the DEMO cases).
+- **Why:** about 1.5 min less per hidden suite run (3.8 to roughly 2.5 min), and a shorter visible run on Sean's desktop.
+- **How:** in each script, one flag from `usejava('desktop')` (and the figure-windows state) that sets the pause to 0 in hidden runs; time the suite before and after.
+- **Then:** it ships in the next release.
+- **Next by:** Claude
+- **Next:** Claude makes the change on the current branch when Sean says go.
+- **Sean's part:** Light: one go; a glance that DEMO animations still play at their pace on screen.
+- **Duration:** Claude 45 min, Sean 5 min
+- **Can start:** now
+- **As of:** 2026-12-17 09:14
+- **ID:** W029
+
+### #3 DebugTools' release check stops warning about dependencies PlotRoad does not have
+*The release test (2026-12-17 06:38) warned about dependencies.json: it counted other repos' function prefixes found only in comments and revision histories, and said GPSClass is never called, though PlotRoad uses it through its class `GPS(...)`. A false alarm in DebugTools' check, not a PlotRoad problem.*
+- **Status:** Next
+- **Goal:** G3
+- **What:** a change request to DebugTools: skip comments when looking for other repos' prefixes, and count a library's class constructor as a use.
+- **Why:** a warning that is always wrong teaches everyone to ignore it, and every IVSG repo runs this check.
+- **How:** request REQ_PlotRoad_W030 to DebugTools' mailbox (skill change-requests), with the warning text and the lines it matched.
+- **Then:** when DebugTools' receipt says Done, rerun the release check on its new release.
+- **Next by:** Claude
+- **Next:** Claude writes the request when Sean says go.
+- **Sean's part:** Light: one go.
+- **Duration:** Claude 20 min, Sean 1 min
+- **Can start:** now
+- **As of:** 2026-12-17 09:14
+- **ID:** W030
+
+### #4 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
 *VDClass asked (request REQ_VDClass_W097, 2026-12-12) that PlotRoad take over the general part of its new function fcn_VD_plotDriveOnMap: a trace colored by a value with a panel below, a camera that follows a vehicle outline over a satellite map, saved as PNG or GIF, also hidden. The request reports that Sean chose this in VDClass (its Q145 A) and asks PlotRoad to confirm with Sean. Not urgent: VDClass uses its own copy until a PlotRoad release has it.*
 - **Status:** Waiting
 - **Goal:** request from VDClass
@@ -52,7 +85,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-15 00:48
 - **ID:** W021
 
-### #3 plotHeadTailXY and plotHeadTailLL take the figure number last and optional, like every other function
+### #5 plotHeadTailXY and plotHeadTailLL take the figure number last and optional, like every other function
 *Today the figure number is their required 2nd input. Changing that changes every caller, in this repo and in others.*
 - **Status:** Someday
 - **Goal:** G1
@@ -68,7 +101,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-15 00:37
 - **ID:** W014
 
-### #4 The review document lists every bug found since it was written
+### #6 The review document lists every bug found since it was written
 *The review (Documents/Documentation_PlotRoad_review_2026-12-08.md) stops at A13. Argument bugs A14–A21 (fixed in pull request #5) and the fast-mode bug B003 (fixed in #8) are recorded only in commit history and the work queue. Sean has the file open, so Claude waits for Sean's DONE EDITING before writing to it. This task had no ID until 2026-12-15.*
 - **Status:** Waiting
 - **Goal:** G1
@@ -85,7 +118,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-15 00:56
 - **ID:** W022
 
-### #5 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
+### #7 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
 *PlotRoad's copy of the demo navigator deletes leftover map axes (geoaxes) between steps; the template's own copy deletes only Cartesian axes (Sean's Q033 A). Request REQ_PlotRoad_W024 sent to Templates 2026-12-17 02:16.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -102,7 +135,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-17 02:16
 - **ID:** W024
 
-### #6 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
+### #8 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
 *Sean found problems in the v1.6 demo tools (bugs B004, B005, B006, B007, 2026-12-17); PlotRoad fixed its copies. Requests sent to Templates: REQ_PlotRoad_W026 (04:12, Q045 A: labels, the menu's Close, placement) and REQ_PlotRoad_W027 (05:48: panel tiles, the Play button's redraw); W027 is tracked on this card too.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -119,14 +152,14 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-17 05:48
 - **ID:** W026
 
-### #7 Demo 7 closes without hanging MATLAB, and the Play button never goes blank
+### #9 Demo 7 closes without hanging MATLAB, and the Play button never goes blank
 *Two on-screen bugs Sean found in T005b and confirmed in T005c (2026-12-17 06:09): B007, demo 7 hangs MATLAB at its end, and B006, the Play button turns blank white after a click (seen in demo 4). One fix each was tried and did not work; neither shows in Claude's hidden runs. Moved to someday so the branch could be merged (D024).*
 - **Status:** Someday
 - **Goal:** G2
 - **What:** find and fix the causes of B007 and B006 (details and what was tried: Bugs, B006 and B007).
 - **Why:** a demo that hangs MATLAB, or a main button that vanishes, is what a new student meets first.
 - **How:** both need a visible MATLAB: with Sean's OK, a run of demo 7 and demo 4 on screen with timing printed (which call blocks; whether the button's CData is still set when it shows white). A quick way round B007 meanwhile: `flagReplayOnMap = false` in demo 7 (the replay in meters), not yet tried on screen.
-- **Then:** the fixes go to Templates too (card #6).
+- **Then:** the fixes go to Templates too (card #8).
 - **Next by:** Sean
 - **Next:** Sean decides when to look at it, and whether Claude may run demos visibly on his screen for it.
 - **Sean's part:** Heavy: on-screen runs and reports.
@@ -135,7 +168,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-17 06:09
 - **ID:** W028
 
-### #8 PlotRoad's 20 older functions follow function template v1.2
+### #10 PlotRoad's 20 older functions follow function template v1.2
 *They follow function template v1.0 (checked and marked 2026-12-17, Q041 B). Template v1.2 checks inputs with MATLAB's own functions instead of DebugTools' checker (much faster, and no library needed for checks), and v1.1 passes the figure and axes handles to every plotting call. Left out of the template migration on purpose: it changes the code of every function.*
 - **Status:** Someday
 - **Goal:** G1

@@ -145,7 +145,7 @@ The following are the top level directories within the repository:
 <li>/Data folder: The data folder contains any .mat or csv files that are used as inputs for the plotting functions</li>
  <li>/Functions folder: Contains all functions and their test scripts.</li>
  <li>/DemoScripts folder: The demos that script_demo_plotRoad's menu runs, one script per topic. Each can also be run on its own.</li>
- <li>/Images folder: Images that are pertinent to the functions or any   documentations are stored in this folder.</li>
+ <li>/Images folder: The pictures and animated GIFs this README and the demo explanations show, one or more per function; Images/README_IMAGES.md says how they are named.</li>
  <li>/Documents folder: One explanation per demo, panel by panel, with a picture of its last panel (Documentation_PlotRoad_DemoExplanation_&lt;topic&gt;.md), and other documents.</li>
  <li>/Installer folder: The installer function that script_demo_plotRoad uses to download and install the dependencies. It is a copy of fcn_DebugTools_autoInstallRepos from DebugTools.</li>
  <li>/LargeData folder: Data files too large for GitHub. Not part of the repo (it is in .gitignore).</li>
@@ -705,15 +705,15 @@ The quickest way to see what the library does is the demo menu: run script_demo_
 Each of the functions has an associated test script, using the convention
 
 ```sh
-script_test_fcn_fcnname
+script_test_fcn_plotRoad_<name>
 ```
 
-where fcnname is the function name as listed above.
+where fcn_plotRoad_&lt;name&gt; is the function's name as listed above; for example, script_test_fcn_plotRoad_plotXY tests fcn_plotRoad_plotXY.
 
 As well, each of the functions includes a well-documented header that explains inputs and outputs. These are supported by MATLAB's help style so that one can type:
 
 ```sh
-help fcn_fcnname
+help fcn_plotRoad_<name>
 ```
 
 for any function to view function details.
