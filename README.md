@@ -80,6 +80,12 @@ IVSG template: README v1.0 (2026-11-29)
           <li><a href="#fcn_plotroad_reducecolormap">fcn_plotRoad_reduceColorMap - produces a reduced colorMap matrix</li>
           <li><a href="#fcn_plotroad_zoomtoregion">fcn_plotRoad_zoomToRegion - zooms into a pre-specified region</li>
         </ul>
+        <li><a href="#demo-functions">Demo functions</a></li>
+        <ul>
+          <li><a href="#fcn_plotroad_demopanels">fcn_plotRoad_demoPanels - plays a demo as a list of panels in one figure</li>
+          <li><a href="#fcn_plotroad_demomenu">fcn_plotRoad_demoMenu - shows the repo's demos as a menu in one figure</li>
+          <li><a href="#fcn_plotroad_demoicon">fcn_plotRoad_demoIcon - draws one of the demo controls' icons</li>
+        </ul>
       </ul>
     <li><a href="#usage">Usage</a></li>
     <li><a href="#release-notes">Release notes</a></li>
@@ -608,6 +614,66 @@ given scenario (e.g., Test Track)
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
 
 ***
+
+### Demo functions
+
+The demo menu and the demos in DemoScripts use these three functions. They come from the IVSG template v1.6 (the Templates repo), renamed for PlotRoad; each demo's explanation in the Documents folder shows them at work.
+
+#### **fcn_plotRoad_demoPanels**
+
+plays a demo as a list of panels in one figure
+
+Each panel is one step of the demo's story (the goal, the setup, each step, the summary); a panel may have several steps of its own, such as the frames of an animation. A shaded strip along the bottom holds the controls: a status line, a progress bar (a click jumps to a step), back and forward one step, Play / Pause, back and forward one panel, slower and faster, and Close; the keyboard does the same. Each panel's drawing function draws its whole scene from scratch, so the reader can step back and forward, and any panel can be shown again. In a hidden run it plays every panel once and returns.
+
+ **FORMAT:**
+
+  ```Matlab
+  demoFigure = fcn_plotRoad_demoPanels(panels, ...
+      (Goal=goal), (FigureTag=figureTag), (StartPanel=startPanel), ...
+      (AutoPlay=autoPlay), (PlaySpeed=playSpeed), (WaitAtEnd=waitAtEnd), ...
+      (FigNum=figNum))
+  ```
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
+
+#### **fcn_plotRoad_demoMenu**
+
+shows the repo's demos as a menu in one figure
+
+One row per demo, with its title and about how long it takes; clicking a demo (or typing its number) runs it in the base workspace, marks it shown, and prints the one command that runs it outside the menu. Enter runs the next demo not yet shown; "Play all" runs every demo not yet shown; "Start over" clears the marks; Close (or q, or Escape) closes the menu, and while a demo runs it stops that demo and Play all. Answers can be given in advance for a test.
+
+ **FORMAT:**
+
+  ```Matlab
+  menuResult = fcn_plotRoad_demoMenu(demoList, ...
+      (MenuTitle=menuTitle), (FigureTag=figureTag), ...
+      (MemoryFile=memoryFile), (Responses=responses), ...
+      (WaitForChoice=waitForChoice), (FigNum=figNum))
+  ```
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
+
+#### **fcn_plotRoad_demoIcon**
+
+draws one of the demo controls' icons as a small picture
+
+Play, pause, the step and panel arrows, minus, plus, close, start over, a check mark and the run arrow, drawn by code (not from a font), so they look the same on every computer; the result is an image for a button's CData.
+
+ **FORMAT:**
+
+  ```Matlab
+  iconImage = fcn_plotRoad_demoIcon(iconName, ...
+      (SizePixels=sizePixels), (Color=color), ...
+      (BackgroundColor=backgroundColor), (FigNum=figNum))
+  ```
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
 <!-- USAGE EXAMPLES -->
 ### Usage
 
@@ -637,18 +703,112 @@ NOTE: future versions may add GeoJSON, TopoJSON, or ASCII STL export, which GitH
 
 Releases are listed newest first. Each release is installed from GitHub.
 
-### Next release (in progress, since 2026_11_29)
+### PlotRoad_v2026_12_17
 
-* A demo menu: script_demo_plotRoad ends with a menu of seven demos (points, 3D points, maps, traces, lanes, animation, a Test Track drive), each in the new DemoScripts folder and explained panel by panel in the Documents folder. The old example sections of script_demo_plotRoad moved into these demos. The menu is a figure, and each demo plays as panels with play, pause, step, panel and speed buttons (fcn_plotRoad_demoMenu, fcn_plotRoad_demoPanels and fcn_plotRoad_demoIcon, from the IVSG template v1.6).
-* Fixed: fast mode (figNum = -1) now skips plotting in every function; before, some functions still plotted, opened a figure, or stopped with an error (plotTraceXY, plotTraceLL, plotHeadTailXY, plotHeadTailLL, plotLL, plotTraces).
-* Fixed: functions no longer open a figure when nothing is plotted, and no longer draw into whichever figure happens to be current.
-* Fixed: animateHandlesOnOff's input check rejected line-segment data ([MxN] matrices, as its header describes); plotTraces gives a clear error for an unknown coordinate type, and accepts lower case ("enu").
-* This README now documents plotHeadTailXY and plotHeadTailLL, and its FORMAT lines match the function headers.
-* script_demo_plotRoad uses the IVSG template's settings layout: settings are in "EDIT HERE" sections, and the install code is the verbatim "IVSG BOOTSTRAP" block, which adds an offline fallback, the MATLAB release check (R2025b), and a list of dependencies before installing.
-* IVSG template v1.6 (bootstrap v1.6): the libraries PlotRoad needs are listed in dependencies.json at the repo root (see <a href="#dependencies">Dependencies</a>); the demo script's header names the template release it follows; Images/README_IMAGES.md says what the Images folder holds.
-* Dependencies: GPSClass only. PathClass and BreakDataIntoLaps were removed, since no PlotRoad function, test, or demo calls them.
-* Removed the deprecated functions (Functions/DEPRECATED), the old release checklists, and the STL example from this README.
-* Planned (not in this release): rename the short name plotRoad to PlotRoad, and Name=Value optional inputs for all functions.
+Seven step-through demos in a menu window, many plotting fixes, and the move to the IVSG template v1.6. Tested with MATLAB R2025b: the release check passed (23 of 23 test scripts).
+
+**What's new**
+
+* **A demo menu with seven demos.** script_demo_plotRoad ends with a menu window of seven demos: points, 3D points, maps, traces, lanes, animation, and a Test Track drive. Each plays as panels in one window, with buttons to play, pause, step back and forward, change panel and change speed; the menu's Close stops a running demo, and each demo opens beside the menu. Each demo is explained panel by panel in Documents/Documentation_PlotRoad_DemoExplanation_&lt;topic&gt;.md. To open a demo at a panel, set demoStartPanel first, for example `demoStartPanel = 3; script_demo_plotRoad_traces`.
+* **New functions for the demos:** fcn_plotRoad_demoMenu, fcn_plotRoad_demoPanels and fcn_plotRoad_demoIcon (from the IVSG template v1.6), with their test scripts.
+* **IVSG template v1.6 (bootstrap v1.6).** The libraries PlotRoad needs are listed in dependencies.json at the repo root (see <a href="#dependencies">Dependencies</a>); the install code is the verbatim "IVSG BOOTSTRAP" block, with an offline fallback, the MATLAB release check (R2025b), and a list of dependencies before installing; the demo script's header names the template release it follows; Images/README_IMAGES.md says what the Images folder holds.
+* This README documents plotHeadTailXY and plotHeadTailLL, and its FORMAT lines match the function headers.
+
+**Fixed**
+
+* Fast mode (figNum = -1) skips plotting in every function; before, some functions still plotted, opened a figure, or stopped with an error (plotTraceXY, plotTraceLL, plotHeadTailXY, plotHeadTailLL, plotLL, plotTraces).
+* Functions no longer open a figure when nothing is plotted, and no longer draw into whichever figure happens to be current.
+* animateHandlesOnOff accepts line-segment data ([MxN] matrices, as its header describes); plotTraces gives a clear error for an unknown coordinate type, and accepts lower case ("enu").
+
+**How to update**
+
+* Pull the release, then run script_demo_plotRoad once: it installs DebugTools and GPSClass (the only dependency) into ./Utilities.
+* Tests that drove the old Command Window demo menu with MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES now use MATLABFLAG_PLOTROAD_DEMO_MENU_RESPONSES.
+
+**What may break, and known problems**
+
+* PathClass and BreakDataIntoLaps are no longer installed (no PlotRoad function, test or demo used them). Code that relied on PlotRoad to install them must list them itself.
+* The deprecated functions (Functions/DEPRECATED) and the old example sections of script_demo_plotRoad are removed; every function is shown in a demo and in its own test script.
+* Known, not yet fixed: demo 7 (Test Track drive) can keep MATLAB busy for a while at its end; the demo window's Play button can turn blank white after a click (it works again after a redraw).
+* Planned, not in this release: rename the short name plotRoad to PlotRoad, and Name=Value optional inputs for all functions.
+
+The revision history of script_demo_plotRoad for this release, moved here from the script (template v1.6: the script keeps one line per release):
+
+```
+% 2026_11_18 by Sean Brennan, sbrennan@psu.edu
+% - In script_demo_Laps
+%   % * Did a code review in prep for new release
+%   % * Removed dependencies that are not being used including:
+%   %   % - FeatureExtraction_Association_LineFitting
+%   %   % - PathPlanning_GeomTools_FindCircleRadius
+%
+% 2026_11_29 by Sean Brennan, sbrennan@psu.edu
+% - In script_demo_plotRoad
+%   % * Moved to IVSG template v1.1: settings this repo changes are in
+%   %   % the "EDIT HERE" sections near the top; the install code is the
+%   %   % verbatim "IVSG BOOTSTRAP" block at the end of this file, which
+%   %   % adds an offline fallback, the MATLAB release check (2025b), and
+%   %   % a list of dependencies before installing
+%   % * Dependencies: removed PathClass and BreakDataIntoLaps, which no
+%   %   % PlotRoad function, test, or demo calls (GPSClass stays). This
+%   %   % also ends the circular install between Laps and PlotRoad
+%   % * Removed clc, and the switched-off find-and-replace block (use
+%   %   % fcn_DebugTools_replaceStringInDirectory directly)
+% - Removed Functions/DEPRECATED (5 functions and their tests; they stay
+%   % in git history)
+% - Documents: kept only the newest release checklist
+% - README: corrected installation steps and dependencies; removed the
+%   % STL example and the deprecated breakArrayByNans entry; added
+%   % release notes
+% - .gitignore: added Office lock files
+% - Bootstrap v1.2 (from the template): ProjectFolders is the only list
+%   % of folders put on the path; no change for this repo
+%
+% 2026_12_10 by S. Brennan, drafted with Claude
+% - In script_demo_plotRoad, script_test_fcn_plotRoad_animatePlot and
+%   % script_test_fcn_plotRoad_animateHandlesOnOff
+%   % * Animated GIFs are saved into Images/, not into the current folder
+%   %   % (one had landed in the repo root, so the README image was missing)
+%   % * The demo's animateHandlesDataSlide GIF is off by default, like the
+%   %   % others; when on, every demo run rewrote the committed GIF
+% - fcn_plotRoad_animateHandlesDataSlide.gif moved from the root to Images/
+%
+% 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_plotRoad
+%   % * A demo menu at the end (W017), copied from the Templates repo
+%   %   % (template v1.4, "The demo menu"); its demos are scripts in the new
+%   %   % folder DemoScripts, which is added to ProjectFolders
+%   % * First menu demo: script_demo_plotRoad_pointsXY (plotXY, plotXYI,
+%   %   % reduceColorMap on the Test Track centerline). The example
+%   %   % sections above move into menu demos as those are built
+%   % * Six more menu demos (W017): points3D, maps, traces, lanes,
+%   %   % animation, and testTrackDrive (a workflow demo). Each has its own
+%   %   % step-by-step page, Documents/Documentation_PlotRoad_Demo<name>.md
+%   % * The 25 example sections are removed (Q014 A): every function they
+%   %   % showed is in a menu demo, and its test script shows every way to
+%   %   % call it. The deprecated breakArrayByNans section went with them
+%   % * Menu demo 3 tours the 8 named regions and shows them side by
+%   %   % side (Q024 A); its menu line and time updated
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_plotRoad
+%   % * The demo menu is a figure, fcn_plotRoad_demoMenu, copied from the
+%   %   % Templates repo (template v1.6), in place of DebugTools' Command
+%   %   % Window menu; answers for a test come from
+%   %   % MATLABFLAG_PLOTROAD_DEMO_MENU_RESPONSES (W023, D018)
+%   % * Every menu demo plays as panels (fcn_plotRoad_demoPanels), with
+%   %   % play, pause, step and panel buttons; menu times updated
+%   % * Template v1.6 (W012, D021): the IVSG BOOTSTRAP v1.6 block
+%   %   % (copied verbatim from the Templates repo, fingerprint checked);
+%   %   % the dependency, GPSClass, is listed in dependencies.json at the
+%   %   % repo root, no longer in "Settings for this repo"; header release
+%   %   % line v1.6 and main demo v1.7; both debug flags spelled out in
+%   %   % the RepoShortName comment; an empty "Settings for installed
+%   %   % libraries" section; the switched-off data clean-up block
+%   %   % removed; the release check installs DebugTools if missing; the
+%   %   % released entries of this history moved to README.md, "Release
+%   %   % notes", one line each left above
+```
 
 ### Releases up to PlotRoad_v2026_02_23
 
