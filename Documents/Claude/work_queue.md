@@ -16,25 +16,9 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-17 06:52*
+*As of: 2026-12-17 07:01*
 
-### #1 Sean has looked at the three new README pictures
-*The README gained a GIF of expanding rings and two pictures of head-and-tail markers, now on main (Sean merged pull request #8 on 2026-12-15 without a comment on them, so this look is still open). Code checked that every image exists and every FORMAT line matches its header; only the look is left.*
-- **Status:** Now
-- **Goal:** G2
-- **What:** Sean looks at the three pictures in the README on GitHub.
-- **Why:** whether a picture reads clearly, and whether a 1.6 MB GIF is acceptable, is a person's call.
-- **How:** steps in the T003 entry under "Tests to run".
-- **Then:** Claude remakes any picture Sean flags.
-- **Next by:** Sean
-- **Next:** open README.md on GitHub (main) and look at the three pictures.
-- **Sean's part:** Light: about 3 minutes.
-- **Duration:** Sean 3 min
-- **Can start:** now
-- **As of:** 2026-12-15 00:48
-- **ID:** T003
-
-### #2 The README check runs as a test inside the repo
+### #1 The README check runs as a test inside the repo
 *Claude wrote a script that checks every function has a README section with a FORMAT line matching its header, and that every README image exists. It lives in Claude's scratch folder, so nobody else runs it.*
 - **Status:** Now
 - **Goal:** G2
@@ -50,7 +34,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-15 00:37
 - **ID:** W020
 
-### #3 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
+### #2 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
 *VDClass asked (request REQ_VDClass_W097, 2026-12-12) that PlotRoad take over the general part of its new function fcn_VD_plotDriveOnMap: a trace colored by a value with a panel below, a camera that follows a vehicle outline over a satellite map, saved as PNG or GIF, also hidden. The request reports that Sean chose this in VDClass (its Q145 A) and asks PlotRoad to confirm with Sean. Not urgent: VDClass uses its own copy until a PlotRoad release has it.*
 - **Status:** Waiting
 - **Goal:** request from VDClass
@@ -67,7 +51,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-15 00:48
 - **ID:** W021
 
-### #4 plotHeadTailXY and plotHeadTailLL take the figure number last and optional, like every other function
+### #3 plotHeadTailXY and plotHeadTailLL take the figure number last and optional, like every other function
 *Today the figure number is their required 2nd input. Changing that changes every caller, in this repo and in others.*
 - **Status:** Someday
 - **Goal:** G1
@@ -83,7 +67,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-15 00:37
 - **ID:** W014
 
-### #5 The review document lists every bug found since it was written
+### #4 The review document lists every bug found since it was written
 *The review (Documents/Documentation_PlotRoad_review_2026-12-08.md) stops at A13. Argument bugs A14–A21 (fixed in pull request #5) and the fast-mode bug B003 (fixed in #8) are recorded only in commit history and the work queue. Sean has the file open, so Claude waits for Sean's DONE EDITING before writing to it. This task had no ID until 2026-12-15.*
 - **Status:** Waiting
 - **Goal:** G1
@@ -100,7 +84,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-15 00:56
 - **ID:** W022
 
-### #6 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
+### #5 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
 *PlotRoad's copy of the demo navigator deletes leftover map axes (geoaxes) between steps; the template's own copy deletes only Cartesian axes (Sean's Q033 A). Request REQ_PlotRoad_W024 sent to Templates 2026-12-17 02:16.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -117,7 +101,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-17 02:16
 - **ID:** W024
 
-### #7 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
+### #6 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
 *Sean found problems in the v1.6 demo tools (bugs B004, B005, B006, B007, 2026-12-17); PlotRoad fixed its copies. Requests sent to Templates: REQ_PlotRoad_W026 (04:12, Q045 A: labels, the menu's Close, placement) and REQ_PlotRoad_W027 (05:48: panel tiles, the Play button's redraw); W027 is tracked on this card too.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -134,14 +118,14 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-17 05:48
 - **ID:** W026
 
-### #8 Demo 7 closes without hanging MATLAB, and the Play button never goes blank
+### #7 Demo 7 closes without hanging MATLAB, and the Play button never goes blank
 *Two on-screen bugs Sean found in T005b and confirmed in T005c (2026-12-17 06:09): B007, demo 7 hangs MATLAB at its end, and B006, the Play button turns blank white after a click (seen in demo 4). One fix each was tried and did not work; neither shows in Claude's hidden runs. Moved to someday so the branch could be merged (D024).*
 - **Status:** Someday
 - **Goal:** G2
 - **What:** find and fix the causes of B007 and B006 (details and what was tried: Bugs, B006 and B007).
 - **Why:** a demo that hangs MATLAB, or a main button that vanishes, is what a new student meets first.
 - **How:** both need a visible MATLAB: with Sean's OK, a run of demo 7 and demo 4 on screen with timing printed (which call blocks; whether the button's CData is still set when it shows white). A quick way round B007 meanwhile: `flagReplayOnMap = false` in demo 7 (the replay in meters), not yet tried on screen.
-- **Then:** the fixes go to Templates too (card #7).
+- **Then:** the fixes go to Templates too (card #6).
 - **Next by:** Sean
 - **Next:** Sean decides when to look at it, and whether Claude may run demos visibly on his screen for it.
 - **Sean's part:** Heavy: on-screen runs and reports.
@@ -150,7 +134,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-17 06:09
 - **ID:** W028
 
-### #9 PlotRoad's 20 older functions follow function template v1.2
+### #8 PlotRoad's 20 older functions follow function template v1.2
 *They follow function template v1.0 (checked and marked 2026-12-17, Q041 B). Template v1.2 checks inputs with MATLAB's own functions instead of DebugTools' checker (much faster, and no library needed for checks), and v1.1 passes the figure and axes handles to every plotting call. Left out of the template migration on purpose: it changes the code of every function.*
 - **Status:** Someday
 - **Goal:** G1
@@ -180,7 +164,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- T003 (W010; Sean judges the look of three new README pictures, which code cannot). Setup: open README.md on GitHub, branch main (merged in #8). Steps: (1) fcn_plotRoad_animateHandlesOnOff: does the GIF read as "rings expanding from a center", and is 1.6 MB acceptable? (2) fcn_plotRoad_plotHeadTailXY and fcn_plotRoad_plotHeadTailLL: are the green head and red tail plain to see?
+- T003 (the three README pictures: the rings GIF, the two head-and-tail pictures) passed 2026-12-17 07:01 (Sean: "T003 is pass. All are clear").
 - T005 (owner runs of template v1.6: T005 03:43, T005b 04:57, T005c 06:09) closed 2026-12-17 06:09 (D024): the install works; B004 and B005 fixed; B006 and B007 moved to someday (W028).
 - T004 (the panel demos on screen) passed 2026-12-17 03:00 (D020).
 - T001 (MD1 look and pace) passed 2026-12-10 15:47.
@@ -241,6 +225,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 
 ## Done (last two weeks)
 *Finished items, newest first.*
+- 2026-12-17 07:01 T003 passed (Sean: "T003 is pass. All are clear"): the rings GIF (fcn_plotRoad_animateHandlesOnOff.gif, 1.7 MB) and the head-and-tail pictures (plotHeadTailXY, plotHeadTailLL) stay as they are. W010's README work is fully closed.
 - 2026-12-17 06:51 W013 Release PlotRoad_v2026_12_17 made by Sean (tag on origin/main 4601fbc, pull request #11), from Claude's notes. Release test passed hidden 06:34–06:38 (23 of 23 test scripts, 3.8 min; log Project_PlotRoad\scratch\W013_releaseTest_2026-12-17_0634.txt). Known problems named in the notes: B006, B007 (card #8). Goal G3's "Done when" (a release on template v1.6) is met.
 - 2026-12-17 06:13 W012 (PlotRoad on IVSG template v1.6) merged by Sean with the panel demos (pull request #10, origin/main 3b3b9e1; checked: main's script_demo_plotRoad.m has the IVSG BOOTSTRAP v1.6 block and the release line v1.6). Branch claude/2026-12-15-template-migration is done.
 - 2026-12-17 06:09 T005 (Sean's owner runs of template v1.6: T005, T005b, T005c) closed (D024): the install worked; bugs B004 and B005, found in the first run and fixed (99dc301), were not reported again, so they close; B006 and B007 moved to someday (card #10, W028). Sean's T005b notes on demos 2, 3 and 7 were done (efe5bd4).
