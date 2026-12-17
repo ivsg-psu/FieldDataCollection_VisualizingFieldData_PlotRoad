@@ -58,6 +58,8 @@ function fcn_plotRoad_animateHandlesOnOff(timeIndex, handleList, Xdata, Ydata, v
 % This function was written on 2024_08_19 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 % 
 % 2024_08_19 by Sean Brennan, sbrennan@psu.edu
@@ -73,6 +75,11 @@ function fcn_plotRoad_animateHandlesOnOff(timeIndex, handleList, Xdata, Ydata, v
 %   data failed whenever the checks were on (A10)
 % - figNum: header and code now say it only sets fast mode (-1); the
 %   commented-out figure code is removed (A11)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 

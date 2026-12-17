@@ -48,6 +48,8 @@ function h_plot = fcn_plotRoad_plotXYZ(XYZdata, varargin)
 % This function was written on 2024_08_05 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 % 
 % 2024_08_05 - Sean Brennan
@@ -72,6 +74,11 @@ function h_plot = fcn_plotRoad_plotXYZ(XYZdata, varargin)
 %   with plotFormat but no figNum used plotFormat as the figure number and
 %   stopped with an error (A16)
 % - Header: removed a stray "h_plot =" before XYZdata in INPUTS (H6)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 

@@ -49,6 +49,8 @@ function reducedColorMap = fcn_plotRoad_reduceColorMap(colorMapMatrix, Ncolors, 
 % This function was written on 2024_08_19 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 % 
 % 2024_08_19 - Sean Brennan
@@ -60,6 +62,11 @@ function reducedColorMap = fcn_plotRoad_reduceColorMap(colorMapMatrix, Ncolors, 
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Modified debug options to handle NaNs in the inputs
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 

@@ -21,6 +21,12 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added FAST cases 80001 (empty figNum) and 80002 (-1 switches the
 %   handles exactly as normal mode does); neither opens a figure (W009, X1)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Each case keeps its figure's handle, and "Make sure plot opened up"
+%   % looks for axes (or map axes) in that figure, as the test script v1.2
+%   % of the IVSG template does, in place of checking gcf, which in hidden
+%   % runs can jump to an earlier figure (template v1.6 move, W012)
 
 % TO-DO:
 %
@@ -57,7 +63,7 @@ fprintf(1,'Figure: 1XXXX: DEMO cases\n');
 figNum = 10001; 
 titleString = sprintf('DEMO case: Showing animation of XYI plot (using simple points)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 time = linspace(0,15,100)';
@@ -101,14 +107,14 @@ for timeIndex = 1:400
 end
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% DEMO case: Do an animation of expanding rings
 
 figNum = 10002; 
 titleString = sprintf('DEMO case: Do an animation of expanding rings');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 LLcenter = [40.43073, -79.87261, 0];
@@ -139,7 +145,7 @@ for timeIndex = 1:200
 end
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -165,7 +171,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 figNum = 20001;
 titleString = sprintf('Test case: Showing animation of XYI plot using line segments');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 time = linspace(0,10,100)';
@@ -216,7 +222,7 @@ for timeIndex = 1:500
 end
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 
 %% Test case: Do an animation of expanding rings with different skip interval
@@ -224,7 +230,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 20002;
 titleString = sprintf('Test case: Do an animation of expanding rings with different skip interval');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 LLcenter = [40.43073, -79.87261, 0];
@@ -271,7 +277,7 @@ for timeIndex = 1:200
 end
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 
 %% Test case: Animate a "radar" view with one "beam"
@@ -279,7 +285,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 20003;
 titleString = sprintf('Test case: Animate a "radar" view with one "beam"');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 LLcenter = [40.43073, -79.87261, 0];
@@ -336,7 +342,7 @@ for timeIndex = 1:100
 end
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% Test case: line segments [MxN] with input checks on
 % Bug A10 (review of 2026-12-08): the header says Xdata and Ydata are
@@ -347,7 +353,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 20004;
 titleString = sprintf('Test case: line segments [MxN] with input checks on');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Three short line segments, one per handle, 4 points each
 allDataX = [1 2 3 4; 2 3 4 5; 3 4 5 6];
@@ -394,7 +400,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Three short line segments, one per handle, 4 points each
 allDataX = [1 2 3 4; 2 3 4 5; 3 4 5 6];
@@ -419,7 +425,7 @@ close(figNum);
 
 figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Two identical sets of 3 line segments: one animated in normal mode, one
 % in fast mode

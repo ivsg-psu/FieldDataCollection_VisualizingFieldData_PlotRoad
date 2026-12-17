@@ -148,7 +148,7 @@ The following are the top level directories within the repository:
 
 ### Dependencies
 
-The following libraries are downloaded and installed automatically by script_demo_plotRoad (see <a href="#installation">Installation</a>):
+PlotRoad lists the libraries it uses directly in dependencies.json, at the repo root (one entry per library: its Name, its GitHub URL, and the Subfolders to put on the path; each library lists its own dependencies the same way, and the installer installs those too). DebugTools is installed first by the installer itself and is not listed. The following libraries are downloaded and installed automatically by script_demo_plotRoad (see <a href="#installation">Installation</a>):
 
 * [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions.
 
@@ -644,10 +644,119 @@ Releases are listed newest first. Each release is installed from GitHub.
 * Fixed: functions no longer open a figure when nothing is plotted, and no longer draw into whichever figure happens to be current.
 * Fixed: animateHandlesOnOff's input check rejected line-segment data ([MxN] matrices, as its header describes); plotTraces gives a clear error for an unknown coordinate type, and accepts lower case ("enu").
 * This README now documents plotHeadTailXY and plotHeadTailLL, and its FORMAT lines match the function headers.
-* script_demo_plotRoad uses the IVSG template's settings layout: settings are in "EDIT HERE" sections, and the install code is the verbatim "IVSG BOOTSTRAP" block (v1.2), which adds an offline fallback, the MATLAB release check (R2025b), and a list of dependencies before installing.
+* script_demo_plotRoad uses the IVSG template's settings layout: settings are in "EDIT HERE" sections, and the install code is the verbatim "IVSG BOOTSTRAP" block, which adds an offline fallback, the MATLAB release check (R2025b), and a list of dependencies before installing.
+* IVSG template v1.6 (bootstrap v1.6): the libraries PlotRoad needs are listed in dependencies.json at the repo root (see <a href="#dependencies">Dependencies</a>); the demo script's header names the template release it follows; Images/README_IMAGES.md says what the Images folder holds.
 * Dependencies: GPSClass only. PathClass and BreakDataIntoLaps were removed, since no PlotRoad function, test, or demo calls them.
 * Removed the deprecated functions (Functions/DEPRECATED), the old release checklists, and the STL example from this README.
 * Planned (not in this release): rename the short name plotRoad to PlotRoad, and Name=Value optional inputs for all functions.
+
+### Releases up to PlotRoad_v2026_02_23
+
+The revision history of script_demo_plotRoad for these releases, moved here from the script on 2026_12_17 (template v1.6: the script keeps one line per release). The releases are the tags PlotRoad_v2024_08_14 to PlotRoad_v2026_02_23; "(new release)" marks where one was made.
+
+```
+% 2023_06_01 by Sean Brennan, sbrennan@psu.edu and a co-author
+% - First write of code using LoadWZ code as starter
+%
+% 2023_08_10 by Sean Brennan, sbrennan@psu.edu
+% - Changed name to PlotRoad to allow more flexibility for non-track plots
+%
+% 2023_09_04 by Sean Brennan, sbrennan@psu.edu
+% - Added animatePlot function
+%
+% 2024_09_26 by Sean Brennan, sbrennan@psu.edu
+% - Updated function fcn_INTERNAL_clearUtilitiesFromPathAndFolders
+%
+% 2025_07_15 by Sean Brennan, sbrennan@psu.edu
+% - Deprecated fcn_plotRoad_extractFormatFromString to move this function
+%    % to fcn_DebugTools_extractPlotFormatFromString
+% - Updated dependencies to DebugTools_v2025_07_15
+% - Updated dependencies to PathClass_v2025_07_06
+% - Updated dependencies to BreakDataIntoLaps_v2025_07_05
+% - Removed call to geometry library
+% - Cleaned some broken test scripts that were failing due to undeclared
+%    % variables
+%
+% 2025_10_31 - Aneesh Batchu
+% - Wrote the function "fcn_plotRoad_zoomToRegion" and the script
+% - Checked the verification list
+%
+% 2025_11_02 - Aneesh Batchu
+% - Checked the verification list to release the repo
+% - Updated all the scripts, functions and demo script to the latest format
+% - Ran the fucntion that runs all the scripts to check for errors.
+%
+% 2025_11_03 by Sean Brennan, sbrennan@psu.edu
+% - added LargeData to .gitIgnore
+% - deleted global variable commented out sections for FINDEDGE repo
+% - Move fcn_plotRoad_breakArrayByNans out of this library, into Debug
+%    % * Deprecated fcn_plotRoad_breakArrayByNans
+% - updated DebugTools_v2025_11_04c
+% - updated PathClass_v2025_08_03
+% - updated script_test_all_functions with latest version
+%    % * from DebugTools
+% - updated fcn_plotRoad_zoomToRegion with minor edits
+% - removed incorrect _PLOTCV2X_ global variable in:
+%    % * fcn_plotRoad_calcLaneBoundaries
+%    % * fcn_plotRoad_calcLaneBoundingBox
+% - removed incorrect _PlotTestTrack_ global variable in:
+%    % * fcn_plotRoad_calcRectangleXYZ
+%
+% 2025_11_05 - Aneesh Batchu
+% - Functions can handle NaN values in the inputs
+% - Ran the script_test_all_fucntions.m
+%
+% 2025_11_06 - Aneesh Batchu
+% - Modified debug options in functions to handle NaNs in the inputs
+% - Added test cases with NaNs in the input data
+% - Re-checked the verification list
+%
+% 2025_11_06 - Aneesh Batchu
+% - Re-checked the verification list for new release
+% - Added updated script_test_all_functions
+% (new release)
+%
+% 2025_11_13 by Sean Brennan, sbrennan@psu.edu
+% - set up auto-loading of dependencies using new DebugTools features
+% - updated script_test_all_functions
+% - updated header flags for clearing path, to do fast checking without
+%   % skipping
+% - updated checklist
+% - fixed minor bug in circle plotting in LLA
+% - encountered a weird bug where gps library has everything transposed
+%   % * hard-coded fixes but seems something is wrong with the GPS
+%   %   % conversions
+% (new release)
+%
+% 2026_02_02 by Sean Brennan, sbrennan@psu.edu
+% - Updated revision history to standard form (release ready) in all files
+% - Deleted script_test_all_functions and replace with function call in
+%   % this main script
+%
+% 2026_02_03 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_plotRoad_plotLLCircle
+%   % * Fixed bug where rows/cols of LLA data are swapped
+%
+% 2026_02_22 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_plotRoad_plotLLCircle
+%   % * Fixed bug where rows/cols of LLA data are swapped
+%
+% 2026_02_22 by Sean Brennan, sbrennan@psu.edu, sbrennan@psu.edu
+% - In script_test_fcn_plotRoad_plotTraces
+%   % * Added output argument testing
+%   % * Fixed incorrect input call sizes (STH)
+%   % * Fixed assertions to agree even with NaN values
+%
+% (new release)
+%
+% 2026_02_23 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_plotRoad_plotTraces
+%   % * Fixed bug where NaN separated values are not passed out correctly
+% - In script_test_fcn_plotRoad_plotTraces
+%   % * Added test cases for NaN separated values
+%
+% (new release)
+```
 
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
 

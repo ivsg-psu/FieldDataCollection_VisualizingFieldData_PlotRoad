@@ -54,6 +54,8 @@ function cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, varargi
 % This function was written on 2024_08_13 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 % 
 % 2023_08_13 by S. Brennan, sbrennan@psu.edu
@@ -62,6 +64,13 @@ function cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, varargi
 % 2025_11_01 - Aneesh Batchu
 % - Added MAX_NARGIN option to the function
 % - Added debug tools to check the inputs
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
+% - Added the debug exit print ("ENDING function"), which template v1.0
+%   % has and this function lacked
 
 % TO-DO:
 % 
@@ -258,7 +267,13 @@ if flag_do_plots == 1
     end
 
 end
+
+if flag_do_debug
+    fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
+
+end % Ends main function
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _

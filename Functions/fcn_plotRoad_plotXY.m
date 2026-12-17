@@ -48,6 +48,8 @@ function h_plot = fcn_plotRoad_plotXY(XYdata, varargin)
 % This function was written on 2024_08_05 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY
 % 
 % 2024_08_05 - Sean Brennan
@@ -74,6 +76,11 @@ function h_plot = fcn_plotRoad_plotXY(XYdata, varargin)
 % - XYdata check: removed the try/catch with disp('stop here'); error;
 %   which replaced the check's own message by "Not enough input
 %   arguments" (A18)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 

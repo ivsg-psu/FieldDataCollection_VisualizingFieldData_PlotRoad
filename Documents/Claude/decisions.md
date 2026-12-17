@@ -127,3 +127,11 @@ At 03:00: "Main points are fine. We may refine them later, but let's move on as 
 - Q037: "Main points" means card #2 (T004), "...said whether each panel's point is plain": each panel's point is plain; may be refined later.  ← Q037
 - Q038 "A: Yes, T004 passed": Sean watched the panel demos on screen. T004 passes; W023 (card #1, the move to panel demos) and W017 (card #4, the demo-menu task) close. The choices Claude made unattended, listed under "Review now" in each explanation file (32-color maps, the hidden color bar, points3D's base station on the floor, zooms keeping the view's shape, the animation's frame count, the replay on the map, the maps grid's size, the grey traces legend), stand as built.  ← Q038
 Affects: W023, T004, W017; the seven Documents/Documentation_PlotRoad_DemoExplanation_<topic>.md.
+
+## D021 · 2026-12-17 approx. 03:16 ET (answers not timed; recorded 03:17) · Sean Brennan
+At 03:13 "Start W012 here", then, on Claude's survey and change list:
+- Q039 "A: Approve all": the template migration's change list CL1–CL12 as posted at 3:14 AM (bootstrap v1.6 block; dependencies.json with GPSClass; demo header with the release line and a new how-to paragraph; released history moved to the README; the switched-off data clean-up block removed; the v1.6 release-check block; both debug flags spelled out; settings sections; 21 test plot checks to the test script v1.2 form; Images/README_IMAGES.md; README dependencies and release notes; revision entries), then the full suite and one owner run.  ← Q039
+- Q040 "A: v1.6 (current)": PlotRoad moves to template v1.6 (Templates_2026_12_16), not v1.4; card W012 and goal G3 say v1.6.  ← Q040
+- Q041 "B: Add v1.0 lines": Claude checks each of the 20 older functions against function template v1.0 and adds "IVSG template: function v1.0 (2026-11-29)" where it holds; the move to function v1.2 (native input checks) is a later item.  ← Q041
+Also (03:13): Sean, not an agent, ran script_demo_plotRoad while testing the demo menu, and that run updated Installer/fcn_DebugTools_autoInstallRepos.m (Claude had guessed wrongly that an agent did).
+Affects: W012, G3, script_demo_plotRoad.m, dependencies.json, README.md, Images/README_IMAGES.md, three test scripts, the 20 older functions.

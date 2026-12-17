@@ -54,6 +54,8 @@ function fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, varargin)
 % This function was written on 2025_10_31 by Aneesh Batchu
 % Questions or comments? abb6486@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 %
 % 2025_10_31 - Aneesh Batchu
@@ -64,6 +66,11 @@ function fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, varargin)
 % - Changed variable naming for consistency
 %    % * figNum to figNum
 %    % * zoom_level to zoomLevel
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 
