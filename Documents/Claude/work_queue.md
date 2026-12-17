@@ -13,28 +13,28 @@ Next IDs: Q055 · S001 · W031 · D032 · T006 · B009 · L009 · R001
 - **T-step**: a check only Sean can do (judging look, pace, clarity); listed under "Tests to run".
 - **The review**: `Documents/Documentation_PlotRoad_review_2026-12-08.md`, Claude's review of all code, tests and README; its IDs (A = argument bugs, H = headers, X = tests, R = README, T = template) are cited below.
 - **Fast mode**: calling a function with figure number -1: no input checks, no plot, fastest run.
-- **Template v1.4**: the IVSG MATLAB repo layout (Errata_MATLAB_Templates repo) that the migration card aims at; PlotRoad is on v1.2. The Templates repo is now at v1.6 (release Templates_2026_12_16).
+- **Template v1.6 / function template v1.2**: the IVSG MATLAB repo layout (Errata_MATLAB_Templates repo, release Templates_2026_12_16), and within it the layout of one function (v1.2: arguments block, FigNum= option, native input checks with error IDs). PlotRoad follows both since PlotRoad_v2026_12_17b (plotTraces excepted from FigNum=, Documents/Claude/style_exceptions.md).
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-17 16:18. Order is Sean's (12:41, card sorter; D026); statuses and comments are Sean's (12:53, card editor; D027). Cards W014 and W025 are done; the rest moved up one number.*
+*As of: 2026-12-17 16:23. Order is Sean's (12:41, card sorter; D026); statuses and comments are Sean's (12:53, card editor; D027). Cards W014 and W025 are done (W025 released as PlotRoad_v2026_12_17b); the rest moved up one number. No receipts yet from DebugTools or Templates (checked 16:23).*
 
 ### #1 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
 *VDClass asked (request REQ_VDClass_W097, 2026-12-12) that PlotRoad take over the general part of its new function fcn_VD_plotDriveOnMap: a trace colored by a value with a panel below, a camera that follows a vehicle outline over a satellite map, saved as PNG or GIF, also hidden. The request reports that Sean chose this in VDClass (its Q145 A) and asks PlotRoad to confirm with Sean. Not urgent: VDClass uses its own copy until a PlotRoad release has it.*
 *Sean, 2026-12-17 12:53 (status Waiting to Next): "This may evolve into several functions. The one shared by VDClass is a good one. Other functions that would be nice would be: * an XY to LLA converter for vehicle body lines, so that when we plot a vehicle in geoplots, there's lines on the map that outline the vehicle correctly. This is tricky because LLA is not globally cartesian nor scale-preserving across large translations on Earth, so this conversion is just a local approximation. * A plotting toolset that allows fixed-magnification calls to geoplot using offline stored satellite libraries along a known travel route * A confirmation tool that compares different data sources - OSM, satellite, and field-measured data - to confirm a road centerline, lane location, etc. as shown on the map matches likely location. * A tool to extract image in geoplot of a driving area and use it to background - with correct scaling and position - the XY plot of the same area. And if this works, perhaps even two more subtools: ** use close-ups of the geoplot images to infer lane markings that can be used to place lane-lines correctly in the XY plots. As well, texturize the road surface of a travel road so that cracks/markings/etc. of XYZ road match, visually, the real road. ** use the geoplot images as a low-res overlay atop a low-res mesh of the environment, so that near-road features (hills, mountains) "look" right. (many of these functions will evolve over time, and thus this would be a significant feature addition to the toolset). NOTE: these functions would span multiple Cards, after we sort get the first "drive on a map" functionality added. Each Card would be a new release."*
-- **Status:** Next
+- **Status:** Waiting
 - **Goal:** request from VDClass
 - **What:** a new PlotRoad function (name and inputs PlotRoad's choice) with VDClass's general map drawing, without any VDClass dependency (vehicle sizes, reference line, credit text and units become plain inputs).
 - **Why:** the drawing is general road plotting, which belongs in PlotRoad; VDClass then keeps a short wrapper.
 - **How:** read VDClass's working copy and its test, port the general part as a new fcn_plotRoad_ function with its own test script, keep VDClass's colorbar fix (its bug B012: a colorbar beside geographic axes makes a moving map jump unless its position is fixed); ship it in a release.
 - **Then:** VDClass replaces its function with a call to PlotRoad's after the release; Claude writes Done in the receipt with the release name. Then Sean's further map tools, each its own card and release (made after this first function lands).
 - **Next by:** Sean
-- **Next:** after card #1's release: Sean approves reading `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\repro_W097\` (not on this repo's approved-folder list; Claude has not opened it). Sean's Next status counts as the confirmation that PlotRoad takes this on.
+- **Next:** Sean approves reading `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\repro_W097\` (not on this repo's approved-folder list; Claude has not opened it). Sean's 12:53 status change counts as the confirmation that PlotRoad takes this on. The new function follows function template v1.2, as the rest of PlotRoad now does (FigNum= option, native input checks with error IDs, handles on every plot call).
 - **Sean's part:** Light: one folder approval; later a look at the new function's pictures.
 - **Duration:** Claude 4 h, Sean 20 min
-- **Can start:** after card #1's release
-- **Waits on:** card #1 (release first, Sean 12:53) and the folder approval.
-- **As of:** 2026-12-17 13:04
+- **Can start:** after Sean's folder approval (the release it waited for, PlotRoad_v2026_12_17b, is out)
+- **Waits on:** Sean's approval to read the VDClass folder above.
+- **As of:** 2026-12-17 16:23
 - **ID:** W021
 
 ### #2 Demo 7 closes without hanging MATLAB, and the Play button never goes blank
@@ -44,13 +44,13 @@ Next IDs: Q055 · S001 · W031 · D032 · T006 · B009 · L009 · R001
 - **What:** find and fix the causes of B007 and B006 (details and what was tried: Bugs, B006 and B007).
 - **Why:** a demo that hangs MATLAB, or a main button that vanishes, is what a new student meets first.
 - **How:** both need a visible MATLAB: with Sean's OK, a run of demo 7 and demo 4 on screen with timing printed (which call blocks; whether the button's CData is still set when it shows white). A quick way round B007 meanwhile: `flagReplayOnMap = false` in demo 7 (the replay in meters), not yet tried on screen.
-- **Then:** the fixes go to Templates too (card #5).
+- **Then:** the fixes go to Templates too (card #4).
 - **Next by:** Sean
 - **Next:** Sean decides when to look at it, and whether Claude may run demos visibly on his screen for it.
 - **Sean's part:** Heavy: on-screen runs and reports.
 - **Duration:** Claude 2 h, Sean 30 min
 - **Can start:** someday
-- **As of:** 2026-12-17 06:09
+- **As of:** 2026-12-17 16:23
 - **ID:** W028
 
 ### #3 DebugTools' release check stops warning about dependencies PlotRoad does not have
@@ -105,7 +105,8 @@ Next IDs: Q055 · S001 · W031 · D032 · T006 · B009 · L009 · R001
 - **ID:** W024
 
 ## Someday (kit-wide, listed for sight only)
-- SD010 (Sean heavy) rename plotRoad → PlotRoad, SD011 Name=Value both-form functions (kit's someday list; listed here for sight only)
+- SD010 (Sean heavy) rename plotRoad → PlotRoad, SD011 Name=Value both-form functions (kit's someday list; listed here for sight only). SD011 in PlotRoad so far: FigNum= only (W025); a Name=Value option for a text input such as plotFormat is ambiguous with old calls (a shortened name: 'p' reads as PlotFormat), so it needs its own plan.
+- Not a card (Sean, 16:22 "Not now"): move PlotRoad's last two DebugTools helpers in (fcn_DebugTools_extractPlotFormatFromString in 9 functions, fcn_DebugTools_breakArrayByNans in plotTraces), so its functions run without DebugTools; the installer and release test would still use it.
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
