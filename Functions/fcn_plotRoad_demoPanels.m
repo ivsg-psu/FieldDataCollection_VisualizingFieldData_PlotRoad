@@ -234,6 +234,10 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %   % or geoaxes with the Tag 'demoPanels_tile' is deleted, so PlotRoad's
 %   % latitude-longitude panels leave no old map behind (PlotRoad Q033 A;
 %   % sent to Templates as a change request)
+% - Run from a demo menu (fcn_plotRoad_demoMenu), the figure opens beside
+%   % the menu, not over it, so the menu's Close stays in reach (PlotRoad
+%   % bug B005; Sean, 2026-12-17 04:08: "it allows each demo figure to be
+%   % plotted on top of the main demo panel")
 
 % TO-DO:
 %
@@ -376,6 +380,12 @@ else
         if strcmp(demoFigure.Visible, 'on')
             figure(demoFigure); % bring it to the front
         end
+    end
+    % Run from a demo menu (fcn_plotRoad_demoMenu leaves its figure on
+    % groot): open beside the menu, never over it, so the menu's Close
+    % stays in reach (PlotRoad bug B005)
+    if isappdata(groot, 'demoMenuFigure') && ishghandle(getappdata(groot, 'demoMenuFigure'))
+        fcn_INTERNAL_placeBesideMenu(demoFigure, getappdata(groot, 'demoMenuFigure'));
     end
 end
 clf(demoFigure);
@@ -921,6 +931,36 @@ else
     seconds = thisPanel.Seconds(thisStep);
 end
 end % Ends fcn_INTERNAL_secondsOf
+
+%% fcn_INTERNAL_placeBesideMenu
+function fcn_INTERNAL_placeBesideMenu(demoFigure, menuFigure)
+% Moves the demo's figure beside the demo menu's, on the menu's screen:
+% to its right if there is room, else to its left, else as far right as
+% the screen allows (so at least the menu's left side, with its rows, and
+% usually its Close button stay uncovered). Tops are lined up.
+menuPosition = getpixelposition(menuFigure);   % [left bottom width height], inside the frame
+demoPosition = getpixelposition(demoFigure);
+gap = 16; % room for the window frames
+monitors = get(groot, 'MonitorPositions');
+menuCenter = menuPosition(1:2) + menuPosition(3:4)/2;
+onMonitor = find(menuCenter(1) >= monitors(:,1) & menuCenter(1) < monitors(:,1)+monitors(:,3), 1);
+if isempty(onMonitor)
+    onMonitor = 1;
+end
+screen = monitors(onMonitor,:);
+rightLeft = menuPosition(1) + menuPosition(3) + gap;
+leftLeft = menuPosition(1) - gap - demoPosition(3);
+if rightLeft + demoPosition(3) <= screen(1) + screen(3)
+    newLeft = rightLeft;
+elseif leftLeft >= screen(1)
+    newLeft = leftLeft;
+else
+    newLeft = screen(1) + screen(3) - demoPosition(3);
+end
+newBottom = menuPosition(2) + menuPosition(4) - demoPosition(4); % tops lined up
+newBottom = max(newBottom, screen(2) + 40);
+setpixelposition(demoFigure, [newLeft newBottom demoPosition(3) demoPosition(4)]);
+end % Ends fcn_INTERNAL_placeBesideMenu
 
 %% fcn_INTERNAL_render
 function fcn_INTERNAL_render(demoFigure)

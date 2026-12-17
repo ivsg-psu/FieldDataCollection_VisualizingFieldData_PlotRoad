@@ -135,3 +135,9 @@ At 03:13 "Start W012 here", then, on Claude's survey and change list:
 - Q041 "B: Add v1.0 lines": Claude checks each of the 20 older functions against function template v1.0 and adds "IVSG template: function v1.0 (2026-11-29)" where it holds; the move to function v1.2 (native input checks) is a later item.  ← Q041
 Also (03:13): Sean, not an agent, ran script_demo_plotRoad while testing the demo menu, and that run updated Installer/fcn_DebugTools_autoInstallRepos.m (Claude had guessed wrongly that an agent did).
 Affects: W012, G3, script_demo_plotRoad.m, dependencies.json, README.md, Images/README_IMAGES.md, three test scripts, the 20 older functions.
+
+## D022 · 2026-12-17 approx. 04:04 ET (answers not timed; recorded 04:05) · Sean Brennan
+At 03:43 "T005 failed"; at 03:51, with two screenshots: "It is in panel 6 of 7 of demo 2 The title is referring to step 4, which doesn't agree with the panel number. ... Suggests also avoiding the word step perhaps and use panel. Because the word of step is already reserved to step through the image ... Let's just use panels in the title so that there is direct correspondence between the navigation of the figure and the titling of the figure." (bug B004)
+- Q044 "A: Panel n (goal) ...": every panel's narration line starts with its panel number as the navigator counts it: "Panel 1 (goal):", "Panel 2 (setup):", "Panel n:", "Panel N (summary):". "Step" is used only for steps within a panel.  ← Q044
+- Q045 "A: Yes, send request": the same rule goes to the Templates repo as a change request (REQ_PlotRoad_W026).  ← Q045
+Affects: B004, T005, W026; the seven DemoScripts, their explanation files.

@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q042 · S001 · W026 · D022 · T006 · B004 · L008 · R001
+Next IDs: Q046 · S001 · W027 · D023 · T006 · B005 · L008 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -16,7 +16,7 @@ Next IDs: Q042 · S001 · W026 · D022 · T006 · B004 · L008 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-17 03:24*
+*As of: 2026-12-17 04:12*
 
 ### #1 PlotRoad is on IVSG template v1.6
 *PlotRoad used template v1.2 (bootstrap v1.2). Sean approved Claude's change list CL1–CL12 and the target v1.6 on 2026-12-17 (D021: Q039 A, Q040 A, Q041 B). All twelve are written on claude/2026-12-15-template-migration (the same pull request as the panel demos): the bootstrap block's fingerprint matches the Templates copy, the bootstrap's own reader reads dependencies.json, and the 20 older functions passed the v1.0 layout check. Left: Sean's owner run (T005), then the merge.*
@@ -27,7 +27,7 @@ Next IDs: Q042 · S001 · W026 · D022 · T006 · B004 · L008 · R001
 - **How:** skill repo-migration: change list approved (D021); Claude writes CL1–CL12, runs the full suite hidden, then Sean runs `script_demo_plotRoad` once (owner test).
 - **Then:** the release (card #5). The VDClass function (card #6) can ride in the same release.
 - **Next by:** Sean
-- **Next:** Sean runs T005 (card #2: script_demo_plotRoad once, on the branch, in a desktop MATLAB), then merges the pull request.
+- **Next:** Sean runs T005b (card #2: script_demo_plotRoad on the branch, after the B004 and B005 fixes), then merges the pull request.
 - **Sean's part:** Light: one owner run, about 5 minutes, and the merge.
 - **Duration:** Sean 10 min
 - **Can start:** now
@@ -36,7 +36,7 @@ Next IDs: Q042 · S001 · W026 · D022 · T006 · B004 · L008 · R001
 - **ID:** W012
 
 ### #2 Sean has run script_demo_plotRoad once on template v1.6, and it installs and starts cleanly
-*The owner test of the template migration (card #1). Claude's hidden checks cannot do the install from dependencies.json and GitHub on Sean's MATLAB, so Sean runs it once on the branch.*
+*The owner test of the template migration (card #1). First run (T005, 2026-12-17 03:43): the install got through and the demos ran, but Sean found bugs B004 (panel labels) and B005 (the menu could not stop demos); both fixed. Retest: T005b.*
 - **Status:** Now
 - **Goal:** G3
 - **What:** Sean runs `script_demo_plotRoad` once on branch `claude/2026-12-15-template-migration`, and reports pass or the error text.
@@ -44,11 +44,11 @@ Next IDs: Q042 · S001 · W026 · D022 · T006 · B004 · L008 · R001
 - **How:** setup and steps in the T005 entry under "Tests to run".
 - **Then:** Sean merges the pull request (panel demos and template v1.6 together); then the release (card #5).
 - **Next by:** Sean
-- **Next:** run `script_demo_plotRoad` on the branch.
+- **Next:** T005b: run `script_demo_plotRoad` on the branch again; check the panel labels, and that the menu's Close stops a running demo.
 - **Sean's part:** Light: about 5 minutes.
 - **Duration:** Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-17 03:24
+- **As of:** 2026-12-17 04:12
 - **ID:** T005
 
 ### #3 Sean has looked at the three new README pictures
@@ -167,7 +167,24 @@ Next IDs: Q042 · S001 · W026 · D022 · T006 · B004 · L008 · R001
 - **As of:** 2026-12-17 02:16
 - **ID:** W024
 
-### #10 PlotRoad's 20 older functions follow function template v1.2
+### #10 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
+*Sean found two problems in the v1.6 demo tools (bugs B004, B005, 2026-12-17); PlotRoad fixed its copies. Request REQ_PlotRoad_W026 sent to Templates 2026-12-17 04:12 (Q045 A).*
+- **Status:** Blocked
+- **Goal:** G3
+- **What:** Templates makes the same fixes in its demo menu, navigator, tests, demo rules and example demos, in a release.
+- **Why:** every repo copying the template would otherwise get demos that cannot be stopped and labels that disagree with the navigator.
+- **How:** change request through the shared requests folder (skill change-requests).
+- **Then:** when the receipt says Done, check the release; PlotRoad's copies then match the template again.
+- **Next by:** Templates
+- **Next:** Templates' session takes the request.
+- **Sean's part:** Unattended: nothing here.
+- **Duration:** Claude 5 min to check the receipt
+- **Can start:** after Templates' receipt
+- **Waits on:** Templates (REQ_PlotRoad_W026).
+- **As of:** 2026-12-17 04:12
+- **ID:** W026
+
+### #11 PlotRoad's 20 older functions follow function template v1.2
 *They follow function template v1.0 (checked and marked 2026-12-17, Q041 B). Template v1.2 checks inputs with MATLAB's own functions instead of DebugTools' checker (much faster, and no library needed for checks), and v1.1 passes the figure and axes handles to every plotting call. Left out of the template migration on purpose: it changes the code of every function.*
 - **Status:** Someday
 - **Goal:** G1
@@ -197,13 +214,26 @@ Next IDs: Q042 · S001 · W026 · D022 · T006 · B004 · L008 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- T005 (W012, the owner run after the move to template v1.6; checks what a hidden run cannot: the install from dependencies.json and GitHub, on Sean's MATLAB). Code already checked, hidden: the bootstrap block matches the Templates copy, its reader reads dependencies.json (GPSClass, Functions), and the full suite passes. Setup: in GitHub Desktop, branch `claude/2026-12-15-template-migration`; in MATLAB, `cd` to the repo root. Steps: (1) run `script_demo_plotRoad`; (2) the Command Window should say "This plotRoad repo needs (dependencies.json): DebugTools, GPSClass" and finish without an error; (3) the demo menu opens; close it. Answer: pass, or the error text.
+- T005 (W012, the owner run after the move to template v1.6; checks what a hidden run cannot: the install from dependencies.json and GitHub, on Sean's MATLAB). Code already checked, hidden: the bootstrap block matches the Templates copy, its reader reads dependencies.json (GPSClass, Functions), and the full suite passes. Setup: in GitHub Desktop, branch `claude/2026-12-15-template-migration`; in MATLAB, `cd` to the repo root. Steps: (1) run `script_demo_plotRoad`; (2) the Command Window should say "This plotRoad repo needs (dependencies.json): DebugTools, GPSClass" and finish without an error; (3) the demo menu opens; close it. Answer: pass, or the error text. Result 2026-12-17 03:43: failed, not on the install but on bugs B004 and B005 (both fixed).
+- T005b (retest of T005 after the B004 and B005 fixes). Same setup. Steps: (1) run `script_demo_plotRoad`; (2) press Play all ("1 → 7"); the demo window should open beside the menu, not over it, and each narration should start "Panel n" matching the navigator's "Panel n of N"; (3) while a demo plays, press the menu's × (or q in the menu): the demo window and the menu should both close, and no further demo should start. Answer: pass, or what looked wrong.
 - T003 (W010; Sean judges the look of three new README pictures, which code cannot). Setup: open README.md on GitHub, branch main (merged in #8). Steps: (1) fcn_plotRoad_animateHandlesOnOff: does the GIF read as "rings expanding from a center", and is 1.6 MB acceptable? (2) fcn_plotRoad_plotHeadTailXY and fcn_plotRoad_plotHeadTailLL: are the green head and red tail plain to see?
 - T004 (the panel demos on screen) passed 2026-12-17 03:00 (D020).
 - T001 (MD1 look and pace) passed 2026-12-10 15:47.
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
+- B005 The demo menu cannot stop running demos (Sean, 2026-12-17 04:06: "every time I try to close an individual demo's figure, it auto-advances into the next one, locking me out of the ability to stop anything ... The main demo's Quit "X" should always be active, even when demo scripts are running."; 04:08: "I can close the main demo screen and it leaves the subscreen figures open ... it allows each demo figure to be plotted on top of the main demo panel, and so there's no way to get to the main demo panel")
+  - Repro: script_demo_plotRoad, Play all; close a demo's figure: the next demo starts; the menu's Close is greyed out; the menu window's own × leaves the demo open; each demo opens over the menu.
+  - Expected: the menu's Close (q, Escape, and its window's ×) works while a demo runs: it ends the running demo and Play all, and closes the menu; demo figures open beside the menu, not over it.
+  - Actual (from the code, fcn_plotRoad_demoMenu, copied from Templates v1.6): while a demo runs, render() sets Close, Play all and Start over to Enable 'off'; Play all runs each demo in a loop that reads no stop request; the menu's window has no close handler; fcn_plotRoad_demoPanels opens each new figure at MATLAB's default place, which the menu also uses.
+  - Reproduced: script_test_fcn_plotRoad_demoMenu TEST 20007 (expects Close on) failed at 04:10; new TEST 20010 (Close pressed during Play all).
+  - Fixed 2026-12-17: fcn_plotRoad_demoMenu (Close always on; Close, q, Escape or the window's x during a demo closes that demo, stops Play all and closes the menu; the menu's figure on groot while open) and fcn_plotRoad_demoPanels (a demo run from the menu opens beside it). Guard: TEST 20007, 20010, 20011, 20012 pass. Closes when Sean's retest (T005b) shows it on screen. Sent to Templates (W026).
+- B004 The panel demos' narration says "Step k" where the navigator says "Panel k+2" (Sean, T005, 2026-12-17 03:51: "It is in panel 6 of 7 of demo 2 The title is referring to step 4, which doesn't agree with the panel number.")
+  - Repro: run script_demo_plotRoad_points3D; go to panel 6 of 7.
+  - Expected: the narration's label matches the navigator's "Panel 6 of 7"; "step" means only a step within a panel.
+  - Actual: the narration starts "Step 4:". Cause: the demos (and the template's rule, demo script v2.0) label panels Goal, Setup, Step 1..k, Summary, so Step k sits on panel k+2. Same in all seven demos (screenshots: demo 2 panel 6, demo 3 panel 3).
+  - Fix (Q044 A, D022): every narration line starts "Panel n:" with the navigator's number, "(goal)", "(setup)", "(summary)" added to the first, second and last. Template change request W026 (Q045 A).
+  - Fixed 2026-12-17 in all seven demos (51 labels, by script, checked against each demo's panel count). Guard: Claude's hidden demo check asserts each panel's narration starts with "Panel <n>" (claudeRun_W023_checkDemos; all seven pass). Closes with Sean's retest (T005b).
 - B001 Claude's hidden test run showed figures on Sean's screen (Sean, 2026-12-08 16:17: "Test plots are bleeding through into user visibility.")
   - Repro: `matlab -batch "claudeRun_plotRoadTests" -sd "<Project_PlotRoad>\scratch"`; the runner sets `DefaultFigureVisible` 'off', then runs the 20 test scripts.
   - Expected: no window on Sean's screen.
