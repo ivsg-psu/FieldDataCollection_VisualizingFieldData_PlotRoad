@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 900" width="960" height="900" font-family="Segoe UI, Arial, Helvetica, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Proposed structure of the OSM data pipeline</title>
+  <desc id="d">Flow chart: a dated Geofabrik state file is filtered with osmium, ingested into a map bundle folder of tables, which feeds routing, plots and a later association repo; routing feeds an export for the vehicle.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333333"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="900" fill="#ffffff"/>
+
+  <text x="480" y="34" text-anchor="middle" font-size="20" font-weight="600" fill="#111111">Proposed structure of the OSM data pipeline</text>
+
+  <!-- 1. Raw archive -->
+  <rect x="280" y="56" width="400" height="74" rx="8" fill="#eeeeee" stroke="#666666" stroke-width="1.5"/>
+  <text x="480" y="82" text-anchor="middle" font-size="15" font-weight="600" fill="#111111">Geofabrik dated state file (.osm.pbf)</text>
+  <text x="480" y="102" text-anchor="middle" font-size="13" fill="#222222">raw archive, never edited</text>
+  <text x="480" y="121" text-anchor="middle" font-size="11" font-style="italic" fill="#444444">outside data</text>
+
+  <line x1="480" y1="130" x2="480" y2="192" stroke="#333333" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="496" y="156" font-size="13" fill="#222222">osmium: filter to roads, restrictions, features</text>
+  <text x="496" y="174" font-size="13" fill="#222222">(and cut a corridor for the vehicle copy)</text>
+
+  <!-- 2. Ingest -->
+  <rect x="240" y="194" width="480" height="74" rx="8" fill="#dbe9f9" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="480" y="220" text-anchor="middle" font-size="15" font-weight="600" fill="#111111">Ingest</text>
+  <text x="480" y="240" text-anchor="middle" font-size="13" fill="#222222">one short pyosmium script, or the MATLAB XML reader for small areas</text>
+  <text x="480" y="259" text-anchor="middle" font-size="11" font-style="italic" fill="#1f4f8a">new OSM repo</text>
+
+  <line x1="480" y1="268" x2="480" y2="304" stroke="#333333" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 3. Map bundle -->
+  <rect x="40" y="306" width="880" height="252" rx="10" fill="#f3f8fe" stroke="#1f5fa8" stroke-width="2.5"/>
+  <text x="480" y="332" text-anchor="middle" font-size="16" font-weight="700" fill="#111111">MAP BUNDLE   &lt;Region&gt;_&lt;SnapshotDate&gt;/</text>
+  <text x="480" y="352" text-anchor="middle" font-size="13" fill="#222222">a dated folder of tables on disk: the contract between stages</text>
+
+  <rect x="53" y="368" width="200" height="150" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="153" y="392" text-anchor="middle" font-size="14" font-weight="600" fill="#111111">Manifest</text>
+  <text x="153" y="418" text-anchor="middle" font-size="13" fill="#222222">schema version</text>
+  <text x="153" y="438" text-anchor="middle" font-size="13" fill="#222222">source file + checksum</text>
+  <text x="153" y="458" text-anchor="middle" font-size="13" fill="#222222">tool versions</text>
+  <text x="153" y="478" text-anchor="middle" font-size="13" fill="#222222">licence credit</text>
+
+  <rect x="271" y="368" width="200" height="150" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="371" y="392" text-anchor="middle" font-size="14" font-weight="600" fill="#111111">Raw tables</text>
+  <text x="371" y="418" text-anchor="middle" font-size="13" fill="#222222">nodes, ways, way_nodes</text>
+  <text x="371" y="438" text-anchor="middle" font-size="13" fill="#222222">relations</text>
+  <text x="371" y="458" text-anchor="middle" font-size="13" fill="#222222">relation_members</text>
+  <text x="371" y="478" text-anchor="middle" font-size="13" fill="#222222">tags (long table)</text>
+
+  <rect x="489" y="368" width="200" height="150" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="589" y="392" text-anchor="middle" font-size="14" font-weight="600" fill="#111111">Network tables</text>
+  <text x="589" y="418" text-anchor="middle" font-size="13" fill="#222222">segments (own ids)</text>
+  <text x="589" y="438" text-anchor="middle" font-size="13" fill="#222222">edges (directed)</text>
+  <text x="589" y="458" text-anchor="middle" font-size="13" fill="#222222">movements (allowed turns)</text>
+
+  <rect x="707" y="368" width="200" height="150" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="807" y="392" text-anchor="middle" font-size="14" font-weight="600" fill="#111111">Features</text>
+  <text x="807" y="418" text-anchor="middle" font-size="13" fill="#222222">buildings, bridges</text>
+  <text x="807" y="438" text-anchor="middle" font-size="13" fill="#222222">ramps, signals</text>
+
+  <text x="480" y="543" text-anchor="middle" font-size="11" font-style="italic" fill="#1f4f8a">written by the new OSM repo</text>
+
+  <!-- arrows out of the bundle -->
+  <line x1="170" y1="558" x2="170" y2="610" stroke="#333333" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="480" y1="558" x2="480" y2="610" stroke="#333333" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="790" y1="558" x2="790" y2="610" stroke="#333333" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 4a. Routing -->
+  <rect x="40" y="612" width="260" height="118" rx="8" fill="#dbe9f9" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="170" y="638" text-anchor="middle" font-size="15" font-weight="600" fill="#111111">Routing (MATLAB)</text>
+  <text x="170" y="660" text-anchor="middle" font-size="13" fill="#222222">digraph + shortestpath</text>
+  <text x="170" y="679" text-anchor="middle" font-size="13" fill="#222222">cost: distance, time or fuel</text>
+  <text x="170" y="698" text-anchor="middle" font-size="13" fill="#222222">reference paths for VDClass</text>
+  <text x="170" y="720" text-anchor="middle" font-size="11" font-style="italic" fill="#1f4f8a">new OSM repo</text>
+
+  <!-- 4b. Plots -->
+  <rect x="350" y="612" width="260" height="118" rx="8" fill="#dff2df" stroke="#2c7a2c" stroke-width="1.5"/>
+  <text x="480" y="638" text-anchor="middle" font-size="15" font-weight="600" fill="#111111">Plots</text>
+  <text x="480" y="660" text-anchor="middle" font-size="13" fill="#222222">general plotting primitives</text>
+  <text x="480" y="679" text-anchor="middle" font-size="13" fill="#222222">called by thin OSM-aware</text>
+  <text x="480" y="698" text-anchor="middle" font-size="13" fill="#222222">wrappers in the OSM repo</text>
+  <text x="480" y="720" text-anchor="middle" font-size="11" font-style="italic" fill="#1e5c1e">PlotRoad</text>
+
+  <!-- 4c. Association -->
+  <rect x="660" y="612" width="260" height="118" rx="8" fill="#fdebd3" stroke="#b5651d" stroke-width="1.5" stroke-dasharray="7 4"/>
+  <text x="790" y="638" text-anchor="middle" font-size="15" font-weight="600" fill="#111111">Association</text>
+  <text x="790" y="660" text-anchor="middle" font-size="13" fill="#222222">imagery and LIDAR tied to roads</text>
+  <text x="790" y="679" text-anchor="middle" font-size="13" fill="#222222">own GPS/LIDAR tables,</text>
+  <text x="790" y="698" text-anchor="middle" font-size="13" fill="#222222">keyed to segment ids</text>
+  <text x="790" y="720" text-anchor="middle" font-size="11" font-style="italic" fill="#8a4a12">second repo, later</text>
+
+  <line x1="170" y1="730" x2="170" y2="778" stroke="#333333" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 5. Export -->
+  <rect x="40" y="780" width="380" height="84" rx="8" fill="#ece3f7" stroke="#6a3fa0" stroke-width="1.5"/>
+  <text x="230" y="806" text-anchor="middle" font-size="15" font-weight="600" fill="#111111">Export for the vehicle</text>
+  <text x="230" y="827" text-anchor="middle" font-size="13" fill="#222222">GeoJSON graph for ROS 2</text>
+  <text x="230" y="846" text-anchor="middle" font-size="13" fill="#222222">Lanelet2 / OpenDRIVE much later</text>
+
+  <!-- Legend -->
+  <text x="480" y="776" font-size="13" font-weight="600" fill="#111111">Where each part lives</text>
+  <rect x="480" y="786" width="18" height="14" fill="#eeeeee" stroke="#666666" stroke-width="1.2"/>
+  <text x="506" y="798" font-size="12" fill="#222222">outside data</text>
+  <rect x="480" y="806" width="18" height="14" fill="#dbe9f9" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="506" y="818" font-size="12" fill="#222222">new OSM repo (seeded by VDClass's five OSM functions)</text>
+  <rect x="480" y="826" width="18" height="14" fill="#dff2df" stroke="#2c7a2c" stroke-width="1.2"/>
+  <text x="506" y="838" font-size="12" fill="#222222">PlotRoad</text>
+  <rect x="700" y="786" width="18" height="14" fill="#fdebd3" stroke="#b5651d" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="726" y="798" font-size="12" fill="#222222">second repo, later (dashed)</text>
+  <rect x="700" y="826" width="18" height="14" fill="#ece3f7" stroke="#6a3fa0" stroke-width="1.2"/>
+  <text x="726" y="838" font-size="12" fill="#222222">in-vehicle (ROS 2)</text>
+
+  <text x="480" y="886" text-anchor="middle" font-size="11" fill="#555555">Design from the OSM placement study of 2026-12-17 (section 4). Not yet built or run.</text>
+</svg>
