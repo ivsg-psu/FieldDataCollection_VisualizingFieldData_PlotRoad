@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q050 · S001 · W031 · D028 · T006 · B008 · L009 · R001
+Next IDs: Q053 · S001 · W031 · D028 · T006 · B008 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -27,12 +27,13 @@ Next IDs: Q050 · S001 · W031 · D028 · T006 · B008 · L009 · R001
 - **Why:** faster calls and no DebugTools needed for input checks; plots that can never land in another figure (two PlotRoad handle bugs came from that, matlab-ivsg-style MUST 11).
 - **How:** one function at a time with its test script, following the Templates repo's fcn_Templates_calculatePathLength.
 - **Then:** a release note under "What may break" if any error message changes; merge and release, before card #2's new features.
-- **Next by:** Claude
-- **Next:** Claude checks the newest Templates release, then converts one function and its test as the pattern for Sean to look at.
+- **Next by:** Sean
+- **Done so far (2026-12-17 15:08):** v1.2 confirmed as the newest function template (D028); old positional calls keep working (D029). Pattern: fcn_plotRoad_plotXY and its test converted. Only FigNum= is added as a Name=Value option: a probe showed MATLAB reads a shortened option name, so a PlotFormat= option would turn an old call fcn(XY,'p',5) into PlotFormat=5 (test 20009 guards it). Test script passes hidden (3.4 s); 17 functions in all call the DebugTools checker.
+- **Next:** Sean reviews the pattern (Q052); then Claude converts the other 19 the same way, one commit each, and runs the full suite once at the end.
 - **Sean's part:** Light: review the first converted function; the merge and release.
 - **Duration:** Claude 6 h, Sean 30 min
-- **Can start:** now (next session)
-- **As of:** 2026-12-17 13:04
+- **Can start:** now
+- **As of:** 2026-12-17 15:08
 - **ID:** W025
 
 ### #2 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
@@ -126,6 +127,7 @@ Next IDs: Q050 · S001 · W031 · D028 · T006 · B008 · L009 · R001
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
+- Q052 (asked 2026-12-17 15:08, card #1 W025) Is fcn_plotRoad_plotXY, converted to function template v1.2, the pattern for the other 19 functions? (A) Yes, convert the rest the same way; (B) changes first (Sean says which).
 *Self-contained: files, items, options (recommended first), what each leads to.*
 - Q011 (asked 2026-12-09 while Sean was away; Claude went ahead on A) fcn_plotRoad_plotTraces.m: when no figure number is given, it plots the trace in latitude-longitude into figure 678532 (review A6). Should that stay? (A) *Recommended, applied for now:* keep it; DEMO case 10001 and users rely on "plot without naming a figure". (B) Plot nothing unless a figure number is given, like the other functions; changes what users see, so every caller must be listed first. Fast mode (-1) no longer plots either way.
 - Q025 (asked 2026-12-15, at the change to cards) The work queue's three goals are Claude's drafts, marked (draft): G1 every PlotRoad function does what its header says, in normal and fast mode, and a test shows it; G2 a new IVSG student can learn PlotRoad from its demo menu and README alone; G3 other IVSG repos install a current PlotRoad release on the current IVSG template. (A) *Recommended:* keep all three as written; the (draft) marks come off. (B) Sean rewords, adds or drops goals; each card's Goal field follows.

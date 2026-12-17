@@ -1,16 +1,21 @@
-function h_plot = fcn_plotRoad_plotXY(XYdata, varargin)
+function h_plot = fcn_plotRoad_plotXY(XYdata, plotFormat, figNum, options)
 %fcn_plotRoad_plotXY    plots XY data with user-defined formatting strings
-% 
+%
 % FORMAT:
 %
-%      h_plot = fcn_plotRoad_plotXY(XYdata, (plotFormat), (figNum))
+%      h_plot = fcn_plotRoad_plotXY(XYdata, (plotFormat), FigNum=(figNum))
 %
-% INPUTS:  
+%      The older form, with figNum as the 3rd input, still works and gives
+%      the same result: h_plot = fcn_plotRoad_plotXY(XYdata, (plotFormat), (figNum))
+%      It is kept so that existing calls do not break (D029), and will be
+%      removed once no code uses it.
 %
-%      XYdata: an [Nx2+] vector data to plot where N is the number of
-%      points, and there are 2 or more columns. Each row of data correspond
-%      to the [X Y] coordinate of the point to plot in the 1st and 2nd
-%      column.
+% INPUTS:
+%
+%      XYdata: an [Nx2] or [Nx3] matrix of data to plot, where N is the
+%      number of points. Each row holds the [X Y] coordinate of a point in
+%      its 1st and 2nd columns (a 3rd column is allowed and not plotted).
+%      NaN values are allowed: they break the line.
 %      
 %      (OPTIONAL INPUTS)
 %
@@ -25,17 +30,31 @@ function h_plot = fcn_plotRoad_plotXY(XYdata, varargin)
 %            A full list of properties can be found by examining the plot
 %            handle, for example: h_plot = plot(1:10); get(h_plot)
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
-%      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed.
+%      FigNum (Name=Value option; or figNum as the 3rd input, the older
+%      form): a figure number to plot results. The plot is added to
+%      what is already in that figure. If empty ([], the default), nothing
+%      is plotted. If set to -1, skips any input checking or debugging, no
+%      figures will be generated, and sets up code to maximize speed. Give
+%      it in only one of the two forms: giving both is an error.
 %
 % OUTPUTS:
 %
-%      h_plot: the handle to the plotting result
+%      h_plot: the handle to the plotting result (0 when nothing is
+%      plotted)
+%
+% ERRORS (each with its own ID, so a test or a caller can tell them apart):
+%
+%      plotRoad:plotXY:badXYdata      XYdata is not an [Nx2] or [Nx3]
+%                                     numeric matrix
+%      plotRoad:plotXY:badPlotFormat  plotFormat is not a format string, an
+%                                     RGB color or a structure
+%      plotRoad:plotXY:figNumTwice    the figure number was given both as
+%                                     the 3rd input and as FigNum=
 %
 % DEPENDENCIES:
 %
-%      (none)
+%      fcn_DebugTools_extractPlotFormatFromString (only when plotFormat is
+%      a format string and a figure is plotted)
 %
 % EXAMPLES:
 %
@@ -48,7 +67,7 @@ function h_plot = fcn_plotRoad_plotXY(XYdata, varargin)
 % This function was written on 2024_08_05 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
-% IVSG template: function v1.0 (2026-11-29)
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY
 % 
@@ -81,20 +100,51 @@ function h_plot = fcn_plotRoad_plotXY(XYdata, varargin)
 % - Added the "IVSG template: function v1.0" line, after a check of
 %   % its layout against function template v1.0 (template v1.6 move,
 %   % W012, D021)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025, D028, D029):
+%   % * Inputs are declared in an arguments block; FigNum= is a new
+%   %   Name=Value option, and figNum as the 3rd input still works
+%   % * Input checks use MATLAB's own functions, each error with its own
+%   %   ID (plotRoad:plotXY:...), in place of
+%   %   fcn_DebugTools_checkInputsToFunctions: much faster
+%   % * Every plotting call is given the figure or axes handle
+%   % * No change to what is plotted
 
 % TO-DO:
-% 
+%
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
 
 
+% Declare the inputs. This block only names the inputs and sets their
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call. The real input checks are in the gated section below.
+% Only FigNum is a Name=Value option: a PlotFormat option would make an old
+% call such as fcn_plotRoad_plotXY(XY, 'p', 5) ambiguous, since MATLAB also
+% accepts a shortened option name ('p' for PlotFormat); no format string
+% starts with 'f', so FigNum cannot be confused with one (W025 probe).
+arguments
+    XYdata
+    plotFormat = []         % Plot style; [] for the default, black
+    figNum = []             % Older form of FigNum, kept for existing calls
+    options.FigNum = []     % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% Use the figure number from whichever form was given
+if ~isempty(options.FigNum)
+    if ~isempty(figNum)
+        error('plotRoad:plotXY:figNumTwice', ...
+            'Give the figure number either as the 3rd input or as FigNum=, not both.');
+    end
+    figNum = options.FigNum;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number is given
+% as -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -136,48 +186,41 @@ end
 
 if 0==flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
+        % The number of inputs is checked by the arguments block above
 
-        % Check the XYdata input
-        fcn_DebugTools_checkInputsToFunctions(...
-            XYdata, '2or3column_of_mixed');
-
+        % Check the XYdata input: numbers in 2 or 3 columns, at least one
+        % row. NaN is allowed (it breaks the line). The checks are MATLAB's
+        % own, written out here: much faster than a general checking
+        % function, and no library is needed (function template v1.2)
+        if ~isnumeric(XYdata) || ~ismatrix(XYdata) || ~any(size(XYdata,2)==[2 3]) || size(XYdata,1)<1
+            error('plotRoad:plotXY:badXYdata', ...
+                'XYdata must be an N x 2 or N x 3 numeric matrix of points, with N of at least 1.');
+        end
     end
 end
 
 
 % Set plotting defaults
-plotFormat = 'k';
 formatting_type = 1;  % Plot type in an integer to save the type of formatting. The numbers refer to 1: a string is given or 2: a color is given, or 3: a structure is given
 
 % Check to see if user specifies plotFormat?
-if 2 <= nargin
-    input = varargin{1};
-    if ~isempty(input)
-        plotFormat = input;
-        if ischar(plotFormat) && length(plotFormat)<=4
-            formatting_type = 1;
-        elseif isnumeric(plotFormat)  % Numbers are a color style
-            formatting_type = 2;
-        elseif isstruct(plotFormat)  % Structures give properties
-            formatting_type = 3;
-        else
-            warning('on','backtrace');
-            warning('An unkown input format is detected - throwing an error.')
-            error('Unknown plotFormat input detected')
-        end
-    end
+if isempty(plotFormat)
+    plotFormat = 'k';
+elseif ischar(plotFormat) && length(plotFormat)<=4
+    formatting_type = 1;
+elseif isnumeric(plotFormat)  % Numbers are a color style
+    formatting_type = 2;
+elseif isstruct(plotFormat)  % Structures give properties
+    formatting_type = 3;
+else
+    error('plotRoad:plotXY:badPlotFormat', ...
+        'plotFormat must be a format string of up to 4 characters (such as ''b-''), an RGB color [r g b], or a structure of line properties.');
 end
 
 % Does user want to specify figNum?
 flag_do_plots = 0;
-if (0==flag_max_speed) &&  (MAX_NARGIN<=nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 
@@ -209,19 +252,27 @@ h_plot = 0;
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_plots
     % check whether the figure already has data
-    temp_h = figure(figNum);
+    figHandle = figure(figNum);
     flag_rescale_axis = 0;
-    if isempty(get(temp_h,'Children'))
+    if isempty(get(figHandle,'Children'))
         flag_rescale_axis = 1;
-    end        
+    end
 
-    hold on;
-    grid on;
-    axis equal
+    % Plot into the figure's current axes (so the plot adds to what is
+    % there, as before), or make axes if it has none. Every plotting call
+    % below is given this handle, so nothing can land in another figure
+    axesHandle = get(figHandle,'CurrentAxes');
+    if isempty(axesHandle)
+        axesHandle = axes('Parent',figHandle);
+    end
 
-    title('XY plot');
-    xlabel('X [m]');
-    ylabel('Y [m]');
+    hold(axesHandle,'on');
+    grid(axesHandle,'on');
+    axis(axesHandle,'equal');
+
+    title(axesHandle,'XY plot');
+    xlabel(axesHandle,'X [m]');
+    ylabel(axesHandle,'Y [m]');
 
     % make plots
     if formatting_type==1
@@ -231,9 +282,8 @@ if flag_do_plots
     elseif formatting_type==3        
         finalPlotFormat = plotFormat;
     else
-        warning('on','backtrace');
-        warning('An unkown input format is detected in the main code - throwing an error.')
-        error('Unknown plot type')
+        % Cannot happen: formatting_type is set to 1, 2 or 3 above
+        error('plotRoad:plotXY:badPlotFormat', 'Unknown plot type');
     end
 
     % If plotting only one point, make sure point style is filled
@@ -246,7 +296,7 @@ if flag_do_plots
 
 
     % Do plot
-    h_plot = plot(XYdata(:,1),XYdata(:,2));
+    h_plot = plot(axesHandle,XYdata(:,1),XYdata(:,2));
     list_fieldNames = fieldnames(finalPlotFormat);
     for ith_field = 1:length(list_fieldNames)
         thisField = list_fieldNames{ith_field};
@@ -256,12 +306,12 @@ if flag_do_plots
 
     % Make axis slightly larger?
     if flag_rescale_axis
-        temp = axis;
+        temp = axis(axesHandle);
         %     temp = [min(points(:,1)) max(points(:,1)) min(points(:,2)) max(points(:,2))];
         axis_range_x = temp(2)-temp(1);
         axis_range_y = temp(4)-temp(3);
         percent_larger = 0.3;
-        axis([temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
+        axis(axesHandle,[temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
     end
 
     
