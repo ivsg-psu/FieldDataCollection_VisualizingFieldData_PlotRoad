@@ -364,13 +364,13 @@ flagShowDemoMenu = true;
 % EDIT HERE: the demos, one row each: the script's name (in DemoScripts),
 % its title, and about how long it takes. This is the only list of demos.
 demoList = {
-    'script_demo_plotRoad_pointsXY',        'Plotting XY points: format, intensity color, fewer colors', 'about 15 s';
-    'script_demo_plotRoad_points3D',        'Plotting points in 3D: height, stretching, color', 'about 15 s';
-    'script_demo_plotRoad_maps',            'Plotting on a map: lines, intensity color, rings, the named regions', 'about 30 s';
-    'script_demo_plotRoad_traces',          'Plotting traces: starts and ends marked, LLA converted', 'about 15 s';
-    'script_demo_plotRoad_lanes',           'Lanes from a path: lane edges and the lane polygon', 'about 15 s';
+    'script_demo_plotRoad_pointsXY',        'Plotting XY points: format, intensity color, fewer colors', 'about 25 s';
+    'script_demo_plotRoad_points3D',        'Plotting points in 3D: height, stretching, color', 'about 25 s';
+    'script_demo_plotRoad_maps',            'Plotting on a map: lines, intensity color, rings, the named regions', 'about 40 s';
+    'script_demo_plotRoad_traces',          'Plotting traces: starts and ends marked, LLA converted', 'about 25 s';
+    'script_demo_plotRoad_lanes',           'Lanes from a path: lane edges and the lane polygon', 'about 20 s';
     'script_demo_plotRoad_animation',       'Animating road data: trail, car outline, comet, rings', 'about 40 s';
-    'script_demo_plotRoad_testTrackDrive',  'A Test Track drive: map, radio rings, distance color, replay', 'about 30 s';
+    'script_demo_plotRoad_testTrackDrive',  'A Test Track drive: map, radio rings, distance color, replay', 'about 40 s';
     };
 
 if flagShowDemoMenu

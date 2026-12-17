@@ -120,7 +120,7 @@ This repository was created to better visualize and plot the location and time d
 
 3. Run the main script in the root of the folder, script_demo_plotRoad.m. The first time it runs, it downloads the latest release of each required library from GitHub, unzips each into its own folder under ./Utilities, and adds those folders to the MATLAB path. An internet connection is needed for this first run. On later runs, or if the computer is offline, the libraries already in ./Utilities are used. To force a fresh install, delete the Utilities folder and run script_demo_plotRoad again.
 
-4. Confirm it works! If the code works, script_demo_plotRoad runs without errors and then shows a menu of demos in the Command Window. Type a demo's number and press Enter to watch it, one step at a time; type q to leave the menu. See <a href="#usage">Usage</a>.
+4. Confirm it works! If the code works, script_demo_plotRoad runs without errors and then opens a menu of demos in its own figure. Click a demo (or type its number) to watch it; each demo plays in one figure, with buttons to pause, step back and forward, and change speed. Close (or q) leaves the menu. See <a href="#usage">Usage</a>.
 
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
 
@@ -136,7 +136,7 @@ The following are the top level directories within the repository:
  <li>/Functions folder: Contains all functions and their test scripts.</li>
  <li>/DemoScripts folder: The demos that script_demo_plotRoad's menu runs, one script per topic. Each can also be run on its own.</li>
  <li>/Images folder: Images that are pertinent to the functions or any   documentations are stored in this folder.</li>
- <li>/Documents folder: One step-by-step guide per demo, with a picture of each step (Documentation_PlotRoad_Demo&lt;Name&gt;.md), and other documents.</li>
+ <li>/Documents folder: One explanation per demo, panel by panel, with a picture of its last panel (Documentation_PlotRoad_DemoExplanation_&lt;topic&gt;.md), and other documents.</li>
  <li>/Installer folder: The installer function that script_demo_plotRoad uses to download and install the dependencies. It is a copy of fcn_DebugTools_autoInstallRepos from DebugTools.</li>
  <li>/LargeData folder: Data files too large for GitHub. Not part of the repo (it is in .gitignore).</li>
  <li>/Utilities folder: Created by the installer on the first run of script_demo_plotRoad. Holds the dependencies, one folder per library, named by library and release date. Not part of the repo (it is in .gitignore).</li>
@@ -611,7 +611,7 @@ given scenario (e.g., Test Track)
 <!-- USAGE EXAMPLES -->
 ### Usage
 
-The quickest way to see what the library does is the demo menu: run script_demo_plotRoad, then pick a demo by its number. Each demo shows a few functions working together on Test Track data, one step at a time, and ends by printing the command that runs it outside the menu. Each demo is explained step by step, with a picture of each step, in the Documents folder (Documentation_PlotRoad_Demo&lt;Name&gt;.md).
+The quickest way to see what the library does is the demo menu: run script_demo_plotRoad, then click a demo in the menu figure (or type its number). Each demo shows a few functions working together on Test Track data as a short series of panels in one figure: it plays by itself, and the buttons along the bottom (or the arrow keys and space bar) pause it, step back and forward, jump between panels and change the speed. The menu prints the command that runs each demo outside the menu. Each demo is explained panel by panel in the Documents folder (Documentation_PlotRoad_DemoExplanation_&lt;topic&gt;.md); to open a demo at a given panel, set demoStartPanel first, for example `demoStartPanel = 3; script_demo_plotRoad_traces`.
 
 Each of the functions has an associated test script, using the convention
 
@@ -639,7 +639,7 @@ Releases are listed newest first. Each release is installed from GitHub.
 
 ### Next release (in progress, since 2026_11_29)
 
-* A demo menu: script_demo_plotRoad ends with a menu of seven demos (points, 3D points, maps, traces, lanes, animation, a Test Track drive), each in the new DemoScripts folder and explained step by step in the Documents folder. The old example sections of script_demo_plotRoad moved into these demos.
+* A demo menu: script_demo_plotRoad ends with a menu of seven demos (points, 3D points, maps, traces, lanes, animation, a Test Track drive), each in the new DemoScripts folder and explained panel by panel in the Documents folder. The old example sections of script_demo_plotRoad moved into these demos. The menu is a figure, and each demo plays as panels with play, pause, step, panel and speed buttons (fcn_plotRoad_demoMenu, fcn_plotRoad_demoPanels and fcn_plotRoad_demoIcon, from the IVSG template v1.6).
 * Fixed: fast mode (figNum = -1) now skips plotting in every function; before, some functions still plotted, opened a figure, or stopped with an error (plotTraceXY, plotTraceLL, plotHeadTailXY, plotHeadTailLL, plotLL, plotTraces).
 * Fixed: functions no longer open a figure when nothing is plotted, and no longer draw into whichever figure happens to be current.
 * Fixed: animateHandlesOnOff's input check rejected line-segment data ([MxN] matrices, as its header describes); plotTraces gives a clear error for an unknown coordinate type, and accepts lower case ("enu").

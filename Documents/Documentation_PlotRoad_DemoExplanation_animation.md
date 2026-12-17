@@ -1,84 +1,90 @@
-# Demo: animating road data (`DemoScripts/script_demo_plotRoad_animation.m`)
+# Demo: animating road data
 
-*What each step of the demo shows, step by step, with the figure at the end of each step (here, the last frame of each animation). One file like this per menu demo (D012). The menu itself: `script_demo_plotRoad.m`, section "The demo menu".*
+*Script `DemoScripts/script_demo_plotRoad_animation.m`, menu option 6 of `script_demo_plotRoad`. Shows `fcn_plotRoad_animatePlot`, `fcn_plotRoad_calcRectangleXYZ`, `fcn_plotRoad_animateHandlesDataSlide` and `fcn_plotRoad_animateHandlesOnOff` on one recorded lap of the PSU Test Track. The rules every demo follows are in the Templates repo, `Documents/Documentation_Templates_DemoScripts.md` (template v1.6; continuous animations: section 3, rule 10).*
 
-**Status:** BUILT, 2026-12-10, Claude (W017, menu demo MD6). Not yet run by Sean. The pictures show only each step's last frame; the motion is seen only by running the demo.
+**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; not yet seen on screen by Sean. The step-by-step version before it (2026-12-10) was waiting on Sean's T002.
 
 ## Review now
 **(Claude to user)**
-- The pictures in section 3: the last frame of each step, saved from Claude's hidden run of the demo itself (2026-12-10).
-- The animation speed is seen only in a real run (T002).
+- Whether each animation reads well and its pace (0.1 s a frame, 15 points a frame, at 1.0x), and whether the two marks (the two ends of the track) are worth jumping to: Sean's on-screen review of the panel demos (the T-step on card #1, W023).
+- The car view moves about 21 m a frame in a view 70 m tall: smooth enough, or should the car panel move fewer points a frame than the others?
 
-## 1. What it is for
-The sixth demo in the menu. The same recorded path, replayed four ways:
-- `fcn_plotRoad_animatePlot`: a plot that shows the first k points, called for k = 1, 2, 3, ...: a growing trail;
-- `fcn_plotRoad_calcRectangleXYZ`: the corners of a rectangle at any center and heading: a car's outline, moved along the path;
-- `fcn_plotRoad_animateHandlesDataSlide`: data slid through a list of styled plot handles: a comet with a fading tail;
-- `fcn_plotRoad_animateHandlesOnOff`: a list of drawn handles turned on and off in turn: rings that seem to spread out.
+## How to run it
 
-**Data:** `Data/SampleCV2XData.mat`, variable `XYdata`: a vehicle's positions at the PSU Test Track. As in menu demo 5, NaN rows (gaps) and exact repeats are dropped: one lap, 1098 points over 1547 m (Q021 A, D014). The "roadside radio" of step 5 is placed at the Large Impact Pendulum, for illustration.
+After `script_demo_plotRoad` has run once (it sets the path), from the repo root, type:
+```
+script_demo_plotRoad_animation
+```
+To open it at a chosen panel, for example the car outline (panel 4):
+```
+demoStartPanel = 4; script_demo_plotRoad_animation
+```
+The buttons along the bottom play and pause, step back and forward, change panel and change speed; the arrow keys, space, minus and plus do the same; × (or q) ends the demo. In panels 3 to 5, a click on a blue tick of the progress bar jumps to that moment, paused.
 
-## 2. Assertion-evidence, as used here
-As in menu demo 1 (`Documentation_PlotRoad_DemoPointsXY.md`, section 2): each step's title is one claim, starting "Animating road data:"; the subtitle (the data) stays the same; the Command Window shows nothing. Here the evidence is motion: each step's title appears first, then the animation runs, then the step stays on screen for 2 s (`secondsPerStep`). Frames are 0.02 s apart (`secondsPerFrame`); the path moves 5 points a frame (`pointsPerFrame`).
+## Panel by panel
 
-## 3. The steps
+| Panel | Steps (marks) | What it shows | What to notice |
+|---|---|---|---|
+| 1 of 7 | 1 | The goal; the whole path in light grey | The grey path stays under every panel, so each animation can be followed against it |
+| 2 of 7 | 1 | The setup: the start (green), the roadside radio (star), with a legend | 1098 points over 1547 m; each frame moves 15 points (75 frames). The radio is placed at the Large Impact Pendulum, for illustration |
+| 3 of 7 | 75 (2) | `fcn_plotRoad_animatePlot('plotXY', k, h, data, format, [], figNum)`: the black trail up to point k, a red dot at its head | The trail grows in time order; the narration gives k and the distance driven |
+| 4 of 7 | 75 (2) | `fcn_plotRoad_calcRectangleXYZ(center, [4.8 1.9], heading, [], -1)`: a red car outline at point k, turned to its heading | The view (118 m by 70 m) follows the car; the outline turns through each curve; the narration gives the heading |
+| 5 of 7 | 75 (2) | `fcn_plotRoad_animateHandlesDataSlide(k, handles, X, Y, color, figNum)`: a comet of 8 styled handles, with light blue dots behind | Small and pale at the tail, large and dark at the head; each call leaves one dot |
+| 6 of 7 | 24 | `fcn_plotRoad_animateHandlesOnOff(k, rings, X, Y, 8, figNum)`: 3 of 24 rings on around the radio | Each call turns on every 8th ring, one ring further out, and turns off the last ones: the rings seem to spread |
+| 7 of 7 | 1 | The summary: the trail at its end, the comet and its dots, the rings and the radio, with a legend | Each call draws one time step; the student's loop sets the pace (here the demo's buttons do) |
 
-| Step | Claim (title, after "Animating road data:") | Evidence (what moves) |
-|---|---|---|
-| 1 | plotRoad replays recorded data in time order, so a drive can be watched, not only seen as a line | the whole path in light grey |
-| 2 | `fcn_plotRoad_animatePlot('plotXY', k, h, data, ...)` shows the first k points: called for k = 1 to 1098, the trail grows as the vehicle drove | a black trail grows along the grey path |
-| 3 | `fcn_plotRoad_calcRectangleXYZ(center, [4.8 1.9], heading, [], -1)` gives a car's corners at each point; the view follows the car | a red car outline drives the path; the view, 50 m across, follows it |
-| 4 | `fcn_plotRoad_animateHandlesDataSlide(k, handles, X, Y, color)` slides the data through 8 styled handles: a comet with a fading tail, leaving dots behind | a blue comet runs the path, leaving light blue dots |
-| 5 | `fcn_plotRoad_animateHandlesOnOff(k, rings, X, Y, 8)` shows every 8th of 24 rings, one step out each call: a signal seems to spread from a roadside radio | rings move outward from a star |
-| 6 | animatePlot grows a trail; calcRectangleXYZ gives a car's outline; animateHandlesDataSlide and animateHandlesOnOff move styled handles | the step 5 figure; subtitle: how to end the demo |
+The marks in panels 3 to 5 are the frames where the vehicle is at the west end and at the east end of the track (its smallest and largest East value), the two curves.
 
-### 3.1 Step by step
+## The idea
 
-**Step 1. The goal.** The whole path in light grey, so the later steps can be followed against it.
+Outside a demo, each animate function is called once per time step in the student's own loop, and each call moves or switches plot handles that already exist. A student types:
+```
+% A growing trail: k = 0 draws the plot and returns its handle
+h_trail = fcn_plotRoad_animatePlot('plotXY', 0, [], [XY zeros(N,1)], format, [], figNum);
+for k = 1:N
+    fcn_plotRoad_animatePlot('plotXY', k, h_trail, [XY zeros(N,1)], format, [], figNum);
+    drawnow; pause(0.02);
+end
 
-![Step 1: the whole path in light grey](../Images/script_demo_plotRoad_animation_step1.png)
+% A car outline at point k and heading (radians from East); -1: no plot
+corners = fcn_plotRoad_calcRectangleXYZ(XY(k,:), [4.8 1.9], heading(k), [], -1);
 
-**Step 2. A growing trail.** `animatePlot` with `timeIndex` 0 draws the plot and returns its handle; each later call keeps only the points up to `timeIndex`. Its data need three columns (the third, an intensity, is used by `'plotXYI'` and `'plotLLI'`), so the demo adds a column of zeros. Menu demo 7 uses `'plotLLI'` on a map.
+% A comet: 8 empty handles made first, then one call per time step
+fcn_plotRoad_animateHandlesDataSlide(k, double(h_comet), X, Y, [0.6 0.8 1], figNum);
 
-![Step 2: the last frame: the whole trail in black](../Images/script_demo_plotRoad_animation_step2.png)
+% Rings: 24 empty rings made first, then one call per time step
+fcn_plotRoad_animateHandlesOnOff(k, double(h_rings), ringX, ringY, 8, figNum);
+```
+The data need three columns for `animatePlot` (the third, an intensity, is used only by `'plotXYI'`), so a column of zeros is added. The two handle functions take the handles as numbers: `double(handles)`.
 
-**Step 3. A car's outline.** At each frame, `calcRectangleXYZ` gives the 5 corners (the first repeated, to close it) of a 4.8 m by 1.9 m rectangle at the car's position, turned to its heading (from the next point). The demo moves one filled shape by changing its `XData` and `YData`, and moves the view with it.
+**In the panel version, the navigator owns time.** Each frame is drawn from scratch into cleared axes, so it can be shown again, stepped back to, or jumped to from a mark. Each frame therefore makes its handles and then makes the ONE call for its own time step: the `k = 0` call then the call for k (trail); the 8 empty comet handles, the light blue dots the earlier calls would have left, then the call for k (comet); the 24 empty rings, then the call for k (rings). No plotRoad function was changed: each call already sets its handles for its time step k, without a loop of its own.
 
-![Step 3: the last frame: the car outline at the end of the path](../Images/script_demo_plotRoad_animation_step3.png)
+**The data:** `Data/SampleCV2XData.mat`, variable `XYdata`: a vehicle's positions at the PSU Test Track, in meters East and North of the base station. NaN rows (gaps) and exact repeats are dropped: one lap, 1098 points over 1547 m (Q021 A, D014).
 
-**Step 4. A comet.** 8 handles are drawn first, from small and pale (the tail) to large and dark (the head), with no data. `animateHandlesDataSlide` then slides the path's points through them, one point a call, and leaves a light blue dot at each point passed. (It takes the handles as numbers: `double(handles)`.)
+Details of the panel version (measured in Claude's hidden runs, 2026-12-17):
+- **No legend in the animation frames** (template rule 10): the setup and summary panels have one.
+- **The car's view has the same shape as the full view** (width over height), so the plot box keeps one size in every panel.
+- **Frames of 0.1 s, 15 points each.** A frame takes about 40 to 60 ms to draw (median: trail 50, car 39, comet 57, rings 56 ms; slowest 131 ms) and the navigator about 35 ms more. At first the demo used 0.05 s frames and 10 points each (111 frames): a frame then took about 90 ms, nearly twice its time, so the frames were made fewer and longer.
 
-![Step 4: the last frame: the comet at the end of the path, its dots behind it](../Images/script_demo_plotRoad_animation_step4.png)
+## The picture
 
-**Step 5. Spreading rings.** 24 rings out to 150 m are drawn first, with no data. With a skip of 8, `animateHandlesOnOff` turns on rings 1, 9 and 17 at one call, 2, 10 and 18 at the next, and so on, turning the others off: three rings at a time, each one step further out, so they seem to move.
+The summary (panel 7):
 
-![Step 5: the last frame: three rings around the radio's star](../Images/script_demo_plotRoad_animation_step5.png)
+![Panel 7: the Test Track lap in dark grey (the trail at its end), the blue comet at the end of the lap with light blue dots behind it, three rings around the roadside radio's star](../Images/DemoExplanation_animation_lastPanel.png)
 
-**Step 6. The summary.** The figure from step 5 stays. A key press or a click in the figure ends the demo and closes the figure (B002, Q016 A).
+## Try this
 
-![Step 6: the summary claim, and how to end the demo](../Images/script_demo_plotRoad_animation_step6.png)
+- Change `pointsPerFrame` to 5 and `secondsPerFrame` to 0.1: smoother motion, three times as many frames.
+- Change `ringSpacingOn` to 6 or 12 (keep it a divisor of `numberOfRings`) and watch more or fewer rings spread at once in panel 6.
 
-## 4. How it is built, and why
-- **`animateHandlesDataSlide` rescales the axes to its data** on every call, so the demo puts its view back after each frame.
-- **Step pictures, not motion:** the step pictures come from the demo's own run through a stand-in `pause` that saves the figure at each step's pause and skips the frame pauses. An animated GIF of each step could be made the same way later, if wanted.
+## Where it is tested
 
-## 5. Plan
-1. Sean's run of the demo (T002): speed and smoothness can only be judged in a real run.
-
-## Tests for the user
-- T002 (Sean runs menu demos 2 to 7 and judges them: pace, whether each claim is plain from its figure): its steps are in `Documents/Claude/work_queue.md`, "Waiting on the user".
-
-Code checks (no person needed), Claude's hidden test `C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\claudeRun_W017_testDemos.m`, 2026-12-10: the demo runs without error, prints nothing, saves exactly 6 step pictures, and leaves one figure, named "Demo: animating road data".
-
-## Open questions
-
-### Question list
-(none)
+`Functions/script_test_fcn_plotRoad_animatePlot.m`, `script_test_fcn_plotRoad_calcRectangleXYZ.m`, `script_test_fcn_plotRoad_animateHandlesDataSlide.m` and `script_test_fcn_plotRoad_animateHandlesOnOff.m` test the four functions; `script_test_fcn_plotRoad_demoPanels.m` tests the navigator. Claude's hidden check of the demo (2026-12-17, `Project_PlotRoad\scratch\claudeRun_W023_check_animation.m`): prints nothing, 7 panels with steps 1, 1, 75, 75, 75, 24, 1; the plot box fixed in every step; nothing left behind stepping forward and back; no warnings; a step (drawing plus the navigator) median 102 ms, slowest 381 ms (a still panel with a legend); played through in about 41 s. Code Analyzer: no messages.
 
 ## Change log
-- 2026-12-10, Claude: file written (W017), with the step pictures from the demo's own run. First runs: `animatePlot` needs 3 data columns, and the two handle functions need the handles as numbers; both fixed in the demo.
-- 2026-12-10, Q021 A (D014): the whole lap (1098 points) instead of the longest unbroken stretch (539); pictures remade.
+- 2026-12-10, Claude: first written as `Documentation_PlotRoad_DemoAnimation.md` (W017, menu demo MD6), one picture per step; Q021 A (D014): the whole lap (1098 points) instead of the longest unbroken stretch.
+- 2026-12-17, Claude (W023, D018, unattended): renamed to the template's name and rewritten for the panel demo, in the template's layout. Each animation is one panel with one step per frame, drawn from scratch, with the two ends of the track as marks (template rule 10); a setup panel and a still summary panel with a legend are new. The six step pictures (`Images/script_demo_plotRoad_animation_step*.png`) are no longer used; they are not deleted.
 
 ## Sources
-- Sean, 2026-12-10 15:47 (one step-by-step file per demo), 16:12 ("Start MD2 to MD7").
-- The old example sections for `animateHandlesOnOff`, `animateHandlesDataSlide`, `animatePlot` (4 sections) and `calcRectangleXYZ` (2D and 3D) in `script_demo_plotRoad.m` (removed in this batch, Q014 A).
+- Templates repo, `Documents/Documentation_Templates_DemoScripts.md` sections 2, 3 (rule 10) and 6, and `DemoScripts/script_demo_Templates_slidingWindow.m`, read 2026-12-17.
+- The old example sections for `animateHandlesOnOff`, `animateHandlesDataSlide`, `animatePlot` and `calcRectangleXYZ` in `script_demo_plotRoad.m` (removed 2026-12-10, Q014 A).

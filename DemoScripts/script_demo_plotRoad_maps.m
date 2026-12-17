@@ -4,26 +4,29 @@
 % satellite image with fcn_plotRoad_plotLL and fcn_plotRoad_plotLLI; rings
 % around a point come from fcn_plotRoad_plotLLCircle, and
 % fcn_plotRoad_zoomToRegion jumps to the named areas of the Test Track,
-% one after another, then shows them all at once, one panel each.
+% one after another, then shows them all at once, a small map each.
 %
 % How to run: first run script_demo_plotRoad from the repo root (it puts
 % this repo's folders on the path), then either choose this demo from its
 % menu, or type:
 %       script_demo_plotRoad_maps
+% To open it at a chosen panel (as its explanation file may ask), set
+% demoStartPanel first:
+%       demoStartPanel = 6; script_demo_plotRoad_maps
 % The satellite image comes from the internet; without a connection, the
 % map is blank (or a street map), but the data still plot.
 %
-% It shows its work in one figure, told in assertion-evidence style: each
-% step's title is one claim, and the figure shows the evidence for it. The
-% subtitle, the data used, stays the same throughout. It prints nothing to
-% the Command Window. The last step waits for a key press or a click in
-% the figure, then closes the figure. Each step is explained, with its
-% picture, in Documents/Documentation_PlotRoad_DemoMaps.md.
+% It shows its work as panels in one figure, played by
+% fcn_plotRoad_demoPanels: the text at the top narrates each panel, and
+% the buttons along the bottom go back and forward, pause, and change
+% speed. It prints nothing to the Command Window. It ends when the reader
+% presses Close (or q, or Escape) or closes the figure. Each panel is
+% explained in Documents/Documentation_PlotRoad_DemoExplanation_maps.md.
 %
 % This script was written on 2026_12_10 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v1.0 (2026-12-06)
+% IVSG template: demo script v2.0 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -33,6 +36,19 @@
 % - Step 5 tours all 8 named regions; a new step 6 shows them at once,
 %   an overview and one panel each (Sean's idea, prototype approved as
 %   Q024 A)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.0 (template v1.6; PlotRoad W023, D018): the demo is a
+%   % list of panels played by fcn_plotRoad_demoPanels. Results are
+%   % computed first; each panel redraws the scene from scratch up to its
+%   % stage, so the reader can pause, step back and forward;
+%   % demoStartPanel opens it at a chosen panel. The navigator's axes are
+%   % Cartesian, so each map panel draws on map axes (geoaxes) made in the
+%   % same place and tagged 'demoPanels_tile'. The tour of the 8 named
+%   % areas is one panel with a step per area; the side-by-side grid
+%   % (D016) fits inside the demo's figure instead of widening it. The
+%   % helper functions openDemoFigure, narrate, wrap and waitForUser are
+%   % gone. plotLLI uses 32 colors (was 256), since each panel is redrawn.
 
 % TO-DO:
 %
@@ -41,29 +57,47 @@
 
 
 %% Settings for this demo
-% Seconds each step stays on screen (at least 2, so each can be read). Set
-% secondsPerStep before running this script to change it for one run.
-if ~exist('secondsPerStep','var')
-    secondsPerStep = 2;
-end
-keepEveryNth = 10;      % points kept from the centerline (every 10th), for speed
-ringRadius = 150;       % step 4: radius of the outer ring, in meters
-numberOfRings = 6;      % step 4: rings, from the center out to ringRadius
-zoomLevelForRegion = 18; % steps 5 and 6: map zoom level for the named regions
-secondsPerRegion = 1;    % step 5: seconds at each region of the tour (the last stays secondsPerStep)
-% Steps 5 and 6: the Test Track regions fcn_plotRoad_zoomToRegion knows (the
+secondsPerStep = 3;      % how long each panel shows while playing
+secondsPerRegion = 1.5;  % the tour (panel 6): seconds at each area (the last stays secondsPerStep)
+keepEveryNth = 10;       % points kept from the centerline (every 10th), for speed
+ringRadius = 150;        % panel 5: radius of the outer ring, in meters
+numberOfRings = 6;       % panel 5: rings, from the center out to ringRadius
+zoomLevelForRegion = 18; % panels 6 and 7: map zoom level for the named areas
+% Panels 6 and 7: the Test Track areas fcn_plotRoad_zoomToRegion knows (the
 % list is in its header). Spaces and capitals are allowed: the function
 % removes them.
 regionNames = {'Bridge', 'Pendulum', 'Vegetation Site One', 'Vegetation Site Two', ...
     'Nominal Site', 'Vehicle Durability Course', 'Crash Test Course', 'Vehicle Handling Area'};
-numRegions = numel(regionNames);
 
 %% Check that this repo is set up
-if ~exist('fcn_plotRoad_plotLL','file') || ~exist('GPS','class')
+% Demo scripts use the repo's functions and its libraries (the GPS class
+% comes from GPSClass), so the path must be set first.
+if ~exist('fcn_plotRoad_plotLL','file') || ~exist('fcn_plotRoad_demoPanels','file') || ~exist('GPS','class')
     error('Run script_demo_plotRoad first, from the repo root: it puts this repo''s folders and libraries on the path.');
 end
 
-%% The data: the Test Track centerline, from ENU meters to latitude and longitude
+%% The goal, and the panel to start at
+% The menu sets demoMenuChoice just before it runs this script, so the
+% figure carries the option's number. A reader (or an explanation file)
+% may set demoStartPanel to open the demo at that panel.
+if exist('demoMenuChoice','var')
+    demoLabel = sprintf('Demo %s', demoMenuChoice);
+    clear demoMenuChoice
+else
+    demoLabel = 'Demo';
+end
+goalText = sprintf('%s: plot road data on a satellite map, in latitude and longitude', demoLabel);
+if exist('demoStartPanel','var')
+    startPanel = demoStartPanel;
+    clear demoStartPanel
+else
+    startPanel = 1;
+end
+
+%% The work: every result the panels show, computed first
+% The data: the Test Track centerline, in ENU coordinates: meters East and
+% North of the Test Track base station. Every 10th point is kept, for
+% speed.
 centerlineFile = fullfile(pwd,'Data','Centerline_OriginalTrackLane_InnerMarkerClusterCenterOfDoubleYellow.mat');
 if ~exist(centerlineFile,'file')
     error('Run this demo from the PlotRoad repo root: the file %s was not found.', centerlineFile);
@@ -71,104 +105,79 @@ end
 loadedData = load(centerlineFile,'XY_data');
 centerlineXY = loadedData.XY_data(1:keepEveryNth:end,1:2);
 numPoints = size(centerlineXY,1);
+
 % The GPS class (from the GPSClass library) converts meters East, North and
 % Up of the base station into latitude, longitude and altitude
 [baseLatitude, baseLongitude, baseAltitude] = fcn_INTERNAL_baseStation();
 gpsObject = GPS(baseLatitude, baseLongitude, baseAltitude);
 centerlineLLA = gpsObject.ENU2WGSLLA([centerlineXY zeros(numPoints,1)]);
 centerlineLL = centerlineLLA(:,1:2);
-% The intensity used in step 3: each point's distance from the base
+
+% The intensity used in panel 4: each point's distance from the base
 % station, in meters (computed here, not measured)
 distanceFromBase = sqrt(sum(centerlineXY.^2,2));
-% Step 4's ring center: the Large Impact Pendulum, as fcn_plotRoad_zoomToRegion
-% has it
+
+% The colormaps. plotLLI makes one plot per color, and each panel is
+% redrawn from scratch whenever the reader steps to it, so 32 colors, not
+% 256. The rings: yellow (inside) to red (outside).
+distanceColorMap = turbo(32);
+ringColorMap = flipud(autumn(numberOfRings));
+
+% Panel 5's ring center: the Large Impact Pendulum, as
+% fcn_plotRoad_zoomToRegion has it
 pendulumLL = [40.864488410607457 -77.830725795805066];
 
-%% The figure, named with the menu option
-if exist('demoMenuChoice','var')
-    demoLabel = sprintf('Demo %s', demoMenuChoice);
-    clear demoMenuChoice
-else
-    demoLabel = 'Demo';
-end
-goalText = 'Plotting on a map: ';
-setupText = sprintf('Data: the Test Track centerline, %.0f points (every %.0fth), converted to latitude and longitude', ...
-    numPoints, keepEveryNth);
-
-demoFigure = fcn_INTERNAL_openDemoFigure('script_demo_plotRoad_maps', sprintf('%s: plotting on a map', demoLabel));
-figNum = demoFigure.Number;
-% Map limits from the data, 10% larger, so steps 1 to 4 have the same view
+% Map limits from the data, 10% larger, so panels 1 to 5 have the same view
 latitudeRange = [min(centerlineLL(:,1)) max(centerlineLL(:,1))];
 longitudeRange = [min(centerlineLL(:,2)) max(centerlineLL(:,2))];
 mapLimits = [latitudeRange + [-1 1]*0.1*diff(latitudeRange); longitudeRange + [-1 1]*0.1*diff(longitudeRange)];
 
-%% Step 1: with no data, plotLL opens the map and marks the base station
-% The first plotLL call in an empty figure makes the map axes (geoaxes)
-fcn_plotRoad_plotLL([], [], figNum);
-demoAxes = get(demoFigure,'CurrentAxes');
-geolimits(demoAxes, mapLimits(1,:), mapLimits(2,:));
-fcn_INTERNAL_narrate(demoAxes, [goalText 'with no data, fcn_plotRoad_plotLL([], [], figNum) opens ' ...
-    'a satellite map of the Test Track and marks the base station, the ENU origin, with a green star'], ...
-    setupText, secondsPerStep);
+% What the drawing function needs, in one structure
+sceneData.CenterlineLL = centerlineLL;
+sceneData.DistanceFromBase = distanceFromBase;
+sceneData.DistanceColorMap = distanceColorMap;
+sceneData.RingColorMap = ringColorMap;
+sceneData.RingRadius = ringRadius;
+sceneData.NumberOfRings = numberOfRings;
+sceneData.PendulumLL = pendulumLL;
+sceneData.RegionNames = regionNames;
+sceneData.ZoomLevel = zoomLevelForRegion;
+sceneData.MapLimits = mapLimits;
+numRegions = numel(regionNames);
 
-%% Step 2: the centerline, converted to latitude and longitude, lies on the track
-clear lineFormat
-lineFormat.Color = [1 1 0];
-lineFormat.LineWidth = 2;
-h_centerline = fcn_plotRoad_plotLL(centerlineLL, lineFormat, figNum);
-geolimits(demoAxes, mapLimits(1,:), mapLimits(2,:));
-fcn_INTERNAL_narrate(demoAxes, [goalText 'converted with the GPS class, the centerline lies on ' ...
-    'the track in the satellite image: fcn_plotRoad_plotLL(LL, format, figNum)'], setupText, secondsPerStep);
+%% The panels: one per step of the story
+% Each panel's drawing function draws the whole scene up to that panel
+% (its "stage"), from scratch, so any panel can be shown again.
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+panels = [ ...
+    fcn_INTERNAL_makePanel({'Goal: draw road data on a satellite map, in latitude and longitude, with one plotRoad call per data set,'; ...
+    'then jump to the named areas of the Test Track.'}, ...
+    1, secondsPerStep, drawStage(1)); ...
+    fcn_INTERNAL_makePanel({sprintf('Setup: the Test Track centerline, %.0f points (every %.0fth), converted from meters East and North of the base station to latitude and longitude by the GPS class.', numPoints, keepEveryNth); ...
+    'With no data, fcn_plotRoad_plotLL([], [], figNum) opens a satellite map of the Test Track and marks the base station, the ENU origin, with a green star.'}, ...
+    1, secondsPerStep, drawStage(2)); ...
+    fcn_INTERNAL_makePanel({'Step 1: fcn_plotRoad_plotLL(LL, format, figNum) draws the centerline: converted with the GPS class, it lies on the track in the satellite image.'; ...
+    'The format is a string, a color [R G B], or a structure of line properties, as in fcn_plotRoad_plotXY.'}, ...
+    1, secondsPerStep, drawStage(3)); ...
+    fcn_INTERNAL_makePanel({sprintf('Step 2: fcn_plotRoad_plotLLI([Lat Lon I], format, colormap, figNum) colors each point by I: here, its distance from the base station, %.0f to %.0f m.', ...
+    min(distanceFromBase), max(distanceFromBase))}, ...
+    1, secondsPerStep, drawStage(4)); ...
+    fcn_INTERNAL_makePanel({sprintf('Step 3: fcn_plotRoad_plotLLCircle(center, radius, format, colormap, [rings points], figNum) draws rings in meters: here, %.0f rings out to %.0f m around the Pendulum,', ...
+    numberOfRings, ringRadius); ...
+    'as a roadside radio''s range might be shown.'}, ...
+    1, secondsPerStep, drawStage(5)); ...
+    fcn_INTERNAL_makePanel({sprintf('Step 4: fcn_plotRoad_zoomToRegion(''Test Track'', regionName, %.0f, figNum) jumps to a named area of the Test Track at zoom level %.0f: a tour of all %d.', ...
+    zoomLevelForRegion, zoomLevelForRegion, numRegions)}, ...
+    numRegions, [secondsPerRegion*ones(1,numRegions-1) secondsPerStep], drawStage(6)); ...
+    fcn_INTERNAL_makePanel({sprintf('Step 5: all %d named areas at once: each small map is zoomed by one fcn_plotRoad_zoomToRegion call, and the overview (left) numbers them.', numRegions)}, ...
+    1, secondsPerStep, drawStage(7)); ...
+    fcn_INTERNAL_makePanel({'Summary: plotLL and plotLLI draw latitude and longitude on a satellite map, plotLLCircle draws rings in meters, and zoomToRegion jumps to a named area.'; ...
+    'Notice: every call draws into the figure''s current map axes, so the calls add to one map, and zoomToRegion moves whichever map is current.'; ...
+    ['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+    1, secondsPerStep, drawStage(7))];
 
-%% Step 3: plotLLI colors each point by a third column, the intensity
-set(h_centerline, 'Visible', 'off');
-clear pointFormat
-pointFormat.Marker = '.';
-pointFormat.MarkerSize = 12;
-pointFormat.LineStyle = 'none';
-distanceColorMap = turbo(256);
-h_distance = fcn_plotRoad_plotLLI([centerlineLL distanceFromBase], pointFormat, distanceColorMap, figNum);
-geolimits(demoAxes, mapLimits(1,:), mapLimits(2,:));
-fcn_INTERNAL_showColorScale(demoAxes, distanceColorMap, distanceFromBase, 'Distance from the base station [m]');
-fcn_INTERNAL_narrate(demoAxes, [goalText 'fcn_plotRoad_plotLLI([Lat Lon I], format, colormap, figNum) ' ...
-    sprintf('colors each point by I: here, its distance from the base station, %.0f to %.0f m', ...
-    min(distanceFromBase), max(distanceFromBase))], setupText, secondsPerStep);
-
-%% Step 4: rings of a given radius in meters, around any point
-set(h_distance(isgraphics(h_distance)), 'Visible', 'off');
-delete(findobj(demoFigure, 'Type', 'ColorBar'));
-set(h_centerline, 'Visible', 'on');
-ringColorMap = flipud(autumn(numberOfRings));
-fcn_plotRoad_plotLLCircle([pendulumLL 0], ringRadius, [], ringColorMap, [numberOfRings 90], figNum); % center as [lat lon alt]
-geolimits(demoAxes, mapLimits(1,:), mapLimits(2,:));
-fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['fcn_plotRoad_plotLLCircle(center, radius, ...) draws ' ...
-    'rings in meters: here, %.0f rings out to %.0f m around the Pendulum, as a radio''s range might be shown'], ...
-    numberOfRings, ringRadius)], setupText, secondsPerStep);
-
-%% Step 5: zoomToRegion jumps to a named area of the Test Track: a tour of all of them
-% zoomToRegion zooms the figure's current axes, here the one map
-for ith_region = 1:numRegions
-    fcn_plotRoad_zoomToRegion('Test Track', regionNames{ith_region}, zoomLevelForRegion, figNum);
-    if ith_region < numRegions
-        secondsToShow = secondsPerRegion;
-    else
-        secondsToShow = secondsPerStep;
-    end
-    fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['fcn_plotRoad_zoomToRegion(''Test Track'', regionName, ' ...
-        '%.0f, figNum) jumps to a named area at zoom level %.0f: %d of %d, ''%s'''], zoomLevelForRegion, ...
-        zoomLevelForRegion, ith_region, numRegions, regionNames{ith_region})], setupText, secondsToShow);
-end
-
-%% Step 6: all the named areas at once, one panel each, and an overview
-regionLayout = fcn_INTERNAL_showRegionGrid(demoFigure, centerlineLL, regionNames, zoomLevelForRegion, mapLimits);
-fcn_INTERNAL_narrate(regionLayout, [goalText sprintf(['all %d named areas at once: each panel is zoomed by one ' ...
-    'fcn_plotRoad_zoomToRegion call; the overview numbers them'], numRegions)], setupText, secondsPerStep);
-
-%% Step 7: the summary, then wait for the user
-fcn_INTERNAL_narrate(regionLayout, [goalText 'plotLL and plotLLI draw latitude and longitude on a satellite ' ...
-    'map; plotLLCircle draws rings in meters; zoomToRegion jumps to a named area'], ...
-    'Press any key or click in this figure to end the demo and close the figure.', 0);
-fcn_INTERNAL_waitForUser(demoFigure);
+%% Play the panels
+fcn_plotRoad_demoPanels(panels, Goal=goalText, FigureTag='script_demo_plotRoad_maps', StartPanel=startPanel);
 
 
 %% Functions follow
@@ -183,6 +192,221 @@ fcn_INTERNAL_waitForUser(demoFigure);
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+%% fcn_INTERNAL_makePanel
+function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)
+% One panel, with the fields fcn_plotRoad_demoPanels reads
+panel.Lines = lines;
+panel.Nsteps = numSteps;
+panel.Seconds = secondsPerStep;
+panel.DrawFcn = drawFunction;
+end % Ends fcn_INTERNAL_makePanel
+
+%% fcn_INTERNAL_drawScene
+function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex)
+% Draws the scene up to a stage: 1 the goal (the satellite map alone), 2
+% the base station (plotLL with no data), 3 the centerline (plotLL), 4 the
+% points colored by distance (plotLLI), 5 rings around the Pendulum
+% (plotLLCircle), 6 the tour of the named areas (zoomToRegion, one area
+% per step), 7 all the areas at once, a small map each.
+%
+% The navigator's axes (demoAxes) are ordinary axes, and a map cannot be
+% drawn into them, so they are hidden and the map goes on map axes
+% (geoaxes) made in the same place. Each is tagged 'demoPanels_tile', so
+% the navigator deletes it before the next step is drawn.
+stepLines = {};
+demoFigure = ancestor(demoAxes, 'figure');
+figNum = demoFigure.Number;
+set(demoAxes, 'Visible', 'off');
+
+if stage >= 7
+    fcn_INTERNAL_drawRegionGrid(demoFigure, sceneData);
+    return
+end
+
+% The one map, with its plot box exactly where the navigator's axes have
+% theirs, so the box never moves from panel to panel
+mapBox = get(demoAxes, 'InnerPosition');
+mapAxes = geoaxes(demoFigure, 'Units', get(demoAxes, 'Units'), 'Position', mapBox, ...
+    'PositionConstraint', 'innerposition', 'Tag', 'demoPanels_tile');
+hold(mapAxes, 'on'); % before any plot: a plot without hold resets the axes, Tag included
+% The plotRoad functions take a figure number and draw into that figure's
+% current axes, so the map axes are made current first
+set(demoFigure, 'CurrentAxes', mapAxes);
+
+legendHandles = [];
+if stage == 1
+    % The goal: the satellite map alone
+    geobasemap(mapAxes, 'satellite');
+else
+    % With no data, plotLL loads the satellite map and marks the base
+    % station (the ENU origin) with a green star
+    fcn_plotRoad_plotLL([], [], figNum);
+    h_base = findobj(mapAxes, 'Type', 'line');
+    set(h_base(1), 'DisplayName', 'The base station (ENU origin): fcn\_plotRoad\_plotLL([], [], figNum)');
+    legendHandles = h_base(1);
+end
+if stage == 3 || stage >= 5
+    % The centerline, a yellow line: the format is a structure here
+    lineFormat = struct('Color', [1 1 0], 'LineWidth', 2);
+    h_centerline = fcn_plotRoad_plotLL(sceneData.CenterlineLL, lineFormat, figNum);
+    set(h_centerline, 'DisplayName', 'The centerline: fcn\_plotRoad\_plotLL(LL, format, figNum)');
+    legendHandles = [legendHandles h_centerline];
+end
+if stage == 4
+    % Each point colored by its distance from the base station
+    pointFormat = struct('Marker', '.', 'MarkerSize', 12, 'LineStyle', 'none');
+    fcn_plotRoad_plotLLI([sceneData.CenterlineLL sceneData.DistanceFromBase], pointFormat, sceneData.DistanceColorMap, figNum);
+    fcn_INTERNAL_showColorScale(mapAxes, mapBox, sceneData.DistanceColorMap, sceneData.DistanceFromBase);
+end
+if stage >= 5
+    % Rings in meters around the Pendulum; the center is [lat lon alt]
+    h_rings = fcn_plotRoad_plotLLCircle([sceneData.PendulumLL 0], sceneData.RingRadius, [], ...
+        sceneData.RingColorMap, [sceneData.NumberOfRings 90], figNum);
+    set(h_rings(end), 'DisplayName', sprintf('Rings out to %.0f m: fcn\\_plotRoad\\_plotLLCircle', sceneData.RingRadius));
+    legendHandles = [legendHandles h_rings(end)];
+end
+
+% The view: the tour jumps to one named area per step; every other panel
+% has the same view (the plotRoad calls move the map's center and zoom, so
+% the limits are set after them)
+if stage == 6
+    regionName = sceneData.RegionNames{stepIndex};
+    fcn_plotRoad_zoomToRegion('Test Track', regionName, sceneData.ZoomLevel, figNum);
+    stepLines = {sprintf('Area %.0f of %.0f: ''%s''', stepIndex, numel(sceneData.RegionNames), regionName)};
+else
+    geolimits(mapAxes, sceneData.MapLimits(1,:), sceneData.MapLimits(2,:));
+end
+if ~isempty(legendHandles)
+    fcn_INTERNAL_placeMapLegend(demoFigure, mapAxes, legendHandles);
+end
+end % Ends fcn_INTERNAL_drawScene
+
+%% fcn_INTERNAL_drawRegionGrid
+function fcn_INTERNAL_drawRegionGrid(demoFigure, sceneData)
+% All the named areas at once (D016): on the left, an overview of the
+% Test Track with a numbered marker for each area; on the right, a small
+% map per area, 2 rows of 4, each zoomed by fcn_plotRoad_zoomToRegion
+% itself. The overview's markers sit at the centers the small maps were
+% zoomed to, so the list of places lives only in zoomToRegion. Every map
+% is tagged 'demoPanels_tile', and all of them fit in the space between
+% the narration at the top and the control strip at the bottom, in
+% normalized units, so they grow with the figure.
+regionNames = sceneData.RegionNames;
+numRegions = numel(regionNames);
+figurePixels = getpixelposition(demoFigure);
+gridBottom = (170 + 2 + 14)/figurePixels(4); % just above the control strip and its line
+gridTop = 0.77;                              % just under the narration
+titleRoom = 30/figurePixels(4);              % room for each map's title, two lines
+overviewWidth = 0.30;
+regionsLeft = 0.35;
+columnWidth = (0.98 - regionsLeft)/4;
+rowHeight = (gridTop - gridBottom)/2;
+lineColor = [1 1 0];
+
+% The small maps, 2 rows of 4, right of the overview
+regionCenters = nan(numRegions, 2);
+for ith_region = 1:numRegions
+    columnIndex = mod(ith_region-1, 4);
+    rowIndex = floor((ith_region-1)/4); % 0 is the top row
+    regionBox = [regionsLeft + columnIndex*columnWidth + 0.005, ...
+        gridTop - (rowIndex+1)*rowHeight + 0.005, columnWidth - 0.01, rowHeight - titleRoom - 0.01];
+    regionAxes = geoaxes(demoFigure, 'Units', 'normalized', 'Position', regionBox, ...
+        'PositionConstraint', 'innerposition', 'Tag', 'demoPanels_tile');
+    hold(regionAxes, 'on'); % before any plot, so the Tag stays
+    geobasemap(regionAxes, 'satellite');
+    geoplot(regionAxes, sceneData.CenterlineLL(:,1), sceneData.CenterlineLL(:,2), '-', 'Color', lineColor, 'LineWidth', 1.5);
+    set(demoFigure, 'CurrentAxes', regionAxes); % zoomToRegion zooms the current axes
+    fcn_plotRoad_zoomToRegion('Test Track', regionNames{ith_region}, sceneData.ZoomLevel, demoFigure.Number);
+    regionCenters(ith_region,:) = regionAxes.MapCenter;
+    % The title: the number, then the name to type, wrapped to fit the
+    % small map
+    title(regionAxes, fcn_INTERNAL_wrapTitle(sprintf('%.0f. ''%s''', ith_region, regionNames{ith_region}), 18), ...
+        'FontSize', 8, 'FontWeight', 'normal', 'Interpreter', 'none');
+    fcn_INTERNAL_plainMap(regionAxes);
+end
+
+% The overview, on the left
+overviewBox = [0.02 gridBottom overviewWidth gridTop - gridBottom - titleRoom];
+overviewAxes = geoaxes(demoFigure, 'Units', 'normalized', 'Position', overviewBox, ...
+    'PositionConstraint', 'innerposition', 'Tag', 'demoPanels_tile');
+hold(overviewAxes, 'on');
+geobasemap(overviewAxes, 'satellite');
+geoplot(overviewAxes, sceneData.CenterlineLL(:,1), sceneData.CenterlineLL(:,2), '-', 'Color', lineColor, 'LineWidth', 1.5);
+geoscatter(overviewAxes, regionCenters(:,1), regionCenters(:,2), 90, [1 0.3 0.3], 'filled', ...
+    'MarkerEdgeColor', 'w', 'LineWidth', 1.5);
+for ith_region = 1:numRegions
+    text(overviewAxes, regionCenters(ith_region,1), regionCenters(ith_region,2), ...
+        sprintf('  %.0f', ith_region), 'Color', 'w', 'FontWeight', 'bold', 'FontSize', 11);
+end
+geolimits(overviewAxes, sceneData.MapLimits(1,:), sceneData.MapLimits(2,:));
+title(overviewAxes, sprintf('The Test Track: the %.0f named areas', numRegions), 'FontSize', 9);
+fcn_INTERNAL_plainMap(overviewAxes);
+end % Ends fcn_INTERNAL_drawRegionGrid
+
+%% fcn_INTERNAL_wrapTitle
+function titleLines = fcn_INTERNAL_wrapTitle(titleText, maxCharacters)
+% Splits a title into lines of at most maxCharacters, at spaces (a single
+% word longer than that keeps its own line)
+words = strsplit(titleText, ' ');
+titleLines = words(1);
+for ith_word = 2:numel(words)
+    candidate = [titleLines{end} ' ' words{ith_word}];
+    if length(candidate) <= maxCharacters
+        titleLines{end} = candidate;
+    else
+        titleLines{end+1} = words{ith_word}; %#ok<AGROW>
+    end
+end
+end % Ends fcn_INTERNAL_wrapTitle
+
+%% fcn_INTERNAL_plainMap
+function fcn_INTERNAL_plainMap(mapAxes)
+% A small map without tick labels, axis labels or scale bar, so the map
+% itself fills its box
+mapAxes.LatitudeAxis.TickLabels = {};
+mapAxes.LongitudeAxis.TickLabels = {};
+mapAxes.LatitudeLabel.String = '';
+mapAxes.LongitudeLabel.String = '';
+mapAxes.Scalebar.Visible = 'off';
+end % Ends fcn_INTERNAL_plainMap
+
+%% fcn_INTERNAL_placeMapLegend
+function fcn_INTERNAL_placeMapLegend(demoFigure, mapAxes, legendHandles)
+% The navigator places only its own axes' legend, so a map's legend is
+% placed here, the same way: horizontal, centered, in the band just above
+% the control strip, in one row (or two if one is wider than the figure).
+% Location 'none' keeps MATLAB from shrinking the map to make room.
+figurePixels = getpixelposition(demoFigure);
+legendHandle = legend(mapAxes, legendHandles, 'Orientation', 'horizontal', 'Location', 'none', ...
+    'NumColumns', numel(legendHandles), 'AutoUpdate', 'off');
+set(legendHandle, 'Units', 'pixels');
+legendPixels = get(legendHandle, 'Position');
+if legendPixels(3) > figurePixels(3) - 20 && numel(legendHandles) > 1
+    set(legendHandle, 'NumColumns', ceil(numel(legendHandles)/2));
+    legendPixels = get(legendHandle, 'Position');
+end
+set(legendHandle, 'Position', [(figurePixels(3) - legendPixels(3))/2, 170 + 2 + 6, legendPixels(3), legendPixels(4)]);
+set(legendHandle, 'Units', 'normalized');
+end % Ends fcn_INTERNAL_placeMapLegend
+
+%% fcn_INTERNAL_showColorScale
+function fcn_INTERNAL_showColorScale(mapAxes, mapBox, colorMapMatrix, intensityValues)
+% A color bar that matches the colors plotLLI used, from the smallest
+% intensity to the largest. plotLLI rounds each point to the NEAREST
+% color, so the first and last colors cover half-width bands at the ends:
+% the bar shows them half as wide, by listing every middle color twice.
+% The bar sits just right of the map, and the map is put back in its box
+% (a color bar would otherwise shrink it).
+numColors = size(colorMapMatrix,1);
+bandIndices = [1, repelem(2:numColors-1, 2), numColors];
+colormap(mapAxes, colorMapMatrix(bandIndices,:));
+clim(mapAxes, [min(intensityValues) max(intensityValues)]);
+colorBar = colorbar(mapAxes);
+colorBar.Label.String = 'Distance from the base station [m]';
+set(mapAxes, 'Position', mapBox);
+set(colorBar, 'Units', get(mapAxes, 'Units'), 'Position', [mapBox(1) + mapBox(3) + 0.01, mapBox(2), 0.02, mapBox(4)]);
+end % Ends fcn_INTERNAL_showColorScale
+
 %% fcn_INTERNAL_baseStation
 function [baseLatitude, baseLongitude, baseAltitude] = fcn_INTERNAL_baseStation()
 % The Test Track base station (the ENU origin): the values the demo sets in
@@ -196,139 +420,3 @@ if any(isnan([baseLatitude baseLongitude baseAltitude]))
     baseAltitude = 344.189;
 end
 end % Ends fcn_INTERNAL_baseStation
-
-%% fcn_INTERNAL_openDemoFigure
-function demoFigure = fcn_INTERNAL_openDemoFigure(figureTag, figureName)
-% One figure per demo: reuse this demo's figure if it is still open
-% (copied as is from the Templates repo's demo scripts)
-demoFigure = findobj(groot, 'Type', 'figure', 'Tag', figureTag);
-if isempty(demoFigure)
-    demoFigure = figure('Tag', figureTag);
-else
-    demoFigure = demoFigure(1);
-    clf(demoFigure);
-    if strcmp(demoFigure.Visible, 'on')
-        figure(demoFigure); % bring it to the front
-    end
-end
-set(demoFigure, 'Name', figureName, 'NumberTitle', 'off');
-end % Ends fcn_INTERNAL_openDemoFigure
-
-%% fcn_INTERNAL_showRegionGrid
-function regionLayout = fcn_INTERNAL_showRegionGrid(demoFigure, centerlineLL, regionNames, zoomLevel, mapLimits)
-% Replaces the one map with a grid: an overview of the Test Track on the
-% left, and on the right one panel per named region, each zoomed by
-% fcn_plotRoad_zoomToRegion itself. The overview's numbered markers sit at
-% the centers the panels were zoomed to, so the region list lives only in
-% zoomToRegion. The figure is widened to fit 9 maps (kept on the screen).
-numRegions = numel(regionNames);
-figurePosition = get(demoFigure, 'Position');
-screenSize = get(groot, 'ScreenSize');
-newWidth = min(1500, screenSize(3) - 40);
-newHeight = min(700, screenSize(4) - 120);
-newLeft = max(20, min(figurePosition(1), screenSize(3) - newWidth - 20));
-newBottom = max(40, min(figurePosition(2), screenSize(4) - newHeight - 80));
-set(demoFigure, 'Position', [newLeft newBottom newWidth newHeight]);
-clf(demoFigure);
-regionLayout = tiledlayout(demoFigure, 2, 6, 'TileSpacing', 'compact', 'Padding', 'compact');
-
-% The panels, 2 rows of 4, right of the overview
-tileNumbers = [3 4 5 6 9 10 11 12];
-regionCenters = nan(numRegions, 2);
-for ith_region = 1:numRegions
-    regionAxes = geoaxes(regionLayout);
-    regionAxes.Layout.Tile = tileNumbers(ith_region);
-    geobasemap(regionAxes, 'satellite');
-    hold(regionAxes, 'on');
-    geoplot(regionAxes, centerlineLL(:,1), centerlineLL(:,2), '-', 'Color', [1 1 0], 'LineWidth', 1.5);
-    set(demoFigure, 'CurrentAxes', regionAxes); % zoomToRegion zooms the current axes
-    fcn_plotRoad_zoomToRegion('Test Track', regionNames{ith_region}, zoomLevel, demoFigure.Number);
-    regionCenters(ith_region,:) = regionAxes.MapCenter;
-    title(regionAxes, sprintf('%d. ''%s''', ith_region, regionNames{ith_region}), 'FontSize', 9, 'Interpreter', 'none');
-    regionAxes.LatitudeAxis.TickLabels = {};
-    regionAxes.LongitudeAxis.TickLabels = {};
-    regionAxes.LatitudeLabel.String = '';
-    regionAxes.LongitudeLabel.String = '';
-    regionAxes.Scalebar.Visible = 'off';
-end
-
-% The overview, 2 by 2 tiles on the left
-overviewAxes = geoaxes(regionLayout);
-overviewAxes.Layout.Tile = 1;
-overviewAxes.Layout.TileSpan = [2 2];
-geobasemap(overviewAxes, 'satellite');
-hold(overviewAxes, 'on');
-geoplot(overviewAxes, centerlineLL(:,1), centerlineLL(:,2), '-', 'Color', [1 1 0], 'LineWidth', 1.5);
-geoscatter(overviewAxes, regionCenters(:,1), regionCenters(:,2), 140, [1 0.3 0.3], 'filled', ...
-    'MarkerEdgeColor', 'w', 'LineWidth', 1.5);
-for ith_region = 1:numRegions
-    text(overviewAxes, regionCenters(ith_region,1), regionCenters(ith_region,2), ...
-        sprintf('  %d', ith_region), 'Color', 'w', 'FontWeight', 'bold', 'FontSize', 13);
-end
-geolimits(overviewAxes, mapLimits(1,:), mapLimits(2,:));
-title(overviewAxes, sprintf('The Test Track: the %d named areas', numRegions));
-overviewAxes.LatitudeLabel.String = '';
-overviewAxes.LongitudeLabel.String = '';
-end % Ends fcn_INTERNAL_showRegionGrid
-
-%% fcn_INTERNAL_narrate
-function fcn_INTERNAL_narrate(demoAxes, assertionText, subtitleText, secondsToShow)
-% The step's claim (the assertion) is the title; the subtitle stays the
-% same. demoAxes may also be a tiled layout (step 6), titled the same way. Map axes have no X and Y labels (latitude and longitude are on
-% the ticks). Then a pause, so the step can be read before the next one
-% changes the figure.
-title(demoAxes, fcn_INTERNAL_wrap(assertionText, 90), 'Interpreter', 'none', 'FontWeight', 'bold');
-subtitle(demoAxes, subtitleText, 'Interpreter', 'none');
-drawnow;
-pause(secondsToShow);
-end % Ends fcn_INTERNAL_narrate
-
-%% fcn_INTERNAL_wrap
-function wrappedLines = fcn_INTERNAL_wrap(longText, maxCharacters)
-% Splits text into lines of at most maxCharacters, at spaces
-words = strsplit(longText, ' ');
-wrappedLines = words(1);
-for ith_word = 2:numel(words)
-    candidate = [wrappedLines{end} ' ' words{ith_word}];
-    if length(candidate) <= maxCharacters
-        wrappedLines{end} = candidate;
-    else
-        wrappedLines{end+1} = words{ith_word}; %#ok<AGROW>
-    end
-end
-end % Ends fcn_INTERNAL_wrap
-
-%% fcn_INTERNAL_showColorScale
-function fcn_INTERNAL_showColorScale(demoAxes, colorMapMatrix, intensityValues, labelText)
-% A color bar that matches the colors the plotRoad I-functions used, from
-% the smallest intensity to the largest. They round each point to the
-% NEAREST color, so the first and last colors cover half-width bands: the
-% bar shows them half as wide, by listing every middle color twice.
-numColors = size(colorMapMatrix,1);
-bandIndices = [1, repelem(2:numColors-1, 2), numColors];
-set(demoAxes, 'Colormap', colorMapMatrix(bandIndices,:));
-clim(demoAxes, [min(intensityValues) max(intensityValues)]);
-colorBar = colorbar(demoAxes);
-colorBar.Label.String = labelText;
-end % Ends fcn_INTERNAL_showColorScale
-
-%% fcn_INTERNAL_waitForUser
-function fcn_INTERNAL_waitForUser(demoFigure)
-% Keeps the result on screen until a key press in the figure or a click,
-% then closes the figure (B002, Q016 A). Closing the figure also ends the
-% wait. With no one to press a key (matlab -batch, or a hidden figure),
-% waits 5 s instead and leaves the figure open, so a test can check it.
-if batchStartupOptionUsed || strcmp(demoFigure.Visible, 'off')
-    pause(5);
-    return
-end
-set(groot, 'CurrentFigure', demoFigure); % waitforbuttonpress watches this figure
-try
-    waitforbuttonpress;
-catch
-    % The figure was closed: that also ends the demo
-end
-if ishghandle(demoFigure)
-    close(demoFigure);
-end
-end % Ends fcn_INTERNAL_waitForUser
