@@ -1,10 +1,10 @@
 # Handoff — 2026-12-17 13:04 ET
-Was doing: W014 (head-and-tail figNum last), done and tested; session closing for a PC power reset (Sean, 13:02). State: everything committed on branch claude/2026-12-17-after-merge12 and pushed; merge request MRG4 posted in the chat, not yet merged.
+Was doing: W014 (head-and-tail figNum last), done and tested; session closing for a PC power reset (Sean, 13:02). State: merged by Sean at 13:22 (pull request #13, origin/main 61f5508); records on branch claude/2026-12-17-after-merge13 (from 61f5508), records only, no merge needed yet.
 Files touched (uncommitted): none after this commit.
 Running now: nothing (no MATLAB, no background jobs, no agents, no scheduled tasks).
 Next step: card #1 W025 (functions to the newest function template): first check GitHub's newest Templates release (the local Templates copy says function v1.2, release v1.6; Sean thinks it is newer), then convert one function with its test as the pattern for Sean. Then merge and release; then card #2 W021 (VDClass map function; needs Sean's folder approval for Project_VDClass\scratch\repro_W097).
 Open questions: Q011, Q025, Q027 (in the work queue).
-Waiting on the user: MRG4 (merge); folder approval for card #2 later.
+Waiting on the user: folder approval for card #2 later (MRG4 merged 13:22).
 Waiting on other repos: DebugTools (REQ_PlotRoad_W030), Templates (REQ_PlotRoad_W024, W026, W027); Templates was closed, no receipts yet.
 Gotchas found this session: L008 (to-do questions name cards by number).
 Context not carried over: the card sorter and editor widgets live only in this chat; their results are in D026 and D027.
