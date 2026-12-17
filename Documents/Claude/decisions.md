@@ -121,3 +121,9 @@ Affects: W023, W012, T002, W017; DemoScripts/, script_demo_plotRoad.m, Functions
 - Q036 "A: Remove them": the 44 old step pictures of the menu demos (`Images/script_demo_plotRoad_<topic>_step<n>.png/.jpg`), unused since the panel demos' explanation files show one last-panel picture each, are removed with `git rm` in the same pull request.  ← Q036
 Why: recommended option; a search found no file that uses them.
 Affects: W023, Images/.
+
+## D020 · 2026-12-17 03:00 ET (answers at about 03:01; recorded 03:02) · Sean Brennan
+At 03:00: "Main points are fine. We may refine them later, but let's move on as they are clear now. New demo format looks fine. (Card #1)"
+- Q037: "Main points" means card #2 (T004), "...said whether each panel's point is plain": each panel's point is plain; may be refined later.  ← Q037
+- Q038 "A: Yes, T004 passed": Sean watched the panel demos on screen. T004 passes; W023 (card #1, the move to panel demos) and W017 (card #4, the demo-menu task) close. The choices Claude made unattended, listed under "Review now" in each explanation file (32-color maps, the hidden color bar, points3D's base station on the floor, zooms keeping the view's shape, the animation's frame count, the replay on the map, the maps grid's size, the grey traces legend), stand as built.  ← Q038
+Affects: W023, T004, W017; the seven Documents/Documentation_PlotRoad_DemoExplanation_<topic>.md.

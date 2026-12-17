@@ -2,11 +2,11 @@
 
 *Script `DemoScripts/script_demo_plotRoad_pointsXY.m`, menu option 1 of `script_demo_plotRoad`. Shows `fcn_plotRoad_plotXY`, `fcn_plotRoad_plotXYI` and `fcn_plotRoad_reduceColorMap` on the PSU Test Track centerline. The rules every demo follows are in the Templates repo, `Documents/Documentation_Templates_DemoScripts.md` (template v1.6).*
 
-**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; not yet seen on screen by Sean. The step-by-step version before it passed Sean's T001 (2026-12-10).
+**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; Sean watched it on screen and passed it (T004, 2026-12-17 03:00, D020). The step-by-step version before it passed Sean's T001 (2026-12-10).
 
 ## Review now
 **(Claude to user)**
-- Whether each panel's point is plain from its figure and narration, and the pace (3 s a panel at 1.0x): Sean's on-screen review of the panel demos (the T-step on card #1, W023).
+- Nothing open: Sean's on-screen review passed (T004, 2026-12-17 03:00); see the Change log.
 
 ## How to run it
 
@@ -66,6 +66,7 @@ The summary (panel 7):
 ## Change log
 - 2026-12-10, Claude: first written as `Documentation_PlotRoad_DemoPointsXY.md` (W017), one picture per step; T001 passed (Sean, 2026-12-10 15:47: "looks good. It demonstrates several key tools in the repo very quickly and clearly. It motivates it well by using a test track data.").
 - 2026-12-17, Claude (W023, Sean's Q034 A): renamed to the template's name and rewritten for the panel demo, in the template's layout (how to run, panel by panel, the idea, one picture, try this, where tested). A setup panel (the base station) is new. The six step pictures (`Images/script_demo_plotRoad_pointsXY_step*.png`) are no longer used.
+- 2026-12-17 03:00, Sean (T004 passed, D020): "New demo format looks fine"; each panel's point is plain (may be refined later). Review item closed: each panel's point and the pace (3 s a panel).
 
 ## Sources
 - Templates repo, `Documents/Documentation_Templates_DemoScripts.md` sections 3 and 6 (the panel demo and its explanation file), read 2026-12-17.

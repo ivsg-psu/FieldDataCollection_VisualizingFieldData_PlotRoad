@@ -2,12 +2,11 @@
 
 *Script `DemoScripts/script_demo_plotRoad_lanes.m`, menu option 5 of `script_demo_plotRoad`. Shows `fcn_plotRoad_calcLaneBoundaries` and `fcn_plotRoad_calcLaneBoundingBox` on a vehicle's path recorded at the PSU Test Track. The rules every demo follows are in the Templates repo, `Documents/Documentation_Templates_DemoScripts.md` (template v1.6).*
 
-**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; not yet seen on screen by Sean. The step-by-step version before it was built 2026-12-10 (W017) and waited on Sean's T002.
+**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; Sean watched it on screen and passed it (T004, 2026-12-17 03:00, D020). The step-by-step version before it was built 2026-12-10 (W017) and waited on Sean's T002.
 
 ## Review now
 **(Claude to user)**
-- Whether each panel's point is plain from its figure and narration, and the pace (3 s a panel at 1.0x): Sean's on-screen review of the panel demos (the T-step on card #1, W023).
-- New in the panel version: panel 2 marks with a dashed magenta box where panels 3 to 5 zoom in, and the zoomed view is 40 m wide by about 33 m tall (the whole lap's shape), so the plot box keeps its size.
+- Nothing open: Sean's on-screen review passed (T004, 2026-12-17 03:00); see the Change log.
 
 ## How to run it
 
@@ -62,6 +61,7 @@ The summary (panel 6):
 ## Change log
 - 2026-12-10, Claude: first written as `Documentation_PlotRoad_DemoLanes.md` (W017), six timed steps with one picture each; Q019 replaced by Q021 (whole recording, repeats dropped; Sean: "A: whole recording (Recommended)", D014).
 - 2026-12-17, Claude (W023, Sean's Q034 A): renamed to the template's name and rewritten for the panel demo, in the template's layout (how to run, panel by panel, the idea, one picture, try this, where tested). The dashed zoom box in panel 2 is new. The six step pictures (`Images/script_demo_plotRoad_lanes_step*.png`) are no longer used; they are not deleted.
+- 2026-12-17 03:00, Sean (T004 passed, D020): "New demo format looks fine"; each panel's point is plain (may be refined later). Review items closed, as built: each panel's point and the pace (3 s a panel); panel 2's dashed box marking the zoom, and the zoomed view 40 m by about 33 m.
 
 ## Sources
 - Templates repo, `Documents/Documentation_Templates_DemoScripts.md` sections 2, 3 and 6 (the panel demo and its explanation file), read 2026-12-17.

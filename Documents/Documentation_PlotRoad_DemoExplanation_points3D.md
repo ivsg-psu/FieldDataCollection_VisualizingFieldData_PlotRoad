@@ -2,13 +2,11 @@
 
 *Script `DemoScripts/script_demo_plotRoad_points3D.m`, menu option 2 of `script_demo_plotRoad`. Shows `fcn_plotRoad_plotXYZ` and `fcn_plotRoad_plotXYZI` on lane-marking points surveyed at the PSU Test Track. The rules every demo follows are in the Templates repo, `Documents/Documentation_Templates_DemoScripts.md` (template v1.6).*
 
-**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; not yet seen on screen by Sean. The step-by-step version before it was built 2026-12-10 (W017, menu demo MD2).
+**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; Sean watched it on screen and passed it (T004, 2026-12-17 03:00, D020). The step-by-step version before it was built 2026-12-10 (W017, menu demo MD2).
 
 ## Review now
 **(Claude to user)**
-- Whether each panel's point is plain from its figure and narration, and the pace (3 s a panel at 1.0x): Sean's on-screen review of the panel demos (the T-step on card #1, W023).
-- The base station is drawn on the floor of the box, not at its true height: the points are 22.6 m above it, and with it in the box the 3 m of height change was lost in empty space (seen in Claude's first hidden run). The legend says so. Is that clear enough?
-- Panel 4 of 7: is a 50-times stretch of the Up axis a fair way to show 3 m of height change? (carried over from the step-by-step version)
+- Nothing open: Sean's on-screen review passed (T004, 2026-12-17 03:00); see the Change log.
 
 ## How to run it
 
@@ -69,6 +67,7 @@ The summary (panel 7):
 ## Change log
 - 2026-12-10, Claude: first written as `Documentation_PlotRoad_DemoPoints3D.md` (W017, menu demo MD2), a step-by-step demo with one picture per step; not yet run by Sean.
 - 2026-12-17, Claude (W023, D018, Sean's Q034 A): renamed to the template's name and rewritten for the panel demo, in the template's layout (how to run, panel by panel, the idea, one picture, try this, where tested). A setup panel (the base station, drawn on the floor of the box) is new; the height colormap went from 256 to 32 colors. The six step pictures (`Images/script_demo_plotRoad_points3D_step*.png`) are no longer used.
+- 2026-12-17 03:00, Sean (T004 passed, D020): "New demo format looks fine"; each panel's point is plain (may be refined later). Review items closed, as built: each panel's point and the pace (3 s a panel); the base station drawn on the floor of the box (22.6 m below the points), said in the legend; the 50-times stretch of the Up axis in panel 4.
 
 ## Sources
 - Templates repo, `Documents/Documentation_Templates_DemoScripts.md` sections 2, 3 and 6 (the panel demo and its explanation file), read 2026-12-17.

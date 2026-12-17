@@ -2,12 +2,11 @@
 
 *Script `DemoScripts/script_demo_plotRoad_testTrackDrive.m`, menu option 7 of `script_demo_plotRoad`, the workflow demo. Shows `fcn_plotRoad_plotLL`, `fcn_plotRoad_plotTraceLL` (with `fcn_plotRoad_plotHeadTailLL`), `fcn_plotRoad_plotLLCircle`, `fcn_plotRoad_plotLLI`, `fcn_plotRoad_reduceColorMap`, `fcn_plotRoad_zoomToRegion` and `fcn_plotRoad_animatePlot` used together on one recorded drive. The rules every demo follows are in the Templates repo, `Documents/Documentation_Templates_DemoScripts.md` (template v1.6).*
 
-**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; not yet seen on screen by Sean. The step-by-step version before it (2026-12-10, W017) was not yet run by Sean.
+**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; Sean watched it on screen and passed it (T004, 2026-12-17 03:00, D020). The step-by-step version before it (2026-12-10, W017) was not yet run by Sean.
 
 ## Review now
 **(Claude to user)**
-- Whether each panel's point is plain from its map and narration, and the pace (3 s a still panel, 0.1 s a replay frame at 1.0x): Sean's on-screen review of the panel demos (the T-step on card #1, W023).
-- **The replay (panel 7) draws a new map for every frame.** In Claude's hidden run a frame took about 0.2 to 0.27 s (0.16 s in meters), so the replay stays on the map. A hidden run draws no window, so the real on-screen time, and whether the map flickers as each frame loads its satellite image, is for Sean to judge. If it is too slow or flickers, set `flagReplayOnMap = false` in the script's settings: the replay is then drawn in meters East and North of the base station, with `animatePlot('plotXYI', ...)`, and the narration says so.
+- Nothing open: Sean's on-screen review passed (T004, 2026-12-17 03:00); see the Change log.
 
 ## How to run it
 
@@ -73,6 +72,7 @@ The summary (panel 8):
 ## Change log
 - 2026-12-10, Claude: first written as `Documentation_PlotRoad_DemoTestTrackDrive.md` (W017, menu demo MD7), one picture per step. Q020 (Claude to Sean): the color is a computed distance, since the file holds positions only; keep it, or use a measured CV2X signal file? Sean: "A: keep computed (Recommended)" (D015). Earlier runs: the point colors did not line up with the rings (raw distances), so the colors became distance bands; `plotTraceLL` needs 3 columns.
 - 2026-12-17, Claude (W023, D018): renamed to the template's name and rewritten for the panel demo, in the template's layout (how to run, panel by panel, the idea, one picture, try this, where tested). The goal and setup are their own panels; the replay is one panel with one step per frame and marks; the bands are named in a legend instead of a color bar. The seven step pictures (`Images/script_demo_plotRoad_testTrackDrive_step*.jpg`) are no longer used; they are not deleted.
+- 2026-12-17 03:00, Sean (T004 passed, D020): "New demo format looks fine"; each panel's point is plain (may be refined later). Review items closed, as built: each panel's point and the pace (3 s a still panel, 0.1 s a replay frame); the replay stays on the satellite map (`flagReplayOnMap = true`; `false` draws it in meters).
 
 ## Sources
 - Templates repo, `Documents/Documentation_Templates_DemoScripts.md` sections 2, 3 (rule 10, continuous animations) and 6, read 2026-12-17.

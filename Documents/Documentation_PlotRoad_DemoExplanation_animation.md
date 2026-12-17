@@ -2,12 +2,11 @@
 
 *Script `DemoScripts/script_demo_plotRoad_animation.m`, menu option 6 of `script_demo_plotRoad`. Shows `fcn_plotRoad_animatePlot`, `fcn_plotRoad_calcRectangleXYZ`, `fcn_plotRoad_animateHandlesDataSlide` and `fcn_plotRoad_animateHandlesOnOff` on one recorded lap of the PSU Test Track. The rules every demo follows are in the Templates repo, `Documents/Documentation_Templates_DemoScripts.md` (template v1.6; continuous animations: section 3, rule 10).*
 
-**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; not yet seen on screen by Sean. The step-by-step version before it (2026-12-10) was waiting on Sean's T002.
+**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; Sean watched it on screen and passed it (T004, 2026-12-17 03:00, D020). The step-by-step version before it (2026-12-10) was waiting on Sean's T002.
 
 ## Review now
 **(Claude to user)**
-- Whether each animation reads well and its pace (0.1 s a frame, 15 points a frame, at 1.0x), and whether the two marks (the two ends of the track) are worth jumping to: Sean's on-screen review of the panel demos (the T-step on card #1, W023).
-- The car view moves about 21 m a frame in a view 70 m tall: smooth enough, or should the car panel move fewer points a frame than the others?
+- Nothing open: Sean's on-screen review passed (T004, 2026-12-17 03:00); see the Change log.
 
 ## How to run it
 
@@ -84,6 +83,7 @@ The summary (panel 7):
 ## Change log
 - 2026-12-10, Claude: first written as `Documentation_PlotRoad_DemoAnimation.md` (W017, menu demo MD6), one picture per step; Q021 A (D014): the whole lap (1098 points) instead of the longest unbroken stretch.
 - 2026-12-17, Claude (W023, D018, unattended): renamed to the template's name and rewritten for the panel demo, in the template's layout. Each animation is one panel with one step per frame, drawn from scratch, with the two ends of the track as marks (template rule 10); a setup panel and a still summary panel with a legend are new. The six step pictures (`Images/script_demo_plotRoad_animation_step*.png`) are no longer used; they are not deleted.
+- 2026-12-17 03:00, Sean (T004 passed, D020): "New demo format looks fine"; each panel's point is plain (may be refined later). Review items closed, as built: each animation's look and pace (0.1 s and 15 points a frame) and its two marks; the car view moving about 21 m a frame.
 
 ## Sources
 - Templates repo, `Documents/Documentation_Templates_DemoScripts.md` sections 2, 3 (rule 10) and 6, and `DemoScripts/script_demo_Templates_slidingWindow.m`, read 2026-12-17.

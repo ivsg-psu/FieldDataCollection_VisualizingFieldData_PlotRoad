@@ -2,12 +2,11 @@
 
 *Script `DemoScripts/script_demo_plotRoad_traces.m`, menu option 4 of `script_demo_plotRoad`. Shows `fcn_plotRoad_plotTraceXY` (with `fcn_plotRoad_plotHeadTailXY`, which marks each start and end) and `fcn_plotRoad_plotTraces` on five surveyed lane-marking traces from the PSU Test Track. The rules every demo follows are in the Templates repo, `Documents/Documentation_Templates_DemoScripts.md` (template v1.6).*
 
-**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; not yet seen on screen by Sean. The step-by-step version before it (2026-12-10, W017) was waiting for Sean's look (T002).
+**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; Sean watched it on screen and passed it (T004, 2026-12-17 03:00, D020). The step-by-step version before it (2026-12-10, W017) was waiting for Sean's look (T002).
 
 ## Review now
 **(Claude to user)**
-- Whether each panel's point is plain from its figure and narration, and the pace (3 s a panel at 1.0x): Sean's on-screen review of the panel demos (the T-step on card #1, W023).
-- The legend is grey like the plot from panel 3 on, so the white trace lines and the white base-station cross show in it too (Claude's choice, unattended).
+- Nothing open: Sean's on-screen review passed (T004, 2026-12-17 03:00); see the Change log.
 
 ## How to run it
 
@@ -68,6 +67,7 @@ The summary (panel 7):
 ## Change log
 - 2026-12-10, Claude: first written as `Documentation_PlotRoad_DemoTraces.md` (W017, menu demo MD4), one picture per step, a 6-step timed demo. Q018 (Claude to Sean): `plotTraceXY` turns the axes grey by itself; keep the grey, or set white? Sean: "A: keep the grey (Recommended)" (D013).
 - 2026-12-17, Claude (W023, D018): renamed to the template's name and rewritten for the panel demo, in the template's layout (how to run, panel by panel, the idea, one picture, try this, where tested). A setup panel (the surveyed points as dots, and the base station) is new; the zoomed view keeps the full view's shape. The six step pictures (`Images/script_demo_plotRoad_traces_step*.png`) are no longer used; they are not deleted.
+- 2026-12-17 03:00, Sean (T004 passed, D020): "New demo format looks fine"; each panel's point is plain (may be refined later). Review items closed, as built: each panel's point and the pace (3 s a panel); the grey legend from panel 3 on.
 
 ## Sources
 - Templates repo, `Documents/Documentation_Templates_DemoScripts.md` sections 2, 3 and 6 (the panel demo and its explanation file), read 2026-12-17.

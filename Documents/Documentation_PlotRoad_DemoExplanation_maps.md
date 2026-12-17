@@ -2,12 +2,11 @@
 
 *Script `DemoScripts/script_demo_plotRoad_maps.m`, menu option 3 of `script_demo_plotRoad`. Shows `fcn_plotRoad_plotLL`, `fcn_plotRoad_plotLLI`, `fcn_plotRoad_plotLLCircle` and `fcn_plotRoad_zoomToRegion` on the PSU Test Track centerline, over a satellite map. The rules every demo follows are in the Templates repo, `Documents/Documentation_Templates_DemoScripts.md` (template v1.6).*
 
-**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; not yet seen on screen by Sean. The step-by-step version before it was built on 2026-12-10 (W017) with the tour and the grid of Sean's D016.
+**Status:** BUILT as a panel demo, 2026-12-17, Claude (W023, D018), unattended; Sean watched it on screen and passed it (T004, 2026-12-17 03:00, D020). The step-by-step version before it was built on 2026-12-10 (W017) with the tour and the grid of Sean's D016.
 
 ## Review now
 **(Claude to user)**
-- Whether each panel's point is plain from its map and narration, and the pace (3 s a panel, 1.5 s per area in the tour, at 1.0x): Sean's on-screen review of the panel demos (the T-step on card #1, W023).
-- The grid of the 8 areas (panel 7) now fits inside the demo's figure instead of widening it to 1500 pixels, so each small map is about 115 x 150 pixels at the figure's opening size. Enlarging the figure enlarges them.
+- Nothing open: Sean's on-screen review passed (T004, 2026-12-17 03:00); see the Change log.
 
 ## How to run it
 
@@ -71,6 +70,7 @@ The summary (panel 8):
 ## Change log
 - 2026-12-10, Claude: first written as `Documentation_PlotRoad_DemoMaps.md` (W017, menu demo MD3), one picture per step; the rings kept at the Pendulum (Q017 A, D013); Sean's idea of the named areas side by side became a tour of all 8, then a grid (Q024 A, D016); `plotLLCircle` needs the center as `[lat lon alt]`.
 - 2026-12-17, Claude (W023, D018): renamed to the template's name and rewritten for the panel demo, in the template's layout (how to run, panel by panel, the idea, one picture, try this, where tested). The old step 1 (the map from `plotLL` with no data) is now the setup panel; a goal panel shows the map alone; the tour is one panel with a step per area; the grid fits inside the navigator's figure. The seven step pictures (`Images/script_demo_plotRoad_maps_step*.jpg`) are no longer used.
+- 2026-12-17 03:00, Sean (T004 passed, D020): "New demo format looks fine"; each panel's point is plain (may be refined later). Review items closed, as built: each panel's point and the pace (3 s a panel, 1.5 s per area in the tour); the grid of the 8 areas inside the demo's figure (each small map about 115 x 150 pixels at the opening size).
 
 ## Sources
 - Templates repo, `Documents/Documentation_Templates_DemoScripts.md` sections 2, 3 and 6 (the demo script, the panel demo and its explanation file), read 2026-12-17.
