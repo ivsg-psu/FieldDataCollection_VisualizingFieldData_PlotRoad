@@ -147,3 +147,9 @@ T005b notes, 04:57: "The end of demo 2 would work much better as a summary by sh
 - Q046 "A: Not sure; seen in 4": Claude adds a forced redraw of the Play button after each icon change (a guess at a repaint glitch); Sean watches for it in the retest.  ← Q046
 - Q047 "C: One map, reused": the navigator keeps a 'demoPanels_panelTile' between a panel's steps, so demo 7's replay makes its satellite map once and redraws only the dots.  ← Q047
 Affects: B006, B007, T005b; script_demo_plotRoad_points3D, _maps, _testTrackDrive; fcn_plotRoad_demoPanels and its test.
+
+## D024 · 2026-12-17 06:09 ET · Sean Brennan
+T005c, 06:09: "Demo 7 is still hanging up, and white button still not fixed. Suggest we move to someday item so we can wrap up."
+- Bugs B006 (the Play button turns blank white) and B007 (demo 7 hangs MATLAB at its end) stay open as a someday item (W028), with what was tried; the branch is merged without their fix. The rest of T005c was not reported as failing, so the owner test is closed as passed for the template migration.
+Why: the same fixes failed twice on screen; Claude cannot see either bug in a hidden run.
+Affects: B006, B007, W028, T005, W012 (ready to merge).
