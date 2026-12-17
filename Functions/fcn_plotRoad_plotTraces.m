@@ -1,5 +1,6 @@
 function [LLA_trace, ENU_trace, STH_trace]  = fcn_plotRoad_plotTraces(...
-    Trace_coordinates, input_coordinates_type, varargin)
+    Trace_coordinates, input_coordinates_type, plotFormat, reference_unit_tangent_vector, ...
+    flag_plot_headers_and_tailers, LLA_figNum, ENU_figNum, STH_figNum)
 %fcn_plotRoad_plotTraces   plots traces in LLA, ENU, and/or STH coords given one of three formats,
 % returning all formats
 %
@@ -44,7 +45,16 @@ function [LLA_trace, ENU_trace, STH_trace]  = fcn_plotRoad_plotTraces(...
 %
 %       ENU_figNum: a figure number for the ENU plot
 %
-%       STH_figNum: a figure number for the STH plot
+%       STH_figNum: a figure number for the STH plot. If set to -1 (with
+%       all 8 inputs given), skips any input checking or debugging,
+%       nothing is plotted, and only the outputs are computed (fast mode).
+%
+%       If LLA_figNum, ENU_figNum and STH_figNum are all empty, the LLA
+%       trace is plotted in figure 678532.
+%
+%       This function has no FigNum= option: it takes three figure
+%       numbers, one per plot, so a single FigNum would not say which plot
+%       it means (W025). All inputs stay positional, as before.
 %
 % OUTPUTS:
 %
@@ -52,9 +62,23 @@ function [LLA_trace, ENU_trace, STH_trace]  = fcn_plotRoad_plotTraces(...
 %       ENU_trace: an Nx2 or Nx3 output of the ENU values
 %       STH_trace: an Nx2 or Nx3 output of the STH values
 %
+% ERRORS (each with its own ID, so a test or a caller can tell them apart):
+%
+%      plotRoad:plotTraces:badTraceCoordinates     Trace_coordinates is not
+%                                                  an [Nx2] or [Nx3]
+%                                                  numeric matrix
+%      plotRoad:plotTraces:badInputCoordinatesType input_coordinates_type
+%                                                  is not "LLA", "ENU" or
+%                                                  "STH" (was
+%                                                  fcn_plotRoad_plotTraces:unknownCoordinateType
+%                                                  before 2026_12_17)
+%
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_breakArrayByNans
+%      GPS class (GPSClass library): WGSLLA2ENU, ENU2WGSLLA
+%      fcn_plotRoad_plotTraceLL
+%      fcn_plotRoad_plotTraceXY
 %
 % EXAMPLES:
 %
@@ -67,7 +91,7 @@ function [LLA_trace, ENU_trace, STH_trace]  = fcn_plotRoad_plotTraces(...
 % This function was written on 2024_03_23 by V. Wagh
 % Questions or comments? vbw5054@psu.edu
 
-% IVSG template: function v1.0 (2026-11-29)
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 % 
@@ -125,20 +149,49 @@ function [LLA_trace, ENU_trace, STH_trace]  = fcn_plotRoad_plotTraces(...
 % - Added the "IVSG template: function v1.0" line, after a check of
 %   % its layout against function template v1.0 (template v1.6 move,
 %   % W012, D021)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025, D028, D029, D030):
+%   % * Inputs are declared in an arguments block, all positional as
+%   %   before; no FigNum= option, as the function takes three figure
+%   %   numbers (one per plot)
+%   % * Input checks use MATLAB's own functions, each error with its own
+%   %   ID (plotRoad:plotTraces:...), in place of
+%   %   fcn_DebugTools_checkInputsToFunctions: much faster
+%   % * The unknown-coordinate-type error ID is now
+%   %   plotRoad:plotTraces:badInputCoordinatesType (was
+%   %   fcn_plotRoad_plotTraces:unknownCoordinateType); same message
+%   % * The plot titles, and the internal functions' plots, are given
+%   %   their axes handles
+%   % * No change to the outputs or to what is plotted
 
 % TO-DO:
-% 
+%
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
 
 
+% Declare the inputs. This block only names the inputs and sets their
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call. The real input checks are in the gated section below.
+% All inputs stay positional; an empty input means "use the default", as
+% before.
+arguments
+    Trace_coordinates
+    input_coordinates_type
+    plotFormat = []                     % Plot style; [] for the default, magenta
+    reference_unit_tangent_vector = []  % STH reference direction; [] for the default
+    flag_plot_headers_and_tailers = []  % 1 to mark head and tail; [] for the default, 1
+    LLA_figNum = []                     % Figure for the LLA plot
+    ENU_figNum = []                     % Figure for the ENU plot
+    STH_figNum = []                     % Figure for the STH plot; -1 for fast mode
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 8; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the last figure number is
+% given as -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(STH_figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -178,52 +231,40 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
+        % The number of inputs is checked by the arguments block above
 
-        % Check the LLdata input
-        fcn_DebugTools_checkInputsToFunctions(...
-            Trace_coordinates, '2or3column_of_mixed');
-
+        % Check the Trace_coordinates input: numbers in 2 or 3 columns;
+        % NaN is allowed (it separates pieces of a trace). The checks are
+        % MATLAB's own, written out here: much faster than a general
+        % checking function (function template v1.2)
+        if ~isnumeric(Trace_coordinates) || ~ismatrix(Trace_coordinates) || ~any(size(Trace_coordinates,2)==[2 3])
+            error('plotRoad:plotTraces:badTraceCoordinates', ...
+                'Trace_coordinates must be an N x 2 or N x 3 numeric matrix of points.');
+        end
     end
 end
 
-% Does user want to specify plotFormat?
-
-% Set defaults
-plotFormat.Color = [1 0 1]; % Default is magenta
-plotFormat.Marker = '.';
-plotFormat.MarkerSize = 10;
-plotFormat.LineStyle = '-';
-plotFormat.LineWidth = 3;
-if 3 <= nargin
-    input = varargin{1};
-    if ~isempty(input)
-        plotFormat = input;
-    end
+% Does user want to specify plotFormat? If not, use the defaults
+if isempty(plotFormat)
+    plotFormat = struct;
+    plotFormat.Color = [1 0 1]; % Default is magenta
+    plotFormat.Marker = '.';
+    plotFormat.MarkerSize = 10;
+    plotFormat.LineStyle = '-';
+    plotFormat.LineWidth = 3;
 end
 
 hard_coded_reference_unit_tangent_vector_outer_lanes   = [0.793033249943519   0.609178351949592];
 hard_coded_reference_unit_tangent_vector_LC_south_lane = [0.794630317120972   0.607093616431785];
 
 % Does user want to specify reference_unit_tangent_vector?
-reference_unit_tangent_vector = hard_coded_reference_unit_tangent_vector_LC_south_lane; % Initialize the reference vector
-if 4 <= nargin
-    temp = varargin{2};
-    if ~isempty(temp)
-        reference_unit_tangent_vector = temp;
-    else
-        reference_unit_tangent_vector = hard_coded_reference_unit_tangent_vector_LC_south_lane; % Initialize the reference vector
-    end
+if isempty(reference_unit_tangent_vector)
+    reference_unit_tangent_vector = hard_coded_reference_unit_tangent_vector_LC_south_lane; % Initialize the reference vector
 end
 
 % Does user want to specify flag_plot_headers_and_tailers?
-flag_plot_headers_and_tailers   = 1;
-if 5 <= nargin
-    temp = varargin{3};
-    if ~isempty(temp)
-        flag_plot_headers_and_tailers = temp;
-    end
+if isempty(flag_plot_headers_and_tailers)
+    flag_plot_headers_and_tailers   = 1;
 end
 
 % Plot unless in fast mode (last input = -1). In fast mode only the
@@ -233,32 +274,8 @@ if 1==flag_max_speed
     flag_do_plots = 0;
 end
 
-% Does user want to specify LLA_figNum?
-LLA_figNum = []; % Default
-if 6<= nargin
-    temp = varargin{4};
-    if ~isempty(temp)
-        LLA_figNum = temp;
-    end
-end
-
-% Does user want to specify ENU_figNum?
-ENU_figNum = []; % Default is do not plot
-if 7<= nargin
-    temp = varargin{5};
-    if ~isempty(temp)
-        ENU_figNum = temp;
-    end
-end
-
-% Does user want to specify STH_figNum?
-STH_figNum = []; % Default is do not plot
-if 8<= nargin
-    temp = varargin{6};
-    if ~isempty(temp)
-        STH_figNum = temp;
-    end
-end
+% LLA_figNum, ENU_figNum and STH_figNum are used as given; empty means "do
+% not plot this one" (but see the default just below)
 
 
 % If all are empty, default to LLA
@@ -362,7 +379,7 @@ elseif input_coordinates_type == "STH"
     LLA_trace = fcn_INTERNAL_collapseCellToVector(LLA_positions_cell_array', 1);
 
 else
-    error('fcn_plotRoad_plotTraces:unknownCoordinateType', ...
+    error('plotRoad:plotTraces:badInputCoordinatesType', ...
         'input_coordinates_type must be "LLA", "ENU" or "STH"; got "%s".', input_coordinates_type);
 end
 
@@ -444,7 +461,7 @@ if exist('LLA_figNum','var') && ~isempty(LLA_figNum)
         if ~isempty(LLA_positions_cell_array{1})
             fcn_plotRoad_plotTraceLL(LLA_positions_cell_array, (plotFormat), (flag_plot_headers_and_tailers), (LLA_figNum));
 
-            title(sprintf('LLA Trace geometry'));
+            fcn_INTERNAL_titleFigure(LLA_figNum, sprintf('LLA Trace geometry'));
         end
     else
         error('Expecting a cell array for LLA data')
@@ -456,7 +473,7 @@ if exist('ENU_figNum','var') && ~isempty(ENU_figNum)
     if iscell(ENU_positions_cell_array)
         if ~isempty(ENU_positions_cell_array{1})
             fcn_plotRoad_plotTraceXY(ENU_positions_cell_array, (plotFormat), (flag_plot_headers_and_tailers), (ENU_figNum));
-            title(sprintf('ENU Trace geometry'));
+            fcn_INTERNAL_titleFigure(ENU_figNum, sprintf('ENU Trace geometry'));
         end
     else
         error('Expecting a cell array for ENU data')
@@ -480,13 +497,27 @@ if exist('STH_figNum','var') && ~isempty(STH_figNum) && exist('reference_unit_ta
         if ~isempty(ENU_positions_cell_array{ith_array})
             ST_positions = fcn_INTERNAL_convertENUtoSTH(ENU_positions_cell_array{ith_array}(:,1:2),reference_unit_tangent_vector);
             fcn_plotRoad_plotTraceXY(ST_positions, (plotFormat), (flag_plot_headers_and_tailers), (STH_figNum));
-            title(sprintf('STH Trace geometry'));
-            STH_trace = ST_positions;
+            fcn_INTERNAL_titleFigure(STH_figNum, sprintf('STH Trace geometry'));
         end
     end
 end
 
 end % Ends fcn_INTERNAL_plotSingleTrace
+
+%% fcn_INTERNAL_titleFigure
+function fcn_INTERNAL_titleFigure(figNum, titleText)
+% Puts a title on the current axes of the figure with this number, found by
+% its handle (never gca or gcf, which in hidden runs can point at another
+% figure). Does nothing if that figure does not exist (for example, a
+% figure number of -1 plots nothing).
+figHandle = findall(groot,'Type','figure','Number',figNum);
+if ~isempty(figHandle)
+    axesHandle = get(figHandle(1),'CurrentAxes');
+    if ~isempty(axesHandle)
+        title(axesHandle, titleText);
+    end
+end
+end % Ends fcn_INTERNAL_titleFigure
 
 %% fcn_INTERNAL_prepDataForOutput
 function [ENU_positions_cell_array, LLA_positions_cell_array] = ...
@@ -678,21 +709,29 @@ if flag_do_plots == 1
     new_points_transverse = ENU_points + transverse_vector;
     new_points_station = ENU_points + station_vector;
 
-    figure(figNum);
-    hold on;
-    grid on;
-    xlabel('xEast [m]');
-    ylabel('yNorth [m]');
-    axis equal;
-    plot(X_recalc, Y_recalc,'y.','MarkerSize',20);
-    quiver(0,0,X_recalc,Y_recalc,'Color','k','LineWidth',5);
-    quiver(0,0,v_orthogonal(:,1),v_orthogonal(:,2),'Color','k','LineWidth',5);
+    % Every plotting call is given the axes handle (W025). Note: X_recalc
+    % and Y_recalc are not defined in this function, so this plot block
+    % stops with an error if it ever runs; nothing in PlotRoad calls this
+    % function with a figure number (left as found, W025 report)
+    figHandle = figure(figNum);
+    axesHandle = get(figHandle,'CurrentAxes');
+    if isempty(axesHandle)
+        axesHandle = axes('Parent',figHandle);
+    end
+    hold(axesHandle,'on');
+    grid(axesHandle,'on');
+    xlabel(axesHandle,'xEast [m]');
+    ylabel(axesHandle,'yNorth [m]');
+    axis(axesHandle,'equal');
+    plot(axesHandle,X_recalc, Y_recalc,'y.','MarkerSize',20);
+    quiver(axesHandle,0,0,X_recalc,Y_recalc,'Color','k','LineWidth',5);
+    quiver(axesHandle,0,0,v_orthogonal(:,1),v_orthogonal(:,2),'Color','k','LineWidth',5);
 
     % Loop through each point, plotting their results
     for ith_point = 1:length(station)
-        quiver(0,0,xEast(ith_point,1),yNorth(ith_point,1),'Color','g','LineWidth',3);
-        quiver(0,0,station_vector(ith_point,1),station_vector(ith_point,2),'Color','b');
-        quiver(station_vector(ith_point,1),station_vector(ith_point,2),transverse_vector(ith_point,1),transverse_vector(ith_point,2),'Color','r');
+        quiver(axesHandle,0,0,xEast(ith_point,1),yNorth(ith_point,1),'Color','g','LineWidth',3);
+        quiver(axesHandle,0,0,station_vector(ith_point,1),station_vector(ith_point,2),'Color','b');
+        quiver(axesHandle,station_vector(ith_point,1),station_vector(ith_point,2),transverse_vector(ith_point,1),transverse_vector(ith_point,2),'Color','r');
     end
 
 end
@@ -883,21 +922,26 @@ if flag_do_plots == 1
     new_points_transverse = ENU_points + transverse_vector;
     new_points_station = ENU_points + station_vector;
 
-    figure(figNum);
-    hold on;
-    grid on;
-    xlabel('xEast [m]');
-    ylabel('yNorth [m]');
-    axis equal;
-    plot(xEast, yNorth,'g.','MarkerSize',20);
-    quiver(0,0,v_unit(:,1),v_unit(:,2),'Color','k','LineWidth',5);
-    quiver(0,0,v_orthogonal(:,1),v_orthogonal(:,2),'Color','k','LineWidth',5);
+    % Every plotting call is given the axes handle (W025)
+    figHandle = figure(figNum);
+    axesHandle = get(figHandle,'CurrentAxes');
+    if isempty(axesHandle)
+        axesHandle = axes('Parent',figHandle);
+    end
+    hold(axesHandle,'on');
+    grid(axesHandle,'on');
+    xlabel(axesHandle,'xEast [m]');
+    ylabel(axesHandle,'yNorth [m]');
+    axis(axesHandle,'equal');
+    plot(axesHandle,xEast, yNorth,'g.','MarkerSize',20);
+    quiver(axesHandle,0,0,v_unit(:,1),v_unit(:,2),'Color','k','LineWidth',5);
+    quiver(axesHandle,0,0,v_orthogonal(:,1),v_orthogonal(:,2),'Color','k','LineWidth',5);
 
     % Loop through each point, plotting their results
     for ith_point = 1:length(station)
-        quiver(0,0,xEast(ith_point,1),yNorth(ith_point,1),'Color','g','LineWidth',3);
-        quiver(0,0,station_vector(ith_point,1),station_vector(ith_point,2),'Color','b');
-        quiver(station_vector(ith_point,1),station_vector(ith_point,2),transverse_vector(ith_point,1),transverse_vector(ith_point,2),'Color','r');
+        quiver(axesHandle,0,0,xEast(ith_point,1),yNorth(ith_point,1),'Color','g','LineWidth',3);
+        quiver(axesHandle,0,0,station_vector(ith_point,1),station_vector(ith_point,2),'Color','b');
+        quiver(axesHandle,station_vector(ith_point,1),station_vector(ith_point,2),transverse_vector(ith_point,1),transverse_vector(ith_point,2),'Color','r');
     end
     
     %plot(xEast,yNorth, v_unit(:,1),v_unit(:,2),'color','g','LineWidth',3);

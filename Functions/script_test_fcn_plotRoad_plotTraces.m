@@ -45,6 +45,13 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added fail-condition cases 90001 (coordinate type missing) and 90002
 %   (unknown coordinate type) (W009, X6)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): TEST case 20013 checks the new error
+%   % ID plotRoad:plotTraces:badInputCoordinatesType; added TEST cases
+%   % 20014 (each bad input gives its own error ID) and 20015 (inputs
+%   % given as [] act as if left out). No FigNum= cases: the function
+%   % takes three figure numbers, so it has no FigNum= option
 
 % TO-DO:
 % 
@@ -1067,7 +1074,73 @@ try
 catch thisError
     errorID = thisError.identifier;
 end
-assert(strcmp(errorID, 'fcn_plotRoad_plotTraces:unknownCoordinateType'));
+% The ID was fcn_plotRoad_plotTraces:unknownCoordinateType before
+% 2026_12_17 (function template v1.2, W025)
+assert(strcmp(errorID, 'plotRoad:plotTraces:badInputCoordinatesType'));
+close all;
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20014;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+goodTrace = 1.0e+02 * [
+-0.681049494040000  -1.444101004200000   0.225959982543000
+-0.635840916402000  -1.480360972130000   0.225959615156000
+];
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {goodTrace(:,1), "ENU"},                  'plotRoad:plotTraces:badTraceCoordinates';     % one column
+    {[goodTrace goodTrace(:,1)], "ENU"},      'plotRoad:plotTraces:badTraceCoordinates';     % four columns
+    {'abc', "ENU"},                           'plotRoad:plotTraces:badTraceCoordinates';     % not numbers
+    {goodTrace, "XYZ"},                       'plotRoad:plotTraces:badInputCoordinatesType'; % unknown type
+    {goodTrace, 7},                           'plotRoad:plotTraces:badInputCoordinatesType'; % a number, not a type
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        fcn_plotRoad_plotTraces(badCases{ith_case,1}{:});
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
+%% Test case: optional inputs given as [] act as if left out
+% Function template v1.2 (W025): the inputs are now declared in an
+% arguments block, with [] as each default. An older call that gives []
+% for an input must give the same result as one that leaves it out.
+
+figNum = 20015;
+titleString = sprintf('Test case: optional inputs given as [] act as if left out');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+Trace_coordinates = 1.0e+02 * [
+-0.681049494040000  -1.444101004200000   0.225959982543000
+-0.635840916402000  -1.480360972130000   0.225959615156000
+-0.591458020164000  -1.513620272760000   0.225949259327000
+];
+
+% Outputs only (fast mode needs all 8 inputs, so compare two plotted
+% calls, each into its own figure): 3 inputs vs. all 8
+[LLA_short, ENU_short, STH_short] = fcn_plotRoad_plotTraces(Trace_coordinates, "ENU", ([]));
+[LLA_long, ENU_long, STH_long] = fcn_plotRoad_plotTraces(...
+    Trace_coordinates, "ENU", ([]), ([]), ([]), (figNum), ([]), ([]));
+
+% Same outputs both ways
+assert(isequaln(LLA_short, LLA_long));
+assert(isequaln(ENU_short, ENU_long));
+assert(isequaln(STH_short, STH_long));
+
+% The short call plotted into the default LLA figure, 678532; the long one
+% into figNum. Figures are found by handle, not gcf
+assert(~isempty(findall(groot,'Type','figure','Number',678532)));
+assert(~isempty(findall(groot,'Type','figure','Number',figNum)));
 close all;
 
 %% Fast Mode Tests

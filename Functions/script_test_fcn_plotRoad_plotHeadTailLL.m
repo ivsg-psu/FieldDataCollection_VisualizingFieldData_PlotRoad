@@ -16,6 +16,12 @@
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - TEST 20005: figNum last (new order) draws the same 4 marks as figNum
 %   % second (old order); TEST 20007: no figNum plots nothing (W014)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10003 (the FigNum=
+%   % form), TEST cases 20008 (FigNum= draws the same marks as both
+%   % older orders), 20009 (both forms at once is an error), 20010 (each
+%   % bad input gives its own error ID), and FAST case 80003 (FigNum=-1)
 
 % TO-DO:
 % 
@@ -161,6 +167,30 @@ title(sprintf('Example %.0d: showing plotting of data on existing figure',figNum
 
 % Check results
 assert(ishandle(h_geoplot));
+
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10003;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+LLdata = [
+    40.86426763900005 -77.83108116099999 0
+    40.86432365200005 -77.83098509099995 0
+    40.86435301300003 -77.83093857199998 0
+    40.86439877000004 -77.83087253399998 0
+    40.86444684500003 -77.83080882499996 0
+    40.86449883100005 -77.83075077399997 0];
+fcn_plotRoad_plotLL(LLdata, 'y.-', figNum);
+
+% Mark the head and tail. LLdata: the [Lat Lon Alt] points; 'y.-': the
+% plot style (the marks are drawn green and red in its line width);
+% FigNum=figNum: the figure to plot into ([] for no plot, -1 for fast mode)
+fcn_plotRoad_plotHeadTailLL(LLdata, 'y.-', FigNum=figNum);
+
+% Check results: map axes in this figure
+assert(~isempty(findall(findall(groot,'Type','figure','Number',figNum),'Type','geoaxes')));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -374,6 +404,103 @@ figuresAfter = numel(findall(groot,'Type','figure'));
 % Check results
 assert(isequal(figuresAfter, figuresBefore), 'a figure opened with no figNum');
 
+%% Test case: FigNum= draws the same marks as both older orders
+
+figNum = 20008;
+titleString = sprintf('Test case: FigNum= draws the same marks as both older orders');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+LLdata = [
+    40.86426763900005 -77.83108116099999 0
+    40.86432365200005 -77.83098509099995 0
+    40.86435301300003 -77.83093857199998 0
+    40.86439877000004 -77.83087253399998 0
+    40.86444684500003 -77.83080882499996 0
+    40.86449883100005 -77.83075077399997 0];
+plotFormat = 'y.-';
+
+% FigNum= form, figNum-last form and figNum-second form, each into its own
+% figure. Figures are found by handle, not gcf (in hidden runs gcf can jump)
+fcn_plotRoad_plotHeadTailLL(LLdata, plotFormat, FigNum=figNum);
+fcn_plotRoad_plotHeadTailLL(LLdata, plotFormat, figNum+100);
+fcn_plotRoad_plotHeadTailLL(LLdata, figNum+200, plotFormat);
+linesNew    = findall(findall(groot,'Type','figure','Number',figNum),'Type','line');
+linesLast   = findall(findall(groot,'Type','figure','Number',figNum+100),'Type','line');
+linesSecond = findall(findall(groot,'Type','figure','Number',figNum+200),'Type','line');
+
+% Check results: the same number of marks, with the same data and colours
+assert(~isempty(linesNew));
+assert(numel(linesNew)==numel(linesLast) && numel(linesNew)==numel(linesSecond));
+for ith_line = 1:numel(linesNew)
+    assert(isequal(linesNew(ith_line).LatitudeData, linesLast(ith_line).LatitudeData, linesSecond(ith_line).LatitudeData));
+    assert(isequal(linesNew(ith_line).LongitudeData, linesLast(ith_line).LongitudeData, linesSecond(ith_line).LongitudeData));
+    assert(isequal(linesNew(ith_line).Color, linesLast(ith_line).Color, linesSecond(ith_line).Color));
+end
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20009;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+LLdata = [
+    40.86426763900005 -77.83108116099999 0
+    40.86432365200005 -77.83098509099995 0
+    40.86435301300003 -77.83093857199998 0];
+
+% Both older orders, each with FigNum= as well
+callsToTry = {
+    {LLdata, 'y-', figNum}    % figNum last
+    {LLdata, figNum, 'y-'}    % figNum second
+    {LLdata, figNum}          % figNum alone
+    };
+for ith_call = 1:numel(callsToTry)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value
+        fcn_plotRoad_plotHeadTailLL(callsToTry{ith_call}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, 'plotRoad:plotHeadTailLL:figNumTwice'), 'call %.0f: error ID ''%s''', ith_call, errorID);
+end
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20010;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+goodLL = [40.864 -77.831 0; 40.865 -77.830 0];
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {goodLL(:,1:2)},                'plotRoad:plotHeadTailLL:badLLdata';     % two columns (three needed)
+    {[goodLL goodLL(:,1)]},         'plotRoad:plotHeadTailLL:badLLdata';     % four columns
+    {'abc'},                        'plotRoad:plotHeadTailLL:badLLdata';     % not numbers
+    {goodLL, {'b-'}},               'plotRoad:plotHeadTailLL:badPlotFormat'; % a cell array
+    {goodLL, 'blue-line'},          'plotRoad:plotHeadTailLL:badPlotFormat'; % text longer than 4 characters
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_plotHeadTailLL(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -434,6 +561,24 @@ LLdata = [data3(:,2), data3(:,1), data3(:,3)];
 
 % Test the function in fast mode
 fcn_plotRoad_plotHeadTailLL(LLdata, -1);
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
+
+%% FAST case: FigNum=-1, fastest mode, nothing is plotted
+
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+LLdata = [
+    40.86426763900005 -77.83108116099999 0
+    40.86432365200005 -77.83098509099995 0
+    40.86435301300003 -77.83093857199998 0];
+
+% Test the function in fast mode, with and without a plotFormat
+fcn_plotRoad_plotHeadTailLL(LLdata, FigNum=-1);
+fcn_plotRoad_plotHeadTailLL(LLdata, 'y-', FigNum=-1);
 
 % Make sure no figure opened
 assert(isempty(findall(groot,'Type','figure')));
