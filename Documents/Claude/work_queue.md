@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q053 · S001 · W031 · D028 · T006 · B008 · L009 · R001
+Next IDs: Q053 · S001 · W031 · D031 · T006 · B009 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -127,7 +127,6 @@ Next IDs: Q053 · S001 · W031 · D028 · T006 · B008 · L009 · R001
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
-- Q052 (asked 2026-12-17 15:08, card #1 W025) Is fcn_plotRoad_plotXY, converted to function template v1.2, the pattern for the other 19 functions? (A) Yes, convert the rest the same way; (B) changes first (Sean says which).
 *Self-contained: files, items, options (recommended first), what each leads to.*
 - Q011 (asked 2026-12-09 while Sean was away; Claude went ahead on A) fcn_plotRoad_plotTraces.m: when no figure number is given, it plots the trace in latitude-longitude into figure 678532 (review A6). Should that stay? (A) *Recommended, applied for now:* keep it; DEMO case 10001 and users rely on "plot without naming a figure". (B) Plot nothing unless a figure number is given, like the other functions; changes what users see, so every caller must be listed first. Fast mode (-1) no longer plots either way.
 - Q025 (asked 2026-12-15, at the change to cards) The work queue's three goals are Claude's drafts, marked (draft): G1 every PlotRoad function does what its header says, in normal and fast mode, and a test shows it; G2 a new IVSG student can learn PlotRoad from its demo menu and README alone; G3 other IVSG repos install a current PlotRoad release on the current IVSG template. (A) *Recommended:* keep all three as written; the (draft) marks come off. (B) Sean rewords, adds or drops goals; each card's Goal field follows.
@@ -142,6 +141,11 @@ Next IDs: Q053 · S001 · W031 · D028 · T006 · B008 · L009 · R001
 - T001 (MD1 look and pace) passed 2026-12-10 15:47.
 
 ## Bugs (open)
+- B008 fcn_plotRoad_plotLL(LLdata), with data and no figure number, stops with an error (found 2026-12-17 15:32 by the W025 conversion, G2; was there before W025).
+  - Repro: fcn_plotRoad_plotLL([40.86 -77.83; 40.87 -77.84]) (one input, data given).
+  - Expected: as the other PlotRoad functions, no figure number means no plot (or, as this function does with no inputs, a new figure); not an error.
+  - Actual: flag_do_plots is 1 and figNum stays [], so figure([]) errors. Seen in the code at cff5042 (Claude read it); the converted function keeps it on purpose (D029, identical behaviour for old calls).
+  - Fix: not started; for Sean to choose what no figure number should do.
 *Full B-items are kept here until closed (skill debugging).*
 - B007 Demo 7 locks MATLAB at its end (Sean, T005b, 2026-12-17 04:57: "The entire demo screen seems to lock at the end of Demo 7. Have a very hard time closing this demo down - seems to cause MATLAB to freeze for quite a while, even when trying to bypass Demo 7 and shutting down the main menu GUI.")
   - Repro: on screen only (a hidden run draws no window): run demo 7 through its replay (panel 7).

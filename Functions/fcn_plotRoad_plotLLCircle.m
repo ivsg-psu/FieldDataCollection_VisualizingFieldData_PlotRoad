@@ -1,17 +1,22 @@
-function [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = fcn_plotRoad_plotLLCircle(LLcenter, radius, varargin)
+function [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = fcn_plotRoad_plotLLCircle(LLcenter, radius, plotFormat, colorMapStringOrMatrix, maxColorsAngles, figNum, options)
 %fcn_plotRoad_plotLLcircle    geoplots a circle
-% 
+%
 % FORMAT:
 %
-%      [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = fcn_plotRoad_plotLLCircle(LLcenter, radius, (plotFormat), (colorMapStringOrMatrix), (maxColorsAngles), (figNum))
+%      [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = fcn_plotRoad_plotLLCircle(LLcenter, radius, (plotFormat), (colorMapStringOrMatrix), (maxColorsAngles), FigNum=(figNum))
 %
-% INPUTS:  
+%      The older form, with figNum as the 6th input, still works and gives
+%      the same result:
+%      [...] = fcn_plotRoad_plotLLCircle(LLcenter, radius, (plotFormat), (colorMapStringOrMatrix), (maxColorsAngles), (figNum))
+%      It is kept so that existing calls do not break (D029), and will be
+%      removed once no code uses it.
 %
-%      LLcenter: an [1x2+] vector with 2 or more columns, and first row's 1
-%      and 2 columns correspond to the [Latitude Longitude] coordinate of
-%      the circle center to plot.
-%      
-%      radius: an [1x1] scalar of the radius to plot, in meters
+% INPUTS:
+%
+%      LLcenter: a [1x3] vector of numbers, [Latitude Longitude Altitude],
+%      the circle center to plot (its first 2 columns are used). No NaN.
+%
+%      radius: an [1x1] scalar of the radius to plot, in meters (no NaN)
 %      
 %      (OPTIONAL INPUTS)
 %
@@ -48,9 +53,12 @@ function [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = f
 %      setting maxColors to a lower value, such as 64 or 32, faster
 %      plotting speeds can be achieved. The default maxColors value is 64.
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
-%      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed.
+%      FigNum (Name=Value option; or figNum as the 6th input, the older
+%      form): a figure number to plot results. If empty ([], the default),
+%      nothing is plotted. If set to -1, skips any input checking or
+%      debugging, no figures will be generated, and sets up code to
+%      maximize speed. Give it in only one of the two forms: giving both
+%      is an error.
 %
 % OUTPUTS:
 %
@@ -67,9 +75,21 @@ function [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = f
 %
 %      ringColors: a [Rx3] matrix specifying the color used for each ring
 %
+% ERRORS (each with its own ID, so a test or a caller can tell them apart):
+%
+%      plotRoad:plotLLCircle:badLLcenter     LLcenter is not a [1x3]
+%                                            numeric vector without NaN
+%      plotRoad:plotLLCircle:badRadius       radius is not one number
+%                                            (no NaN)
+%      plotRoad:plotLLCircle:badPlotFormat   plotFormat is not a format
+%                                            string, an RGB color or a
+%                                            structure
+%      plotRoad:plotLLCircle:figNumTwice     the figure number was given
+%                                            both as the 6th input and as
+%                                            FigNum=
+%
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_DebugTools_extractPlotFormatFromString
 %      fcn_plotRoad_plotLL, fcn_plotRoad_reduceColorMap
 %      GPS class (GPSClass library), for the ENU to latitude-longitude
@@ -86,7 +106,7 @@ function [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = f
 % This function was written on 2024_08_12 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
-% IVSG template: function v1.0 (2026-11-29)
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY
 % 
@@ -122,20 +142,55 @@ function [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = f
 % - Added the "IVSG template: function v1.0" line, after a check of
 %   % its layout against function template v1.0 (template v1.6 move,
 %   % W012, D021)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025, D028, D029, D030):
+%   % * Inputs are declared in an arguments block; FigNum= is a new
+%   %   Name=Value option, and figNum as the 6th input still works
+%   % * Input checks use MATLAB's own functions, each error with its own
+%   %   ID (plotRoad:plotLLCircle:...), in place of
+%   %   fcn_DebugTools_checkInputsToFunctions: much faster
+%   % * Header: LLcenter is [1x3], as the check has always required (it
+%   %   said [1x2+])
+%   % * No change to what is plotted
 
 % TO-DO:
-% 
+%
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
 
 
+% Declare the inputs. This block only names the inputs and sets their
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call. The real input checks are in the gated section below.
+% Only FigNum is a Name=Value option: other options would make some older
+% calls ambiguous, since MATLAB also accepts a shortened option name; no
+% format string or colormap name starts with 'fi', so FigNum cannot be
+% confused with one (W025 probe).
+arguments
+    LLcenter
+    radius
+    plotFormat = []                 % Plot style; [] for the default
+    colorMapStringOrMatrix = []     % Colormap name or matrix; [] for the default
+    maxColorsAngles = []            % Most rings (and angles); [] for the default, 64
+    figNum = []                     % Older form of FigNum, kept for existing calls
+    options.FigNum = []             % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% Use the figure number from whichever form was given
+if ~isempty(options.FigNum)
+    if ~isempty(figNum)
+        error('plotRoad:plotLLCircle:figNumTwice', ...
+            'Give the figure number either as the 6th input or as FigNum=, not both.');
+    end
+    figNum = options.FigNum;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 6; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number is given
+% as -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -177,79 +232,69 @@ end
 
 if 0==flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
+        % The number of inputs is checked by the arguments block above
 
-        % Check the LLcenter input
-        fcn_DebugTools_checkInputsToFunctions(...
-            LLcenter, '3column_of_numbers', [1 1]);
+        % Check the LLcenter input: one row of 3 numbers, no NaN. The
+        % checks are MATLAB's own, written out here: much faster than a
+        % general checking function, and no library is needed (function
+        % template v1.2)
+        if ~isnumeric(LLcenter) || ~isequal(size(LLcenter),[1 3]) || any(isnan(LLcenter))
+            error('plotRoad:plotLLCircle:badLLcenter', ...
+                'LLcenter must be a 1 x 3 vector of numbers [Latitude Longitude Altitude], with no NaN.');
+        end
 
-        % Check the radius input
-        fcn_DebugTools_checkInputsToFunctions(...
-            radius, '1column_of_numbers', [1 1]);
-
-
+        % Check the radius input: one number, no NaN
+        if ~isnumeric(radius) || ~isscalar(radius) || isnan(radius)
+            error('plotRoad:plotLLCircle:badRadius', ...
+                'radius must be one number (in meters), not NaN.');
+        end
     end
 end
 
 
 % Does user want to specify plotFormat?
 % plotFormat = 'k';
+plotFormatInput = plotFormat;
 plotFormat = [];
 flag_plot_many_colors = 0;
-if 3 <= nargin
-    input = varargin{1};
-    if ~isempty(input)
-        if ischar(input) && length(input)<=4
-            plotFormat = fcn_DebugTools_extractPlotFormatFromString(input, (-1));
-        elseif isnumeric(input)  % Numbers are a color style
-            plotFormat.Color = input;
-            flag_plot_many_colors = 1;
-        elseif isstruct(input)  % Structures give properties
-            plotFormat = input;
-            flag_plot_many_colors = 1;
-        else
-            warning('on','backtrace');
-            warning('An unkown input plotFormat is detected - throwing an error.')
-            error('Unknown plotFormat input detected')
-        end
+if ~isempty(plotFormatInput)
+    if ischar(plotFormatInput) && length(plotFormatInput)<=4
+        plotFormat = fcn_DebugTools_extractPlotFormatFromString(plotFormatInput, (-1));
+    elseif isnumeric(plotFormatInput)  % Numbers are a color style
+        plotFormat.Color = plotFormatInput;
+        flag_plot_many_colors = 1;
+    elseif isstruct(plotFormatInput)  % Structures give properties
+        plotFormat = plotFormatInput;
+        flag_plot_many_colors = 1;
+    else
+        error('plotRoad:plotLLCircle:badPlotFormat', ...
+            'plotFormat must be a format string of up to 4 characters (such as ''b-''), an RGB color [r g b], or a structure of line properties.');
     end
 end
 
 
 % Does user want to specify colorMapStringOrMatrixToUse?
 colorMapStringOrMatrixToUse = [];
-if (4<=nargin)
-    temp = varargin{2};
-    if ~isempty(temp)
-        colorMapStringOrMatrixToUse = temp;
-        if ischar(colorMapStringOrMatrixToUse) || isstring(colorMapStringOrMatrixToUse)
-            % Look up the colormap by its function name (hot, turbo, ...),
-            % 256 colors. colormap(name) is not used: it opens a figure
-            % even when nothing is plotted (A19).
-            colorMapStringOrMatrixToUse = feval(char(colorMapStringOrMatrixToUse), 256);
-        end
-        flag_plot_many_colors = 1;
+if ~isempty(colorMapStringOrMatrix)
+    colorMapStringOrMatrixToUse = colorMapStringOrMatrix;
+    if ischar(colorMapStringOrMatrixToUse) || isstring(colorMapStringOrMatrixToUse)
+        % Look up the colormap by its function name (hot, turbo, ...),
+        % 256 colors. colormap(name) is not used: it opens a figure
+        % even when nothing is plotted (A19).
+        colorMapStringOrMatrixToUse = feval(char(colorMapStringOrMatrixToUse), 256);
     end
+    flag_plot_many_colors = 1;
 end
 
 % Does user want to specify maxColors?
-maxColorsAngles = 64;
-if (5<=nargin)
-    temp = varargin{3};
-    if ~isempty(temp)
-        maxColorsAngles = temp;
-    end
+if isempty(maxColorsAngles)
+    maxColorsAngles = 64;
 end
 
 % Does user want to specify figNum?
 flag_do_plots = 0;
-if (0==flag_max_speed) &&  (6<=nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 

@@ -180,3 +180,8 @@ Affects: W025 and the 20 older functions and their tests.
 Q051 "A: Keep old calls": the v1.2 conversion keeps every existing positional call working (both-form, as W014 did, KIT-D031); Name=Value options may be added but never replace the old inputs.  ← Q051
 Why: callers in other repos do not change.
 Affects: W025, the 20 older functions.
+
+## D030 · 2026-12-17 15:21 ET · Sean Brennan
+Q052 "A: Yes, convert the rest": fcn_plotRoad_plotXY (commit b1020ea) is the pattern; the other 19 functions are converted the same way (arguments block, old positional inputs kept, FigNum= the one new option, native checks with error IDs, handles on plotting calls), each with its test.  ← Q052
+Why: Sean reviewed the pattern.
+Affects: W025, the 19 remaining functions and their tests.

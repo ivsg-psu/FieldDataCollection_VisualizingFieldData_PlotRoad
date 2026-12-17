@@ -19,6 +19,15 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - The fail-condition section is code again (it was commented out), with
 %   case 90001: one-column LLdata (W009, X4)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10004 (the FigNum=
+%   % form), TEST cases 20008 (both forms give the same plot, in figures
+%   % 20008 and 20009), 20010 (both forms at once is an error), 20011
+%   % (each bad input gives its own error ID), and FAST case 80002
+%   % (FigNum=-1)
+% - TEST case 20007 checks the new error ID plotRoad:plotLL:badLLdata
+%   % (was fcn_plotRoad_plotLL:badLLdata)
 
 % TO-DO:
 % 
@@ -97,6 +106,28 @@ title(sprintf('Example %.0d: showing initializing plot to figure number',figNum)
 
 % Check results
 assert(ishandle(h_geoplot));
+
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10004;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+LLdata = [
+    40.86426763900005, -77.83108116099999
+    40.86432365200005, -77.83098509099995
+    40.86435301300003, -77.83093857199998
+    40.86439877000004, -77.83087253399998];
+
+% Test the function. LLdata: the [Latitude Longitude] points; 'r.-': red
+% dots joined by lines; FigNum=figNum: the figure to plot into ([] for a
+% new figure, -1 for fast mode)
+h_geoplot = fcn_plotRoad_plotLL(LLdata, 'r.-', FigNum=figNum);
+
+% Check results: a line, in this figure
+assert(ishandle(h_geoplot));
+assert(isequal(ancestor(h_geoplot,'figure'), findall(groot,'Type','figure','Number',figNum)));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -365,7 +396,80 @@ try
 catch thisError
     errorID = thisError.identifier;
 end
-assert(strcmp(errorID, 'fcn_plotRoad_plotLL:badLLdata'));
+assert(strcmp(errorID, 'plotRoad:plotLL:badLLdata'));
+close all;
+
+%% Test case: the FigNum= form and the older 3rd-input form give the same plot
+
+figNum = 20008;
+titleString = sprintf('Test case: the FigNum= form and the 3rd-input form give the same plot');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+figure(figNum+1); close(figNum+1);
+
+LLdata = [
+    40.86426763900005, -77.83108116099999
+    40.86432365200005, -77.83098509099995
+    40.86435301300003, -77.83093857199998];
+
+% Old form, then new form, each into its own figure
+h_geoplotOld = fcn_plotRoad_plotLL(LLdata, 'b.-', figNum);
+h_geoplotNew = fcn_plotRoad_plotLL(LLdata, 'b.-', FigNum=figNum+1);
+
+% Check results: the same data and style, each in the figure asked for.
+% Figures are found by handle, not gcf (in hidden runs gcf can jump)
+assert(isequal(ancestor(h_geoplotOld,'figure'), findall(groot,'Type','figure','Number',figNum)));
+assert(isequal(ancestor(h_geoplotNew,'figure'), findall(groot,'Type','figure','Number',figNum+1)));
+assert(isequal(h_geoplotOld.LatitudeData, h_geoplotNew.LatitudeData) ...
+    && isequal(h_geoplotOld.LongitudeData, h_geoplotNew.LongitudeData));
+assert(isequal(h_geoplotOld.Color, h_geoplotNew.Color) && strcmp(h_geoplotOld.Marker, h_geoplotNew.Marker) ...
+    && strcmp(h_geoplotOld.LineStyle, h_geoplotNew.LineStyle));
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20010;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+LLdata = [40.8642 -77.8311; 40.8643 -77.8310];
+errorID = '';
+try
+    fcn_plotRoad_plotLL(LLdata, 'b-', figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:plotLL:figNumTwice'));
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20011;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {[40.8642; 40.8643]},                    'plotRoad:plotLL:badLLdata';     % one column
+    {'abc'},                                 'plotRoad:plotLL:badLLdata';     % not numbers
+    {[40.8642 -77.8311], {'b-'}},            'plotRoad:plotLL:badPlotFormat'; % a cell array
+    {[40.8642 -77.8311], 'blue-line'},       'plotRoad:plotLL:badPlotFormat'; % text longer than 4 characters
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_plotLL(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
 close all;
 
 %% Fast Mode Tests
@@ -407,6 +511,23 @@ h_geoplot = fcn_plotRoad_plotLL((LLdata), ([]), (-1));
 assert(isequal(h_geoplot,0));
 
 % Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
+
+%% FAST case: FigNum=-1, nothing is plotted
+
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+LLdata = [
+    40.86426763900005, -77.83108116099999, 0
+    40.86432365200005, -77.83098509099995, 0];
+
+% Test the function in fast mode
+h_geoplot = fcn_plotRoad_plotLL(LLdata, [], FigNum=-1);
+
+% Nothing plotted, and no figure opened
+assert(isequal(h_geoplot,0));
 assert(isempty(findall(groot,'Type','figure')));
 
 % %% Basic example - NO FIGURE
