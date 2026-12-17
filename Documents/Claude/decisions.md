@@ -153,3 +153,8 @@ T005c, 06:09: "Demo 7 is still hanging up, and white button still not fixed. Sug
 - Bugs B006 (the Play button turns blank white) and B007 (demo 7 hangs MATLAB at its end) stay open as a someday item (W028), with what was tried; the branch is merged without their fix. The rest of T005c was not reported as failing, so the owner test is closed as passed for the template migration.
 Why: the same fixes failed twice on screen; Claude cannot see either bug in a hidden run.
 Affects: B006, B007, W028, T005, W012 (ready to merge).
+
+## D025 · 2026-12-17 12:01 ET · Sean Brennan
+Q049 A: Claude does card #2 (hidden test runs skip the animation tests' pauses, W029) and card #3 (a request to DebugTools about its false dependencies.json warning, W030); the pause change joins the README-check branch, so one merge (MRG3) covers both. Q048, asked before it with the same choices named by W-ID, was not answered; Sean asked instead (12:00) that to-do questions name cards by number (L008) and that card #1's status be shown.
+Why: the two follow-ups from the release that Claude can do alone.
+Affects: W029 (done 12:05), W030 (request sent 12:02), W020 (its branch also holds W029), L008.
