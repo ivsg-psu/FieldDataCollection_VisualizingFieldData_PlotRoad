@@ -1,11 +1,12 @@
 # Work queue: PlotRoad
-Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
+Next IDs: Q050 · S001 · W031 · D026 · T006 · B008 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
-- **G1 (draft) Every PlotRoad function does what its header says, in normal and fast mode, and a test shows it.** Done when: the full release test (`fcn_DebugTools_testRepoForRelease`) passes.
-- **G2 (draft) A new IVSG student can learn PlotRoad from its demo menu and README alone.** Done when: Sean has reviewed every menu demo, and a test checks the README against the code.
-- **G3 (draft) Other IVSG repos install a current PlotRoad release on the current IVSG template.** Done when: a GitHub release built on template v1.6 exists (v1.4 until Sean's Q040 A, 2026-12-17).
+*Status 2026-12-17 09:14: G1 and G3 are met; G2 is met once card #1 is merged. All three are still Claude's drafts (Q025). The open cards below are follow-ups, not steps toward an unmet goal; the next goal is Sean's call.*
+- **G1 (draft) Every PlotRoad function does what its header says, in normal and fast mode, and a test shows it.** Done when: the full release test (`fcn_DebugTools_testRepoForRelease`) passes. **Met** 2026-12-17 06:38 (hidden run, 23 of 23).
+- **G2 (draft) A new IVSG student can learn PlotRoad from its demo menu and README alone.** Done when: Sean has reviewed every menu demo, and a test checks the README against the code. Demos reviewed (T004, 03:00); the README test is card #1, met at its merge.
+- **G3 (draft) Other IVSG repos install a current PlotRoad release on the current IVSG template.** Done when: a GitHub release built on template v1.6 exists (v1.4 until Sean's Q040 A, 2026-12-17). **Met**: PlotRoad_v2026_12_17 (06:52).
 
 ## Names
 - **Menu demos (MD1–MD7)**: the seven demos in `DemoScripts/` that `script_demo_plotRoad` offers in its menu figure (pointsXY, points3D, maps, traces, lanes, animation, testTrackDrive); since 2026-12-17 each is a panel demo with a guide `Documents/Documentation_PlotRoad_DemoExplanation_<topic>.md`.
@@ -16,57 +17,43 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-17 06:49*
+*As of: 2026-12-17 12:05*
 
-### #1 Sean has looked at the three new README pictures
-*The README gained a GIF of expanding rings and two pictures of head-and-tail markers, now on main (Sean merged pull request #8 on 2026-12-15 without a comment on them, so this look is still open). Code checked that every image exists and every FORMAT line matches its header; only the look is left.*
-- **Status:** Now
-- **Goal:** G2
-- **What:** Sean looks at the three pictures in the README on GitHub.
-- **Why:** whether a picture reads clearly, and whether a 1.6 MB GIF is acceptable, is a person's call.
-- **How:** steps in the T003 entry under "Tests to run".
-- **Then:** Claude remakes any picture Sean flags.
-- **Next by:** Sean
-- **Next:** open README.md on GitHub (main) and look at the three pictures.
-- **Sean's part:** Light: about 3 minutes.
-- **Duration:** Sean 3 min
-- **Can start:** now
-- **As of:** 2026-12-15 00:48
-- **ID:** T003
-
-### #2 The README check runs as a test inside the repo
-*Claude wrote a script that checks every function has a README section with a FORMAT line matching its header, and that every README image exists. It lives in Claude's scratch folder, so nobody else runs it.*
-- **Status:** Now
+### #1 The README check runs as a test inside the repo
+*Sean, 2026-12-17 07:04: "Put the README check in Functions as a test script". Done on claude/2026-12-17-after-release as a pair, since the release test pairs every test script with a function: fcn_plotRoad_checkReadme and script_test_fcn_plotRoad_checkReadme, whose DEMO case checks this repo's README (passes) and whose TEST cases show each kind of problem is caught; 17 of 17 sections pass, run as the release test runs them. At 09:13 Sean asked whether the whole README is up to date ("If not, please update this"): Claude read the sections code does not check and fixed two (Usage's test-script and help names, the Images folder line); the check still passes. Left: the merge (Sean, 09:13: "Not yet"). Since then the branch also holds the animation tests' pause change (W029, done 12:05), so the merge covers both.*
+- **Status:** Waiting
 - **Goal:** G2
 - **What:** move the README check into the repo so it runs with the tests.
-- **Why:** the README drifted from the code before (review section 6); a test stops that happening again.
-- **How:** copy `claudeRun_W010_checkReadme.m` into the repo as a test script; Sean decides where it lives.
-- **Then:** the release test runs it too.
+- **Why:** the README drifted from the code before (review section 6), and tonight the check found the three demo functions missing; a test stops that happening again.
+- **How:** a function with its test script, on function v1.2 and test script v1.2; a README section and a "Next release" note for it.
+- **Then:** the release test runs it too; it ships in the next release.
 - **Next by:** Sean
-- **Next:** Sean picks where the check lives (a question for Sean, not yet asked).
-- **Sean's part:** Light: one answer.
-- **Duration:** Claude 30 min, Sean 2 min
+- **Next:** Sean merges claude/2026-12-17-after-release (merge request MRG3 in the chat).
+- **Sean's part:** Light: the merge, about 5 minutes.
+- **Duration:** Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-15 00:37
+- **Waits on:** Sean's merge.
+- **As of:** 2026-12-17 09:14
 - **ID:** W020
 
-### #3 A new PlotRoad release is on GitHub
-*Many fixes, the panel demos and the move to template v1.6 are on main (pull request #10, 3b3b9e1, merged by Sean 2026-12-17) since the last release, PlotRoad_v2026_02_23. The release test PASSED, run hidden by Claude 2026-12-17 06:34–06:38 (3.8 min; hours when run visibly on Sean's desktop): every repo check passed, all 23 test scripts ran with no failure; one warning on dependencies.json is a false alarm (the names it flags are in comments, and GPSClass is used through its class GPS). Log: Project_PlotRoad\scratch\W013_releaseTest_2026-12-17_0634.txt. Two known on-screen bugs (card #9) are not fixed; the release notes name them under "What may break".*
-- **Status:** Now
+### #2 DebugTools' release check stops warning about dependencies PlotRoad does not have
+*The release test (2026-12-17 06:38) warned about dependencies.json: it counted other repos' function prefixes found only in comments and revision histories, and said GPSClass is never called, though PlotRoad uses it through its class `GPS(...)`. A false alarm in DebugTools' check, not a PlotRoad problem. Request REQ_PlotRoad_W030 sent to DebugTools 2026-12-17 12:02 (Sean's Q049 A).*
+- **Status:** Blocked
 - **Goal:** G3
-- **What:** run the release test, finish the README release notes, then Sean makes the GitHub release.
-- **Why:** other repos get PlotRoad's fixes only through a release.
-- **How:** `fcn_DebugTools_testRepoForRelease` in a hidden MATLAB (`Project_PlotRoad\scratch\claudeRun_W013_releaseTest.m`, about 4 min); release notes per skill git-workflow and the Templates README "Making a release" (cut the demo's unreleased history into the README's release notes, one line left).
-- **Then:** other repos move to the release.
-- **Next by:** Sean
-- **Next:** Sean merges claude/2026-12-17-after-merge (merge request MRG2: README release notes for PlotRoad_v2026_12_17, the demo's one-line history, README sections for the three demo functions), then makes the GitHub release PlotRoad_v2026_12_17 from the notes Claude posted in the chat (a full release, not a pre-release).
-- **Sean's part:** Light: merge, then make the release from Claude's notes.
-- **Duration:** Sean 10 min
-- **Can start:** now
-- **As of:** 2026-12-17 06:49
-- **ID:** W013
+- **What:** DebugTools' check skips comments when looking for other repos' prefixes, and counts a library's class (GPSClass's `GPS`) as a use.
+- **Why:** a warning that is always wrong teaches everyone to ignore it, and every IVSG repo runs this check.
+- **How:** change request through the shared requests folder (skill change-requests), with the warning text and every line it matched.
+- **Then:** when DebugTools' receipt says Done, rerun the release check on its new release.
+- **Next by:** DebugTools
+- **Next:** DebugTools' session takes the request.
+- **Sean's part:** Unattended: nothing here.
+- **Duration:** Claude 5 min to check the receipt
+- **Can start:** after DebugTools' receipt
+- **Waits on:** DebugTools (REQ_PlotRoad_W030).
+- **As of:** 2026-12-17 12:05
+- **ID:** W030
 
-### #4 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
+### #3 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
 *VDClass asked (request REQ_VDClass_W097, 2026-12-12) that PlotRoad take over the general part of its new function fcn_VD_plotDriveOnMap: a trace colored by a value with a panel below, a camera that follows a vehicle outline over a satellite map, saved as PNG or GIF, also hidden. The request reports that Sean chose this in VDClass (its Q145 A) and asks PlotRoad to confirm with Sean. Not urgent: VDClass uses its own copy until a PlotRoad release has it.*
 - **Status:** Waiting
 - **Goal:** request from VDClass
@@ -83,7 +70,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-15 00:48
 - **ID:** W021
 
-### #5 plotHeadTailXY and plotHeadTailLL take the figure number last and optional, like every other function
+### #4 plotHeadTailXY and plotHeadTailLL take the figure number last and optional, like every other function
 *Today the figure number is their required 2nd input. Changing that changes every caller, in this repo and in others.*
 - **Status:** Someday
 - **Goal:** G1
@@ -99,7 +86,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-15 00:37
 - **ID:** W014
 
-### #6 The review document lists every bug found since it was written
+### #5 The review document lists every bug found since it was written
 *The review (Documents/Documentation_PlotRoad_review_2026-12-08.md) stops at A13. Argument bugs A14–A21 (fixed in pull request #5) and the fast-mode bug B003 (fixed in #8) are recorded only in commit history and the work queue. Sean has the file open, so Claude waits for Sean's DONE EDITING before writing to it. This task had no ID until 2026-12-15.*
 - **Status:** Waiting
 - **Goal:** G1
@@ -116,7 +103,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-15 00:56
 - **ID:** W022
 
-### #7 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
+### #6 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
 *PlotRoad's copy of the demo navigator deletes leftover map axes (geoaxes) between steps; the template's own copy deletes only Cartesian axes (Sean's Q033 A). Request REQ_PlotRoad_W024 sent to Templates 2026-12-17 02:16.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -133,7 +120,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-17 02:16
 - **ID:** W024
 
-### #8 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
+### #7 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
 *Sean found problems in the v1.6 demo tools (bugs B004, B005, B006, B007, 2026-12-17); PlotRoad fixed its copies. Requests sent to Templates: REQ_PlotRoad_W026 (04:12, Q045 A: labels, the menu's Close, placement) and REQ_PlotRoad_W027 (05:48: panel tiles, the Play button's redraw); W027 is tracked on this card too.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -150,14 +137,14 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-17 05:48
 - **ID:** W026
 
-### #9 Demo 7 closes without hanging MATLAB, and the Play button never goes blank
+### #8 Demo 7 closes without hanging MATLAB, and the Play button never goes blank
 *Two on-screen bugs Sean found in T005b and confirmed in T005c (2026-12-17 06:09): B007, demo 7 hangs MATLAB at its end, and B006, the Play button turns blank white after a click (seen in demo 4). One fix each was tried and did not work; neither shows in Claude's hidden runs. Moved to someday so the branch could be merged (D024).*
 - **Status:** Someday
 - **Goal:** G2
 - **What:** find and fix the causes of B007 and B006 (details and what was tried: Bugs, B006 and B007).
 - **Why:** a demo that hangs MATLAB, or a main button that vanishes, is what a new student meets first.
 - **How:** both need a visible MATLAB: with Sean's OK, a run of demo 7 and demo 4 on screen with timing printed (which call blocks; whether the button's CData is still set when it shows white). A quick way round B007 meanwhile: `flagReplayOnMap = false` in demo 7 (the replay in meters), not yet tried on screen.
-- **Then:** the fixes go to Templates too (card #8).
+- **Then:** the fixes go to Templates too (card #7).
 - **Next by:** Sean
 - **Next:** Sean decides when to look at it, and whether Claude may run demos visibly on his screen for it.
 - **Sean's part:** Heavy: on-screen runs and reports.
@@ -166,7 +153,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **As of:** 2026-12-17 06:09
 - **ID:** W028
 
-### #10 PlotRoad's 20 older functions follow function template v1.2
+### #9 PlotRoad's 20 older functions follow function template v1.2
 *They follow function template v1.0 (checked and marked 2026-12-17, Q041 B). Template v1.2 checks inputs with MATLAB's own functions instead of DebugTools' checker (much faster, and no library needed for checks), and v1.1 passes the figure and axes handles to every plotting call. Left out of the template migration on purpose: it changes the code of every function.*
 - **Status:** Someday
 - **Goal:** G1
@@ -196,7 +183,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- T003 (W010; Sean judges the look of three new README pictures, which code cannot). Setup: open README.md on GitHub, branch main (merged in #8). Steps: (1) fcn_plotRoad_animateHandlesOnOff: does the GIF read as "rings expanding from a center", and is 1.6 MB acceptable? (2) fcn_plotRoad_plotHeadTailXY and fcn_plotRoad_plotHeadTailLL: are the green head and red tail plain to see?
+- T003 (the three README pictures: the rings GIF, the two head-and-tail pictures) passed 2026-12-17 07:01 (Sean: "T003 is pass. All are clear").
 - T005 (owner runs of template v1.6: T005 03:43, T005b 04:57, T005c 06:09) closed 2026-12-17 06:09 (D024): the install works; B004 and B005 fixed; B006 and B007 moved to someday (W028).
 - T004 (the panel demos on screen) passed 2026-12-17 03:00 (D020).
 - T001 (MD1 look and pace) passed 2026-12-10 15:47.
@@ -241,6 +228,7 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - L005 (Sean, 2026-12-10 14:14) "Whenever doing merges, Sean prefers that there be no changes open. It's too easy to make a mistake with uncommitted changes." Context: Data/SampleCV2XData.mat, re-saved by a test (W016), was the one open change at merge time; Claude copied it to Project_PlotRoad\scratch\W016_SampleCV2XData_testResaved_2026-12-10.mat and Sean discarded it. Done here as a line in CLAUDE.md, Conventions. → proposed layer: global (Git: before any merge request, the working tree is clean)
 - L006 (Sean, 2026-12-11 02:52) "Please run all W items that would not require Sean's input. If a question, permission, or other blocking item arises, please switch to a different W. The goal is to finish as many items as possible in unattended mode, as Sean will be away." Done here: the (Unattended) items were run in priority order on one branch; nothing blocked. → proposed layer: global (Time, "When idle, keep working on the queue": when a question or permission blocks an item while the user is away, record it and switch to the next unattended item)
 - L007 (Sean, 2026-12-15 00:48) "Commit as skill git-workflow section 1 says: check the branch is a claude/ branch, write the message to your commits folder's PASTE_THIS file, then git commit -F <that file>. Never -m." Context: during the handoff Claude tried `git commit -m …` for the card conversion; Sean refused the prompt, nothing was committed, and the commit was then made with `-F` from the PASTE_THIS file (a38cb49). The rule already exists (git-workflow §1); the slip was not reading it again before a quick records commit. → proposed layer: skill (git-workflow §1: say "never -m" in so many words) and the kit's settings (a deny rule for `git commit -m` would stop the slip before the prompt)
+- L008 (Sean, 2026-12-17 12:00) "Instead of referring to W items, can Claude - when possible - use card numbering in to-do list questions such as Q048? Please make this an L item here." Context: Q048 named its choices by W-ID (W029, W030) with the card number only in brackets, and listed only cards #2 and #3, so Sean could not see where card #1 stood. How to follow it: a question about to-do items names each by its card number and title first ("card #2, hidden test runs skip the animation pauses"), the W-ID only after it, and says where every card above the ones asked about stands. → proposed layer: skill (session-handoff cards.md: how questions refer to cards) and the global rules (Questions from Claude)
 
 ## Item notes
 *The old priorities list's text, kept unchanged when it became cards on 2026-12-15 (cards.md §4).*
@@ -257,6 +245,9 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 
 ## Done (last two weeks)
 *Finished items, newest first.*
+- 2026-12-17 12:05 W029 (was card #2; Sean's Q049 A) The three animation test scripts pause only when MATLAB's desktop is open (`pause(0.02*usejava('desktop'))`, 39 lines), on branch claude/2026-12-17-after-release. Hidden, measured with claudeRun_W013_suiteTiming: animateHandlesDataSlide 62.9 to 32.8 s, animateHandlesOnOff 60.8 to 17.1 s, animatePlot 45.6 to 49.2 s (unchanged: its time is drawing frames and saving GIFs, not pauses); the whole suite about 3.9 to 3.0 min; every section passes. Not done: fewer frames in the TEST cases (animatePlot is now the slowest script). On Sean's desktop the pauses still run as before.
+- 2026-12-17 07:01 T003 passed (Sean: "T003 is pass. All are clear"): the rings GIF (fcn_plotRoad_animateHandlesOnOff.gif, 1.7 MB) and the head-and-tail pictures (plotHeadTailXY, plotHeadTailLL) stay as they are. W010's README work is fully closed.
+- 2026-12-17 06:51 W013 Release PlotRoad_v2026_12_17 made by Sean (tag on origin/main 4601fbc, pull request #11), from Claude's notes. Release test passed hidden 06:34–06:38 (23 of 23 test scripts, 3.8 min; log Project_PlotRoad\scratch\W013_releaseTest_2026-12-17_0634.txt). Known problems named in the notes: B006, B007 (card #8). Goal G3's "Done when" (a release on template v1.6) is met.
 - 2026-12-17 06:13 W012 (PlotRoad on IVSG template v1.6) merged by Sean with the panel demos (pull request #10, origin/main 3b3b9e1; checked: main's script_demo_plotRoad.m has the IVSG BOOTSTRAP v1.6 block and the release line v1.6). Branch claude/2026-12-15-template-migration is done.
 - 2026-12-17 06:09 T005 (Sean's owner runs of template v1.6: T005, T005b, T005c) closed (D024): the install worked; bugs B004 and B005, found in the first run and fixed (99dc301), were not reported again, so they close; B006 and B007 moved to someday (card #10, W028). Sean's T005b notes on demos 2, 3 and 7 were done (efe5bd4).
 - 2026-12-17 03:00 W023 (the menu and all seven demos as panel demos, template v1.6), T004 (Sean's on-screen review: "New demo format looks fine"; each panel's point is plain, may be refined later) and W017 (the demo-menu task) closed (D020). Built on branch claude/2026-12-15-template-migration (29efee1, 193a4ee, d5c8f3a, 90a2bea); not yet merged: the template migration (card #1) joins the same pull request.

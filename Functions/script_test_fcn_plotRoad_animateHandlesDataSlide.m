@@ -28,6 +28,11 @@
 %   % looks for axes (or map axes) in that figure, as the test script v1.2
 %   % of the IVSG template does, in place of checking gcf, which in hidden
 %   % runs can jump to an earlier figure (template v1.6 move, W012)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The animation pauses wait only when MATLAB's desktop is open, so
+%   % someone can watch: pause(0.02*usejava('desktop')). Hidden runs
+%   % (matlab -batch, the release check run hidden) skip them (W029)
 
 % TO-DO:
 % 
@@ -88,7 +93,7 @@ Ydata = ydata;
 afterPlotColor = [];
 for timeIndex = 1:400
     fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (figNum))
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Make sure plot opened up
@@ -135,7 +140,7 @@ Ydata = ydata;
 afterPlotColor = [];
 for timeIndex = 1:406
     fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (figNum))
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Make sure plot opened up
@@ -201,7 +206,7 @@ Ydata = ydata;
 afterPlotColor = [0.5 0.5 0.5];
 for timeIndex = 1:406
     fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (figNum))
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Make sure plot opened up
@@ -293,7 +298,7 @@ Ydata = LLdata(:,2);
 afterPlotColor = [1 1 0]; % Yellow
 for timeIndex = 1:40
     fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (figNum))
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Make sure plot opened up
@@ -341,7 +346,7 @@ Ydata = [ydata; NaN];
 afterPlotColor = [0.5 0.5 0.5];
 for timeIndex = 1:406
     fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (figNum))
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Make sure plot opened up
@@ -511,7 +516,7 @@ close(figNum);
 % afterPlotColor = [0.5 0.5 0.5];
 % for timeIndex = 1:406
 %     fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), ([]))
-%     pause(0.02);
+%     pause(0.02*usejava('desktop'));
 % end
 % 
 % % Make sure plot opened up
@@ -557,7 +562,7 @@ close(figNum);
 % afterPlotColor = [0.5 0.5 0.5];
 % for timeIndex = 1:406
 %     fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (-1))
-%     pause(0.02);
+%     pause(0.02*usejava('desktop'));
 % end
 % 
 % 
@@ -610,7 +615,7 @@ close(figNum);
 % for ith_test = 1:Niterations
 % 
 %     fcn_plotRoad_animateHandlesDataSlide(Niterations, handleList, Xdata, Ydata, (afterPlotColor), ([]))
-%     pause(0.02);
+%     pause(0.02*usejava('desktop'));
 % 
 % end
 % slow_method = toc;
@@ -621,7 +626,7 @@ close(figNum);
 % for ith_test = 1:Niterations
 % 
 %     fcn_plotRoad_animateHandlesDataSlide(Niterations, handleList, Xdata, Ydata, (afterPlotColor), (-1))
-%     pause(0.02);
+%     pause(0.02*usejava('desktop'));
 % 
 % end
 % fast_method = toc;
@@ -702,7 +707,7 @@ if 1==0
     afterPlotColor = [0.5 0.5 0.5];
     for timeIndex = 1:406
         fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, [Ydata, Ydata], (afterPlotColor), ([]))
-        pause(0.02);
+        pause(0.02*usejava('desktop'));
     end
 
 end

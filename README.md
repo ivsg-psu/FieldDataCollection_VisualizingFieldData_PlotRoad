@@ -86,6 +86,10 @@ IVSG template: README v1.0 (2026-11-29)
           <li><a href="#fcn_plotroad_demomenu">fcn_plotRoad_demoMenu - shows the repo's demos as a menu in one figure</li>
           <li><a href="#fcn_plotroad_demoicon">fcn_plotRoad_demoIcon - draws one of the demo controls' icons</li>
         </ul>
+        <li><a href="#repo-checks">Repo checks</a></li>
+        <ul>
+          <li><a href="#fcn_plotroad_checkreadme">fcn_plotRoad_checkReadme - checks README.md against the code</li>
+        </ul>
       </ul>
     <li><a href="#usage">Usage</a></li>
     <li><a href="#release-notes">Release notes</a></li>
@@ -141,7 +145,7 @@ The following are the top level directories within the repository:
 <li>/Data folder: The data folder contains any .mat or csv files that are used as inputs for the plotting functions</li>
  <li>/Functions folder: Contains all functions and their test scripts.</li>
  <li>/DemoScripts folder: The demos that script_demo_plotRoad's menu runs, one script per topic. Each can also be run on its own.</li>
- <li>/Images folder: Images that are pertinent to the functions or any   documentations are stored in this folder.</li>
+ <li>/Images folder: The pictures and animated GIFs this README and the demo explanations show, one or more per function; Images/README_IMAGES.md says how they are named.</li>
  <li>/Documents folder: One explanation per demo, panel by panel, with a picture of its last panel (Documentation_PlotRoad_DemoExplanation_&lt;topic&gt;.md), and other documents.</li>
  <li>/Installer folder: The installer function that script_demo_plotRoad uses to download and install the dependencies. It is a copy of fcn_DebugTools_autoInstallRepos from DebugTools.</li>
  <li>/LargeData folder: Data files too large for GitHub. Not part of the repo (it is in .gitignore).</li>
@@ -674,6 +678,25 @@ Play, pause, the step and panel arrows, minus, plus, close, start over, a check 
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
 
 ***
+
+### Repo checks
+
+#### **fcn_plotRoad_checkReadme**
+
+checks README.md against the code
+
+Every function in the Functions folder must have a section here, its FORMAT call (as written in its header) must appear here, and every image this README shows must exist in the Images folder. It returns the problems found, one line each, and changes nothing. Its test script checks this repo's own README, so the check runs with the tests and with the release check.
+
+ **FORMAT:**
+
+  ```Matlab
+  [problems, checkCounts] = fcn_plotRoad_checkReadme(repoFolder, ...
+      (FunctionPrefix=functionPrefix), (FigNum=figNum))
+  ```
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
 <!-- USAGE EXAMPLES -->
 ### Usage
 
@@ -682,15 +705,15 @@ The quickest way to see what the library does is the demo menu: run script_demo_
 Each of the functions has an associated test script, using the convention
 
 ```sh
-script_test_fcn_fcnname
+script_test_fcn_plotRoad_<name>
 ```
 
-where fcnname is the function name as listed above.
+where fcn_plotRoad_&lt;name&gt; is the function's name as listed above; for example, script_test_fcn_plotRoad_plotXY tests fcn_plotRoad_plotXY.
 
 As well, each of the functions includes a well-documented header that explains inputs and outputs. These are supported by MATLAB's help style so that one can type:
 
 ```sh
-help fcn_fcnname
+help fcn_plotRoad_<name>
 ```
 
 for any function to view function details.
@@ -702,6 +725,10 @@ NOTE: future versions may add GeoJSON, TopoJSON, or ASCII STL export, which GitH
 ## Release notes
 
 Releases are listed newest first. Each release is installed from GitHub.
+
+### Next release (in progress, since 2026_12_17)
+
+* **The README is checked against the code by a test:** the new function fcn_plotRoad_checkReadme and its test script, which checks this README (a section and a matching FORMAT line for every function, every image present). It runs with the other tests and with the release check.
 
 ### PlotRoad_v2026_12_17
 

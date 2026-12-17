@@ -32,6 +32,11 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added the FAST section with cases 80001 (empty figNum) and 80002
 %   (-1): no figure opens (W009, X1)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The animation pauses wait only when MATLAB's desktop is open, so
+%   % someone can watch: pause(0.02*usejava('desktop')). Hidden runs
+%   % (matlab -batch, the release check run hidden) skip them (W029)
 
 % TO-DO:
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
@@ -97,7 +102,7 @@ title(sprintf('Example %.0d: showing animated plotLLI',figNum), 'Interpreter','n
 
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotLLI', ith_time, h_animatedPlot, plotData, (plotFormat), (colorMap), (figNum));
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Was a figure created?
@@ -143,7 +148,7 @@ title(sprintf('Example %.0d: showing animated plotLLI with string color',figNum)
 
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotLLI', ith_time, h_animatedPlot, plotData, (plotFormat), (colorMap), (figNum));
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Was a figure created?
@@ -195,7 +200,7 @@ title(sprintf('Example %.0d: showing animated plotLLI with colormap',figNum), 'I
 
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotLLI', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Was a figure created?
@@ -248,7 +253,7 @@ title(sprintf('Example %.0d: showing animated plotLLI with string color',figNum)
 
 for ith_time = 1:400:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotLLI', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Was a figure created?
@@ -326,7 +331,7 @@ title(sprintf('Example %.0d: showing animated plotLLI specifying the full plotFo
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotLLI', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
     set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevel',20,'MapCenter',plotData(ith_time,1:2));
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Was a figure created?
@@ -362,7 +367,7 @@ if 1==0
             imwrite(A,map,filename,"gif","WriteMode","append","DelayTime",timeDelay);
         end
 
-        pause(0.02);
+        pause(0.02*usejava('desktop'));
     end
 end
 
@@ -397,7 +402,7 @@ if 1==0
             imwrite(A,map,filename,"gif","WriteMode","append","DelayTime",timeDelay);
         end
 
-        pause(0.02);
+        pause(0.02*usejava('desktop'));
     end
 end
 
@@ -452,7 +457,7 @@ title(sprintf('Example %.0d: showing animated plotLL specifying the full plotFor
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotLL', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
     set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'ZoomLevel',20,'MapCenter',plotData(ith_time,1:2));
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Was a figure created?
@@ -488,7 +493,7 @@ if 1==0
             imwrite(A,map,filename,"gif","WriteMode","append","DelayTime",timeDelay);
         end
 
-        pause(0.02);
+        pause(0.02*usejava('desktop'));
     end
 end
 
@@ -523,7 +528,7 @@ if 1==0
             imwrite(A,map,filename,"gif","WriteMode","append","DelayTime",timeDelay);
         end
 
-        pause(0.02);
+        pause(0.02*usejava('desktop'));
     end
 end
 
@@ -583,7 +588,7 @@ title(sprintf('Example %.0d: showing animated plotXYI specifying the full plotFo
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotXYI', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
     set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'XLim',plotData(ith_time,1)*[1 1]+[-100 100],'YLim',plotData(ith_time,2)*[1 1]+[-100 100]);
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Was a figure created?
@@ -620,7 +625,7 @@ if 1==0
             imwrite(A,map,filename,"gif","WriteMode","append","DelayTime",timeDelay);
         end
 
-        pause(0.02);
+        pause(0.02*usejava('desktop'));
     end
 end
 
@@ -655,7 +660,7 @@ if 1==0
             imwrite(A,map,filename,"gif","WriteMode","append","DelayTime",timeDelay);
         end
 
-        pause(0.02);
+        pause(0.02*usejava('desktop'));
     end
 end
 
@@ -710,7 +715,7 @@ title(sprintf('Example %.0d: showing animated plotXY specifying the full plotFor
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotXY', ith_time, h_animatedPlot, plotData, (plotFormat), (reducedColorMap), (figNum));
     set(fcn_INTERNAL_axesOfPlot(h_animatedPlot),'XLim',plotData(ith_time,1)*[1 1]+[-100 100],'YLim',plotData(ith_time,2)*[1 1]+[-100 100]);
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Was a figure created?
@@ -746,7 +751,7 @@ if 1==0
             imwrite(A,map,filename,"gif","WriteMode","append","DelayTime",timeDelay);
         end
 
-        pause(0.02);
+        pause(0.02*usejava('desktop'));
     end
 end
 
@@ -779,7 +784,7 @@ if 1==0
             imwrite(A,map,filename,"gif","WriteMode","append","DelayTime",timeDelay);
         end
 
-        pause(0.02);
+        pause(0.02*usejava('desktop'));
     end
 end
 
@@ -830,7 +835,7 @@ title(sprintf('Example %.0d: showing animated plotLLI',figNum), 'Interpreter','n
 
 for ith_time = 1:100:length(plotData(:,1))
     fcn_plotRoad_animatePlot('plotLLI', ith_time, h_animatedPlot, plotData, (plotFormat), (colorMap), (figNum));
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Was a figure created?
@@ -952,7 +957,7 @@ if 1==0
 
     for ith_time = 1:100:length(plotData(:,1))
         fcn_plotRoad_animatePlot('plotLLI', ith_time, h_animatedPlot, plotData(:,1:2), (plotFormat), (colorMap), (figNum));
-        pause(0.02);
+        pause(0.02*usejava('desktop'));
     end
 
     % Was a figure created?

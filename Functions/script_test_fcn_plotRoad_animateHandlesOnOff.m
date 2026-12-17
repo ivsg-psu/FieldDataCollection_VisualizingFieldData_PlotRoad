@@ -27,6 +27,11 @@
 %   % looks for axes (or map axes) in that figure, as the test script v1.2
 %   % of the IVSG template does, in place of checking gcf, which in hidden
 %   % runs can jump to an earlier figure (template v1.6 move, W012)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The animation pauses wait only when MATLAB's desktop is open, so
+%   % someone can watch: pause(0.05*usejava('desktop')). Hidden runs
+%   % (matlab -batch, the release check run hidden) skip them (W029)
 
 % TO-DO:
 %
@@ -103,7 +108,7 @@ subtitle('Showing animation of XYI plot');
 skipInterval = [];
 for timeIndex = 1:400
     fcn_plotRoad_animateHandlesOnOff(timeIndex, h_plots, time, ydata, skipInterval,-1);
-    pause(0.05);
+    pause(0.05*usejava('desktop'));
 end
 
 % Make sure plot opened up
@@ -141,7 +146,7 @@ skipInterval = Nrings/4;
 
 for timeIndex = 1:200
     fcn_plotRoad_animateHandlesOnOff(timeIndex, h_geoplot(1:end-1), AllLatData, AllLonData, skipInterval,-1);
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Make sure plot opened up
@@ -218,7 +223,7 @@ subtitle('Showing animation of XYI plot');
 skipInterval = [];
 for timeIndex = 1:500
     fcn_plotRoad_animateHandlesOnOff(timeIndex, h_plots, allDataX, allDataY, skipInterval,-1);
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Make sure plot opened up
@@ -273,7 +278,7 @@ for timeIndex = 1:200
         end
     end
 
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Make sure plot opened up
@@ -338,7 +343,7 @@ allNan = nan*AllLatData(1,:);
 
 for timeIndex = 1:100
     fcn_plotRoad_animateHandlesOnOff(timeIndex, h_radar, AllLatDataReduced, AllLonDataReduced, skipInterval,-1);
-    pause(0.02);
+    pause(0.02*usejava('desktop'));
 end
 
 % Make sure plot opened up
@@ -495,7 +500,7 @@ close(figNum);
 % skipInterval = [];
 % for timeIndex = 1:200
 %     fcn_plotRoad_animateHandlesOnOff(timeIndex, h_plots, time, ydata, skipInterval,([]));
-%     pause(0.05);
+%     pause(0.05*usejava('desktop'));
 % end
 % 
 % 
@@ -547,7 +552,7 @@ close(figNum);
 % skipInterval = [];
 % for timeIndex = 1:200
 %  fcn_plotRoad_animateHandlesOnOff(timeIndex, h_plots, time, ydata, skipInterval,(-1));
-%     pause(0.05);
+%     pause(0.05*usejava('desktop'));
 % end
 % 
 % % Make sure plot opened up
@@ -603,7 +608,7 @@ close(figNum);
 % for ith_test = 1:Niterations
 % 
 %     fcn_plotRoad_animateHandlesOnOff(Niterations, h_plots, time, ydata, skipInterval,([]));
-%     pause(0.05);
+%     pause(0.05*usejava('desktop'));
 % end
 % slow_method = toc;
 % 
@@ -613,7 +618,7 @@ close(figNum);
 % for ith_test = 1:Niterations
 % 
 %     fcn_plotRoad_animateHandlesOnOff(Niterations, h_plots, time, ydata, skipInterval,(-1));
-%     pause(0.05);
+%     pause(0.05*usejava('desktop'));
 % 
 % end
 % fast_method = toc;
@@ -701,7 +706,7 @@ if 1==0
     skipInterval = [];
     for timeIndex = 1:200
         fcn_plotRoad_animateHandlesOnOff(timeIndex, h_plots, time, [ydata,ydata], skipInterval,([]));
-        pause(0.05);
+        pause(0.05*usejava('desktop'));
     end
 
 
@@ -759,6 +764,6 @@ end
 % 
 % 
 % 
-%     pause(0.02);
+%     pause(0.02*usejava('desktop'));
 % end
 
