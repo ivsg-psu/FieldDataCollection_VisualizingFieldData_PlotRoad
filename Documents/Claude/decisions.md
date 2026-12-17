@@ -158,3 +158,9 @@ Affects: B006, B007, W028, T005, W012 (ready to merge).
 Q049 A: Claude does card #2 (hidden test runs skip the animation tests' pauses, W029) and card #3 (a request to DebugTools about its false dependencies.json warning, W030); the pause change joins the README-check branch, so one merge (MRG3) covers both. Q048, asked before it with the same choices named by W-ID, was not answered; Sean asked instead (12:00) that to-do questions name cards by number (L008) and that card #1's status be shown.
 Why: the two follow-ups from the release that Claude can do alone.
 Affects: W029 (done 12:05), W030 (request sent 12:02), W020 (its branch also holds W029), L008.
+
+## D026 · 2026-12-17 12:41 ET · Sean Brennan
+From the card sorter Claude made for it (12:39): "New card order: #1 plotHeadTailXY/LL take the figure number last and optional (W014); #2 The 20 older functions follow function template v1.2 (W025); #3 A general "drive on a map" plot and animation that VDClass can call (W021); #4 Demo 7 closes without hanging MATLAB; the Play button never goes blank (W028); #5 DebugTools' release check stops its false dependency warning (W030); #6 Templates demo tools stop on Close, open beside the menu, number panels (W026); #7 Templates navigator clears map-axes tiles too (W024)"
+- The cards take this order, replacing Claude's order of 12:29. No card's status changed: #1 and #2 are still Someday until Sean says go.
+Why: Sean's own priorities.
+Affects: the priorities list in work_queue.md.
