@@ -86,6 +86,10 @@ IVSG template: README v1.0 (2026-11-29)
           <li><a href="#fcn_plotroad_demomenu">fcn_plotRoad_demoMenu - shows the repo's demos as a menu in one figure</li>
           <li><a href="#fcn_plotroad_demoicon">fcn_plotRoad_demoIcon - draws one of the demo controls' icons</li>
         </ul>
+        <li><a href="#repo-checks">Repo checks</a></li>
+        <ul>
+          <li><a href="#fcn_plotroad_checkreadme">fcn_plotRoad_checkReadme - checks README.md against the code</li>
+        </ul>
       </ul>
     <li><a href="#usage">Usage</a></li>
     <li><a href="#release-notes">Release notes</a></li>
@@ -674,6 +678,25 @@ Play, pause, the step and panel arrows, minus, plus, close, start over, a check 
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
 
 ***
+
+### Repo checks
+
+#### **fcn_plotRoad_checkReadme**
+
+checks README.md against the code
+
+Every function in the Functions folder must have a section here, its FORMAT call (as written in its header) must appear here, and every image this README shows must exist in the Images folder. It returns the problems found, one line each, and changes nothing. Its test script checks this repo's own README, so the check runs with the tests and with the release check.
+
+ **FORMAT:**
+
+  ```Matlab
+  [problems, checkCounts] = fcn_plotRoad_checkReadme(repoFolder, ...
+      (FunctionPrefix=functionPrefix), (FigNum=figNum))
+  ```
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
 <!-- USAGE EXAMPLES -->
 ### Usage
 
@@ -702,6 +725,10 @@ NOTE: future versions may add GeoJSON, TopoJSON, or ASCII STL export, which GitH
 ## Release notes
 
 Releases are listed newest first. Each release is installed from GitHub.
+
+### Next release (in progress, since 2026_12_17)
+
+* **The README is checked against the code by a test:** the new function fcn_plotRoad_checkReadme and its test script, which checks this README (a section and a matching FORMAT line for every function, every image present). It runs with the other tests and with the release check.
 
 ### PlotRoad_v2026_12_17
 

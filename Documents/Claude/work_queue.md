@@ -16,22 +16,23 @@ Next IDs: Q048 · S001 · W029 · D025 · T006 · B008 · L008 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-17 07:01*
+*As of: 2026-12-17 07:08*
 
 ### #1 The README check runs as a test inside the repo
-*Claude wrote a script that checks every function has a README section with a FORMAT line matching its header, and that every README image exists. It lives in Claude's scratch folder, so nobody else runs it.*
-- **Status:** Now
+*Sean, 2026-12-17 07:04: "Put the README check in Functions as a test script". Done on claude/2026-12-17-after-release as a pair, since the release test pairs every test script with a function: fcn_plotRoad_checkReadme and script_test_fcn_plotRoad_checkReadme, whose DEMO case checks this repo's README (passes) and whose TEST cases show each kind of problem is caught; 17 of 17 sections pass, run as the release test runs them. Left: the merge.*
+- **Status:** Waiting
 - **Goal:** G2
 - **What:** move the README check into the repo so it runs with the tests.
-- **Why:** the README drifted from the code before (review section 6); a test stops that happening again.
-- **How:** copy `claudeRun_W010_checkReadme.m` into the repo as a test script; Sean decides where it lives.
-- **Then:** the release test runs it too.
+- **Why:** the README drifted from the code before (review section 6), and tonight the check found the three demo functions missing; a test stops that happening again.
+- **How:** a function with its test script, on function v1.2 and test script v1.2; a README section and a "Next release" note for it.
+- **Then:** the release test runs it too; it ships in the next release.
 - **Next by:** Sean
-- **Next:** Sean picks where the check lives (a question for Sean, not yet asked).
-- **Sean's part:** Light: one answer.
-- **Duration:** Claude 30 min, Sean 2 min
+- **Next:** Sean merges claude/2026-12-17-after-release (merge request MRG3 in the chat).
+- **Sean's part:** Light: the merge, about 5 minutes.
+- **Duration:** Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-15 00:37
+- **Waits on:** Sean's merge.
+- **As of:** 2026-12-17 07:08
 - **ID:** W020
 
 ### #2 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
