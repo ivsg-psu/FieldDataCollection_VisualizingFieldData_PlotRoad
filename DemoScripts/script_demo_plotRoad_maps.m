@@ -53,6 +53,8 @@
 %   % navigator counts it ("Panel 1 (goal):", "Panel 4:", "Panel 7
 %   % (summary):"), in place of Goal / Setup / Step k / Summary, which
 %   % did not match "Panel n of N" (Sean, T005; bug B004, D022)
+% - The rings are drawn in panel 5 only, no longer in the panels after it
+%   % (Sean, T005b, 2026-12-17)
 
 % TO-DO:
 %
@@ -262,8 +264,10 @@ if stage == 4
     fcn_plotRoad_plotLLI([sceneData.CenterlineLL sceneData.DistanceFromBase], pointFormat, sceneData.DistanceColorMap, figNum);
     fcn_INTERNAL_showColorScale(mapAxes, mapBox, sceneData.DistanceColorMap, sceneData.DistanceFromBase);
 end
-if stage >= 5
-    % Rings in meters around the Pendulum; the center is [lat lon alt]
+if stage == 5
+    % Rings in meters around the Pendulum, in panel 5 only (Sean, T005b,
+    % 2026-12-17: "the rings that show up in panel 5 should only be in
+    % panel 5"); the center is [lat lon alt]
     h_rings = fcn_plotRoad_plotLLCircle([sceneData.PendulumLL 0], sceneData.RingRadius, [], ...
         sceneData.RingColorMap, [sceneData.NumberOfRings 90], figNum);
     set(h_rings(end), 'DisplayName', sprintf('Rings out to %.0f m: fcn\\_plotRoad\\_plotLLCircle', sceneData.RingRadius));

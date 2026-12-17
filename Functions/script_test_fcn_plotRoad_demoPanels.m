@@ -26,6 +26,9 @@
 %   % renamed for fcn_plotRoad_demoPanels (PlotRoad W023)
 % - TEST 20015: a map-axes (geoaxes) tile is deleted before the next
 %   % step, as an axes tile is (PlotRoad Q033 A)
+% - TEST 20016: a panel tile ('demoPanels_panelTile') is kept between a
+%   % panel's steps and deleted when the panel changes (PlotRoad bug
+%   % B007, Q047 C)
 
 % TO-DO:
 %
@@ -637,6 +640,40 @@ assert(strcmp(get(mainAxes,'Visible'),'on'));
 % Make sure plot opened up
 assert(~isempty(findobj(demoFigure,'Type','axes')));
 
+%% TEST case: A panel tile is kept between a panel's steps, and goes with the panel
+% PlotRoad bug B007 (Q047 C): an animation on a map made a new map for
+% every frame, which froze MATLAB on screen. A tile tagged
+% 'demoPanels_panelTile' is kept while the panel stays, so the map is made
+% once; it is deleted when the panel changes.
+figNum = 20016;
+titleString = sprintf('TEST case: A panel tile is kept between a panel''s steps, and goes with the panel');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+drawCounter = containers.Map('KeyType','char','ValueType','double');
+panels = fcn_INTERNAL_threePanels(drawCounter);
+% Panel 2 (4 steps) makes its map tile once, then reuses it
+panels(2).DrawFcn = @(axesHandle, stepIndex) fcn_INTERNAL_drawPanelTile(axesHandle, stepIndex);
+demoFigure = fcn_plotRoad_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+firstTile = findall(demoFigure,'Type','geoaxes','Tag','demoPanels_panelTile');
+assert(isscalar(firstTile), 'panel 2 did not make one panel tile');
+% The next steps of the same panel: the same tile, not a new one
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+sameTile = findall(demoFigure,'Type','geoaxes','Tag','demoPanels_panelTile');
+assert(isscalar(sameTile) && sameTile==firstTile, 'the panel tile was not kept between steps');
+assert(1==numel(findobj(sameTile,'Tag','movingDot')), 'the moving dot was not redrawn once');
+% The next panel: the panel tile goes, the main axes come back
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextPanel');
+assert(isempty(findall(demoFigure,'Type','geoaxes','Tag','demoPanels_panelTile')), 'the panel tile stayed on the next panel');
+state = getappdata(demoFigure, 'demoPanelsState');
+assert(strcmp(get(state.Axes,'Visible'),'on'));
+% Back into panel 2: a new tile is made
+fcn_INTERNAL_press(demoFigure, 'demoPanels_previousPanel');
+assert(isscalar(findall(demoFigure,'Type','geoaxes','Tag','demoPanels_panelTile')));
+
+% Make sure plot opened up
+assert(~isempty(findobj(demoFigure,'Type','axes')));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -824,6 +861,25 @@ for ith_tile = 1:2
 end
 stepLines = {sprintf('drawn: two tiles, step %.0f', stepIndex)};
 end % Ends fcn_INTERNAL_drawTiles
+
+%% fcn_INTERNAL_drawPanelTile
+function stepLines = fcn_INTERNAL_drawPanelTile(axesHandle, stepIndex)
+% Makes one map axes (geoaxes), tagged 'demoPanels_panelTile', the first
+% time it is called in the panel, and reuses it after: only the moving dot
+% (Tag 'movingDot') is deleted and drawn again. No basemap, so the test
+% needs no internet.
+set(axesHandle, 'Visible', 'off');
+demoFigure = ancestor(axesHandle, 'figure');
+panelTile = findall(demoFigure, 'Type', 'geoaxes', 'Tag', 'demoPanels_panelTile');
+if isempty(panelTile)
+    panelTile = geoaxes(demoFigure, 'Units', get(axesHandle,'Units'), 'Position', get(axesHandle,'InnerPosition'), ...
+        'Basemap', 'none', 'Tag', 'demoPanels_panelTile');
+    hold(panelTile, 'on');
+end
+delete(findobj(panelTile, 'Tag', 'movingDot'));
+geoplot(panelTile, 40.86 + 0.001*stepIndex, -77.83, 'o', 'Tag', 'movingDot');
+stepLines = {sprintf('drawn: the moving dot, step %.0f', stepIndex)};
+end % Ends fcn_INTERNAL_drawPanelTile
 
 %% fcn_INTERNAL_drawGeoTile
 function stepLines = fcn_INTERNAL_drawGeoTile(axesHandle, stepIndex)

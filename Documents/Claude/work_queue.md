@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q046 · S001 · W027 · D023 · T006 · B005 · L008 · R001
+Next IDs: Q048 · S001 · W028 · D024 · T006 · B008 · L008 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -27,7 +27,7 @@ Next IDs: Q046 · S001 · W027 · D023 · T006 · B005 · L008 · R001
 - **How:** skill repo-migration: change list approved (D021); Claude writes CL1–CL12, runs the full suite hidden, then Sean runs `script_demo_plotRoad` once (owner test).
 - **Then:** the release (card #5). The VDClass function (card #6) can ride in the same release.
 - **Next by:** Sean
-- **Next:** Sean runs T005b (card #2: script_demo_plotRoad on the branch, after the B004 and B005 fixes), then merges the pull request.
+- **Next:** Sean runs T005c (card #2: script_demo_plotRoad on the branch, after his T005b notes), then merges the pull request.
 - **Sean's part:** Light: one owner run, about 5 minutes, and the merge.
 - **Duration:** Sean 10 min
 - **Can start:** now
@@ -44,7 +44,7 @@ Next IDs: Q046 · S001 · W027 · D023 · T006 · B005 · L008 · R001
 - **How:** setup and steps in the T005 entry under "Tests to run".
 - **Then:** Sean merges the pull request (panel demos and template v1.6 together); then the release (card #5).
 - **Next by:** Sean
-- **Next:** T005b: run `script_demo_plotRoad` on the branch again; check the panel labels, and that the menu's Close stops a running demo.
+- **Next:** T005c: run `script_demo_plotRoad` on the branch again; check demos 2, 3, 4 and 7 as the T005c entry says.
 - **Sean's part:** Light: about 5 minutes.
 - **Duration:** Sean 5 min
 - **Can start:** now
@@ -168,7 +168,7 @@ Next IDs: Q046 · S001 · W027 · D023 · T006 · B005 · L008 · R001
 - **ID:** W024
 
 ### #10 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
-*Sean found two problems in the v1.6 demo tools (bugs B004, B005, 2026-12-17); PlotRoad fixed its copies. Request REQ_PlotRoad_W026 sent to Templates 2026-12-17 04:12 (Q045 A).*
+*Sean found problems in the v1.6 demo tools (bugs B004, B005, B006, B007, 2026-12-17); PlotRoad fixed its copies. Requests sent to Templates: REQ_PlotRoad_W026 (04:12, Q045 A: labels, the menu's Close, placement) and REQ_PlotRoad_W027 (05:48: panel tiles, the Play button's redraw); W027 is tracked on this card too.*
 - **Status:** Blocked
 - **Goal:** G3
 - **What:** Templates makes the same fixes in its demo menu, navigator, tests, demo rules and example demos, in a release.
@@ -180,8 +180,8 @@ Next IDs: Q046 · S001 · W027 · D023 · T006 · B005 · L008 · R001
 - **Sean's part:** Unattended: nothing here.
 - **Duration:** Claude 5 min to check the receipt
 - **Can start:** after Templates' receipt
-- **Waits on:** Templates (REQ_PlotRoad_W026).
-- **As of:** 2026-12-17 04:12
+- **Waits on:** Templates (REQ_PlotRoad_W026, REQ_PlotRoad_W027).
+- **As of:** 2026-12-17 05:48
 - **ID:** W026
 
 ### #11 PlotRoad's 20 older functions follow function template v1.2
@@ -215,13 +215,22 @@ Next IDs: Q046 · S001 · W027 · D023 · T006 · B005 · L008 · R001
 ### Tests to run
 *T-step ranges and the design file they are in.*
 - T005 (W012, the owner run after the move to template v1.6; checks what a hidden run cannot: the install from dependencies.json and GitHub, on Sean's MATLAB). Code already checked, hidden: the bootstrap block matches the Templates copy, its reader reads dependencies.json (GPSClass, Functions), and the full suite passes. Setup: in GitHub Desktop, branch `claude/2026-12-15-template-migration`; in MATLAB, `cd` to the repo root. Steps: (1) run `script_demo_plotRoad`; (2) the Command Window should say "This plotRoad repo needs (dependencies.json): DebugTools, GPSClass" and finish without an error; (3) the demo menu opens; close it. Answer: pass, or the error text. Result 2026-12-17 03:43: failed, not on the install but on bugs B004 and B005 (both fixed).
-- T005b (retest of T005 after the B004 and B005 fixes). Same setup. Steps: (1) run `script_demo_plotRoad`; (2) press Play all ("1 → 7"); the demo window should open beside the menu, not over it, and each narration should start "Panel n" matching the navigator's "Panel n of N"; (3) while a demo plays, press the menu's × (or q in the menu): the demo window and the menu should both close, and no further demo should start. Answer: pass, or what looked wrong.
+- T005c (retest after Sean's T005b notes). Same setup. Steps: (1) demo 2: the summary (panel 7) shows the heights colored, as panel 5; (2) demo 3: the rings appear in panel 5 only; (3) demo 4: click Play/Pause several times: does the Play button ever turn blank white (B006)?; (4) demo 7: the colors fade from dark blue near the radio to grey far away; the replay (panel 7) runs and the demo closes without MATLAB freezing (B007); (5) the menu's × still stops a running demo. Answer: pass, or what looked wrong.
+- T005b (retest of T005 after the B004 and B005 fixes). Result 2026-12-17 04:57: the B004 and B005 fixes were not reported as failing; five notes (demo 2 summary, demo 3 rings, B006, demo 7 colors, B007), all handled; retest T005c. Same setup. Steps: (1) run `script_demo_plotRoad`; (2) press Play all ("1 → 7"); the demo window should open beside the menu, not over it, and each narration should start "Panel n" matching the navigator's "Panel n of N"; (3) while a demo plays, press the menu's × (or q in the menu): the demo window and the menu should both close, and no further demo should start. Answer: pass, or what looked wrong.
 - T003 (W010; Sean judges the look of three new README pictures, which code cannot). Setup: open README.md on GitHub, branch main (merged in #8). Steps: (1) fcn_plotRoad_animateHandlesOnOff: does the GIF read as "rings expanding from a center", and is 1.6 MB acceptable? (2) fcn_plotRoad_plotHeadTailXY and fcn_plotRoad_plotHeadTailLL: are the green head and red tail plain to see?
 - T004 (the panel demos on screen) passed 2026-12-17 03:00 (D020).
 - T001 (MD1 look and pace) passed 2026-12-10 15:47.
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
+- B007 Demo 7 locks MATLAB at its end (Sean, T005b, 2026-12-17 04:57: "The entire demo screen seems to lock at the end of Demo 7. Have a very hard time closing this demo down - seems to cause MATLAB to freeze for quite a while, even when trying to bypass Demo 7 and shutting down the main menu GUI.")
+  - Repro: on screen only (a hidden run draws no window): run demo 7 through its replay (panel 7).
+  - Cause (likely, from the code; not seen by Claude): each of the replay's 58 frames made a new satellite map (geoaxes and basemap); on screen each loads its images, which can keep MATLAB busy long after.
+  - Fix (Q047 C, D023): fcn_plotRoad_demoPanels keeps axes tagged 'demoPanels_panelTile' between a panel's steps; demo 7's replay makes its map once and redraws only the dots. Guard: script_test_fcn_plotRoad_demoPanels TEST 20016; hidden check: one map tile, median step 143 ms (was 195–267). Closes with Sean's retest (T005c).
+- B006 The Play button turns blank white after a click, seen in demo 4 (Sean, T005b, 2026-12-17 04:57: "the play button becomes white if I click it from play/pause or pause/play ... a redraw sometimes returns the button visibility")
+  - Repro: on screen only; demo 4, click Play/Pause.
+  - Cause: not found. Neither demo 4 nor plotTraceXY touches the controls; the icon is a fixed RGB image. Guess: a Windows repaint glitch when the image changes while the button is pressed.
+  - Fix tried (Q046 A, D023): the icon is changed only when it must change, then the button is redrawn (drawnow). Not confirmed; Sean watches for it in T005c.
 - B005 The demo menu cannot stop running demos (Sean, 2026-12-17 04:06: "every time I try to close an individual demo's figure, it auto-advances into the next one, locking me out of the ability to stop anything ... The main demo's Quit "X" should always be active, even when demo scripts are running."; 04:08: "I can close the main demo screen and it leaves the subscreen figures open ... it allows each demo figure to be plotted on top of the main demo panel, and so there's no way to get to the main demo panel")
   - Repro: script_demo_plotRoad, Play all; close a demo's figure: the next demo starts; the menu's Close is greyed out; the menu window's own × leaves the demo open; each demo opens over the menu.
   - Expected: the menu's Close (q, Escape, and its window's ×) works while a demo runs: it ends the running demo and Play all, and closes the menu; demo figures open beside the menu, not over it.

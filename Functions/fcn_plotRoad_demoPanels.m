@@ -79,6 +79,10 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %                    shown again. Put each tile on "hold on" before
 %                    plotting into it: a plot into axes without hold
 %                    resets them, Tag included, and the tile then stays.
+%                    A tile tagged 'demoPanels_panelTile' instead is kept
+%                    between the steps of one panel, and deleted only
+%                    when the panel changes: an animation can make a
+%                    costly map once and redraw only what moves in it.
 %         Marks    - (optional field) the steps of this panel worth jumping
 %                    to, as step numbers (for example the frames of a
 %                    continuous animation where something changes). Each
@@ -238,6 +242,14 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %   % the menu, not over it, so the menu's Close stays in reach (PlotRoad
 %   % bug B005; Sean, 2026-12-17 04:08: "it allows each demo figure to be
 %   % plotted on top of the main demo panel")
+% - Panel tiles: axes or geoaxes tagged 'demoPanels_panelTile' are kept
+%   % between the steps of one panel and deleted when the panel changes,
+%   % so an animation can make a map once and redraw only what moves
+%   % (PlotRoad bug B007: demo 7's replay made a new satellite map for
+%   % every frame and froze MATLAB on screen; Sean's Q047 C)
+% - The Play button's icon is changed only when it must change, and the
+%   % button is then redrawn at once (PlotRoad bug B006, a blank white Play
+%   % button after a click; the cause is a guess, not yet confirmed)
 
 % TO-DO:
 %
@@ -422,6 +434,7 @@ if isequal(options.PlaySpeed, 1) && isappdata(groot, 'demoPanelsSessionSpeed')
 end
 state.ChangeCount = 0; % goes up whenever a button moves the reader
 state.RenderedAt = []; % when the step shown was drawn (tic), set by fcn_INTERNAL_render
+state.RenderedPanel = 0; % the panel drawn last: its 'demoPanels_panelTile' axes are kept while it stays
 setappdata(demoFigure, 'demoPanelsState', state);
 set(demoFigure, 'WindowKeyPressFcn', @(figureHandle, keyEvent) fcn_INTERNAL_keyPressed(figureHandle, keyEvent));
 set(demoFigure, 'SizeChangedFcn', @(figureHandle, ~) fcn_INTERNAL_layout(figureHandle));
@@ -969,6 +982,8 @@ function fcn_INTERNAL_render(demoFigure)
 % narration and the label, and sets the Play button's text
 state = getappdata(demoFigure, 'demoPanelsState');
 state.RenderedAt = tic; % the playing loop counts the drawing time toward the step's time
+flagNewPanel = state.Panel ~= state.RenderedPanel;
+state.RenderedPanel = state.Panel;
 setappdata(demoFigure, 'demoPanelsState', state);
 demoAxes = state.Axes;
 % Tiles an earlier step made go, and the main axes come back
@@ -976,6 +991,13 @@ demoAxes = state.Axes;
 % PlotRoad Q033 A)
 delete(findall(demoFigure, 'Type', 'axes', 'Tag', 'demoPanels_tile'));
 delete(findall(demoFigure, 'Type', 'geoaxes', 'Tag', 'demoPanels_tile'));
+% Panel tiles stay while the panel stays, so an animation can keep one map
+% (or other costly axes) for all its frames and redraw only what moves;
+% they go when the panel changes (PlotRoad bug B007, Q047 C)
+if flagNewPanel
+    delete(findall(demoFigure, 'Type', 'axes', 'Tag', 'demoPanels_panelTile'));
+    delete(findall(demoFigure, 'Type', 'geoaxes', 'Tag', 'demoPanels_panelTile'));
+end
 set(demoAxes, 'Visible', 'on');
 delete(allchild(demoAxes));
 legend(demoAxes, 'off');
@@ -1016,10 +1038,22 @@ else
     set(speedHandle, 'String', sprintf('%.2gx', state.PlaySpeed)); % 0.25x, 0.33x, 1.5x
 end
 if state.IsPlaying
-    set(playHandle, 'CData', playIcons.pause, 'UserData', 'pause', 'TooltipString', 'Pause (space bar)');
+    newIcon = 'pause';
     set(labelHandle, 'String', [countText '  (playing)']);
 else
-    set(playHandle, 'CData', playIcons.play, 'UserData', 'play', 'TooltipString', 'Play (space bar)');
+    newIcon = 'play';
     set(labelHandle, 'String', [countText '  (paused)']);
+end
+if ~strcmp(get(playHandle, 'UserData'), newIcon)
+    % The icon is changed only when it must change, and the button is then
+    % redrawn at once: Sean saw the Play button turn blank white after a
+    % click (PlotRoad bug B006; a guess at a Windows repaint glitch when the
+    % image changes while the button is pressed, not yet confirmed)
+    if strcmp(newIcon, 'pause')
+        set(playHandle, 'CData', playIcons.pause, 'UserData', 'pause', 'TooltipString', 'Pause (space bar)');
+    else
+        set(playHandle, 'CData', playIcons.play, 'UserData', 'play', 'TooltipString', 'Play (space bar)');
+    end
+    drawnow;
 end
 end % Ends fcn_INTERNAL_updateControls

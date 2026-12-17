@@ -61,6 +61,13 @@
 %   % navigator counts it ("Panel 1 (goal):", "Panel 4:", "Panel 7
 %   % (summary):"), in place of Goal / Setup / Step k / Summary, which
 %   % did not match "Panel n of N" (Sean, T005; bug B004, D022)
+% - The colors fade from dark blue (near the radio) to grey (far), as a
+%   % signal weakens with distance, still one per band and the same for
+%   % the rings and the positions (Sean, T005b, 2026-12-17)
+% - The replay keeps one map, in a panel tile ('demoPanels_panelTile'),
+%   % for all its frames and redraws only the positions and the vehicle;
+%   % before, each frame made a new satellite map, which froze MATLAB on
+%   % screen (bug B007, Sean's Q047 C)
 
 % TO-DO:
 %
@@ -128,7 +135,14 @@ radioXY = radioENU(1,1:2);
 
 % The computed quantity shown as color: each point's distance to the radio
 distanceToRadio = sqrt(sum((driveXY - radioXY).^2,2));
-bandColors = fcn_plotRoad_reduceColorMap(turbo(256), numberOfBands, -1);
+% The colors: dark blue near the radio, fading to grey far from it, as a
+% signal's strength fades with distance (Sean, T005b, 2026-12-17: "a dark
+% blue that becomes increasingly grey, representing a signal whose
+% strength is fading with distance"); reduceColorMap keeps one color per
+% band of this 256-color fade
+fadeFraction = linspace(0, 1, 256)';
+fadingColorMap = (1-fadeFraction)*[0.05 0.15 0.60] + fadeFraction*[0.75 0.75 0.75];
+bandColors = fcn_plotRoad_reduceColorMap(fadingColorMap, numberOfBands, -1);
 % The color is the distance BAND, the same bands as the rings: band 1 is
 % inside the first ring, band 2 between the first and second, and so on;
 % points past the last ring are in the last band. As an intensity from 0
@@ -209,7 +223,7 @@ panels = [ ...
     'its third input, 1, marks the start (green circle) and the end (red x). The gaps are messages the vehicle did not record.'}, ...
     1, secondsPerStep, drawStage(3), []); ...
     fcn_INTERNAL_makePanel({sprintf('Panel 4: fcn_plotRoad_plotLLCircle draws %.0f rings around the radio, %.0f m apart, out to %.0f m,', numberOfBands, bandWidth, ringRadius); ...
-    sprintf('each in one color of fcn_plotRoad_reduceColorMap(turbo(256), %.0f): one color per distance band.', numberOfBands)}, ...
+    sprintf('each in one color of fcn_plotRoad_reduceColorMap(fadingColors, %.0f): dark blue near the radio, fading to grey far away, as a signal weakens.', numberOfBands)}, ...
     1, secondsPerStep, drawStage(4), []); ...
     fcn_INTERNAL_makePanel({'Panel 5: fcn_plotRoad_plotLLI([LL I], format, colors, figNum) colors each position by its distance band to the radio (I, computed):'; ...
     'a position between two rings takes the outer ring''s color; past the last ring, the last color.'}, ...
@@ -329,9 +343,15 @@ else
     geolimits(mapTile, sceneData.MapLimits(1,:), sceneData.MapLimits(2,:));
 end
 % The legend on the map, in its lower left corner (fcn_plotRoad_demoPanels
-% places only the plot axes' legend), on grey so that both the white drive
-% and the darkest band color show
-legend(mapTile, legendHandles, 'Location', 'southwest', 'Color', [0.7 0.7 0.7]);
+% places only the plot axes' legend): on grey while it names the white
+% drive (panels 3 and 4), on white once it names the fading bands, so the
+% grey of the farthest band still shows
+if stage == 3 || stage == 4
+    legendBackground = [0.7 0.7 0.7];
+else
+    legendBackground = [1 1 1];
+end
+legend(mapTile, legendHandles, 'Location', 'southwest', 'Color', legendBackground);
 end % Ends fcn_INTERNAL_drawScene
 
 %% fcn_INTERNAL_makeMapTile
@@ -405,25 +425,42 @@ end % Ends fcn_INTERNAL_drawReplay
 
 %% fcn_INTERNAL_drawReplayOnMap
 function stepLines = fcn_INTERNAL_drawReplayOnMap(demoAxes, sceneData, frameIndex)
-% One frame of the replay on the map (flagReplayOnMap true): a new map
-% tile, the rings, the positions up to this frame with
-% animatePlot('plotLLI', ...), and the vehicle's place now. Slower than
-% the replay in meters, since the map is made again for every frame.
+% One frame of the replay on the map (flagReplayOnMap true). The map, the
+% rings and the radio are made once, on the panel's first frame, in a
+% panel tile that fcn_plotRoad_demoPanels keeps for all the panel's frames
+% (Tag 'demoPanels_panelTile'); each frame then deletes and redraws only
+% what moves: the positions up to this frame, with animatePlot('plotLLI',
+% ...), and the vehicle's place now (Tag 'replayMoving'). Before, every
+% frame made a new satellite map, which on screen kept MATLAB busy long
+% after the demo (bug B007, Sean's Q047 C).
 demoFigure = ancestor(demoAxes, 'figure');
 figNum = demoFigure.Number;
-mapTile = fcn_INTERNAL_makeMapTile(demoAxes);
+set(demoAxes, 'Visible', 'off');
+mapTile = findall(demoFigure, 'Type', 'geoaxes', 'Tag', 'demoPanels_panelTile');
+if isempty(mapTile)
+    mapTile = geoaxes(demoFigure, 'Units', get(demoAxes, 'Units'), 'Position', get(demoAxes, 'InnerPosition'), ...
+        'Tag', 'demoPanels_panelTile');
+    hold(mapTile, 'on');
+    set(demoFigure, 'CurrentAxes', mapTile);
+    fcn_plotRoad_plotLL([], [], figNum);
+    fcn_plotRoad_plotLLCircle([sceneData.RadioLL 0], sceneData.RingRadius, struct('LineWidth', 2), ...
+        sceneData.BandColors, [sceneData.NumberOfBands 90], figNum);
+    geoplot(mapTile, sceneData.RadioLL(1), sceneData.RadioLL(2), 'd', 'MarkerSize', 10, ...
+        'MarkerFaceColor', [1 0 1], 'MarkerEdgeColor', [0 0 0]);
+else
+    set(demoFigure, 'CurrentAxes', mapTile);
+    delete(findobj(mapTile, 'Tag', 'replayMoving'));
+end
 lastPoint = sceneData.LastPointInFrame(frameIndex);
-fcn_plotRoad_plotLL([], [], figNum);
-fcn_plotRoad_plotLLCircle([sceneData.RadioLL 0], sceneData.RingRadius, struct('LineWidth', 2), ...
-    sceneData.BandColors, [sceneData.NumberOfBands 90], figNum);
 pointFormat = struct('Marker', '.', 'MarkerSize', 14, 'LineStyle', 'none');
 replayData = [sceneData.DriveLL sceneData.BandIntensity];
 h_replay = fcn_plotRoad_animatePlot('plotLLI', 0, [], replayData, pointFormat, sceneData.BandColors, figNum);
 fcn_plotRoad_animatePlot('plotLLI', lastPoint, h_replay, replayData, pointFormat, sceneData.BandColors, figNum);
+movingHandles = h_replay(:);
+movingHandles = movingHandles(isgraphics(movingHandles));
+set(movingHandles, 'Tag', 'replayMoving');
 geoplot(mapTile, sceneData.DriveLL(lastPoint,1), sceneData.DriveLL(lastPoint,2), 'o', 'MarkerSize', 12, ...
-    'LineWidth', 2, 'Color', [1 1 1]);
-geoplot(mapTile, sceneData.RadioLL(1), sceneData.RadioLL(2), 'd', 'MarkerSize', 10, ...
-    'MarkerFaceColor', [1 0 1], 'MarkerEdgeColor', [0 0 0]);
+    'LineWidth', 2, 'Color', [1 1 1], 'Tag', 'replayMoving');
 geolimits(mapTile, sceneData.MapLimits(1,:), sceneData.MapLimits(2,:));
 stepLines = fcn_INTERNAL_replayLines(sceneData, frameIndex);
 end % Ends fcn_INTERNAL_drawReplayOnMap

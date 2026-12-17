@@ -141,3 +141,9 @@ At 03:43 "T005 failed"; at 03:51, with two screenshots: "It is in panel 6 of 7 o
 - Q044 "A: Panel n (goal) ...": every panel's narration line starts with its panel number as the navigator counts it: "Panel 1 (goal):", "Panel 2 (setup):", "Panel n:", "Panel N (summary):". "Step" is used only for steps within a panel.  ← Q044
 - Q045 "A: Yes, send request": the same rule goes to the Templates repo as a change request (REQ_PlotRoad_W026).  ← Q045
 Affects: B004, T005, W026; the seven DemoScripts, their explanation files.
+
+## D023 · 2026-12-17 approx. 05:00 ET (answers not timed; recorded 05:48) · Sean Brennan
+T005b notes, 04:57: "The end of demo 2 would work much better as a summary by showing the elevation rather than trace number plot ... the main point of the plot is really the results of panel 5, and these should reappear in the summary of panel 7." "In Demo 3, the rings that show up in panel 5 should only be in panel 5". "In Demo 4, the play button becomes white if I click it" (bug B006). "In Demo 7, panel 7, the choice of colors is horrible. Suggest a dark blue that becomes increasingly grey, representing a signal whose strength is fading with distance ... I like how the road point colors match the signals' colors, so keep that." "The entire demo screen seems to lock at the end of Demo 7" (bug B007).
+- Q046 "A: Not sure; seen in 4": Claude adds a forced redraw of the Play button after each icon change (a guess at a repaint glitch); Sean watches for it in the retest.  ← Q046
+- Q047 "C: One map, reused": the navigator keeps a 'demoPanels_panelTile' between a panel's steps, so demo 7's replay makes its satellite map once and redraws only the dots.  ← Q047
+Affects: B006, B007, T005b; script_demo_plotRoad_points3D, _maps, _testTrackDrive; fcn_plotRoad_demoPanels and its test.

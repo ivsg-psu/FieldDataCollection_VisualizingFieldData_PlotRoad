@@ -30,7 +30,7 @@ The buttons along the bottom play and pause, step back and forward, change panel
 | 4 of 7 | The same lines with the Up axis stretched 50 times | Only the axes change (`DataAspectRatio`): the 3.1 m rise over 528 m can now be seen |
 | 5 of 7 | `fcn_plotRoad_plotXYZI([X Y Z I], format, colormap, figNum)`: each point colored by its height, 32 colors | With I = Z, the color says the same as the Up axis: a check that the colors are right; the color bar is in meters |
 | 6 of 7 | The same function with I = the trace number, 5 colors (`lines(5)`) | I can be any value: each surveyed piece has its own color |
-| 7 of 7 | The summary, on the panel 6 figure | Each call returns its plot handles, so the plot can be changed later |
+| 7 of 7 | The summary, on the panel 5 figure: the height, stretched and colored | The demo is about the height; the color can be any fourth column (panel 6), and each call returns its plot handles |
 
 ## The idea
 
@@ -53,7 +53,7 @@ Three details of the panel version (Claude's hidden run, 2026-12-17):
 
 The summary (panel 7):
 
-![Panel 7: the five surveyed traces in 3D with the Up axis stretched 50 times, each trace in its own color, the base station marked on the floor of the box, and a color bar of trace numbers](../Images/DemoExplanation_points3D_lastPanel.png)
+![Panel 7: the five surveyed traces in 3D with the Up axis stretched 50 times, each point colored by its height, the base station marked on the floor of the box, and a color bar of heights in meters](../Images/DemoExplanation_points3D_lastPanel.png)
 
 ## Try this
 
