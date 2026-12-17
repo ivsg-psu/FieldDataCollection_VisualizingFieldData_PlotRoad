@@ -105,3 +105,14 @@ Affects: W017, DemoScripts/script_demo_plotRoad_maps.m, Documentation_PlotRoad_D
 - Q028 "A: template-migration (Rec.)": the card edits of 2026-12-15 (W012's Next by, card W022, Q026, Q027) are the first commit on claude/2026-12-15-template-migration; the template migration (W012) follows on the same branch, one pull request.  ← Q028
 Why: recommended options; the skill and CLAUDE.md disagreed, and Sean chose the skill.
 Affects: CLAUDE.md (Conventions, Gotchas), CLAUDE.local.md (GitHub Desktop git line, now unused), every git command; W012.
+
+## D018 · 2026-12-17 approx. 01:52 ET (answers not timed; recorded 01:56) · Sean Brennan
+At 01:49: "Let's set up work tonight to fix demos, to run unattended. Please see the updated tool for demos for both the demo level implementation (play/pause/step/next panel) and for the demo menu itself. Let's shift over to this format as our first goal."
+- Q030: the tool is in the Templates repo, `C:\Users\snb10\Desktop\GitHubRepos\IVSG\Errata\MATLAB\Templates` (template v1.6, release Templates_2026_12_16; read-only, approved for every session by the kit's folder-access skill).  ← Q030
+- Q031 "A: Menu + all 7 demos": tonight's unattended run moves the menu and all seven demos to panel demos, with explanation files and pictures; T-steps for Sean in the morning.  ← Q031
+- Q032 "A: New #1, W012 next": the move is card #1 (W023); the template migration (W012) moves to #2, same branch.  ← Q032
+- Q033 "A: Fix copy + request": PlotRoad's copy of the navigator also clears map axes (geoaxes) tagged as tiles; the change is noted in its header and sent to Templates as a change request.  ← Q033
+- Q034 "A: Template names": each guide is renamed (git mv) to `Documentation_PlotRoad_DemoExplanation_<topic>.md` and rewritten in the template's form (panel table, one last-panel picture). **Supersedes the guide-naming part of D012.**  ← Q034
+- Q035 "A: Go": Claude runs the plan unattended; a demo the spike shows a problem with is stopped and recorded, not patched around.  ← Q035
+Why: recommended options throughout.
+Affects: W023, W012, T002, W017; DemoScripts/, script_demo_plotRoad.m, Functions/ (three new demo functions), Documents/ (guides), Images/.
