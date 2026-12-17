@@ -191,3 +191,9 @@ Affects: W025, the 19 remaining functions and their tests.
 - Q054 "A: Plot nothing": fcn_plotRoad_plotLL(LLdata) with data and no figure number plots nothing and opens no figure, as the other PlotRoad functions do (bug B008); fixed on the MRG5 branch before the merge.  ← Q054, B008
 Why: options as offered.
 Affects: fcn_plotRoad_plotTraces, fcn_plotRoad_plotLL and its test, style_exceptions.md, release notes PlotRoad_v2026_12_17b.
+
+## D032 · 2026-12-17 18:14 ET · Sean Brennan
+- Q057 "A, yes": a small non-MATLAB ingest step is acceptable for the OSM work (the osmium command-line tool plus one short Python script, run as separate programs that write table files MATLAB reads), with the study's week-1 gate experiment deciding whether it holds.  ← Q057
+- Q055 "A: Approve, read only" (17:20) and Q056 "A: Yes, I'll give the path" (17:24): read-only folder approvals for the study; their one home is the Approved folders list in CLAUDE.local.md.  ← Q055, Q056
+Why: option as offered (Q057 A was the study's recommendation; B, MATLAB only, would own a text parser at state scale).
+Affects: Documents/Documentation_PlotRoad_OSMPlacementStudy_2026-12-17.md (sections 1, 4, 8); no PlotRoad code. The OSM repo itself is not PlotRoad's to create.
