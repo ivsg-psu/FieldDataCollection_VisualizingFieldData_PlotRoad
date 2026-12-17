@@ -8,28 +8,42 @@
 % this repo's folders on the path), then either choose this demo from its
 % menu, or type:
 %       script_demo_plotRoad_lanes
+% To open it at a chosen panel (as its explanation file may ask), set
+% demoStartPanel first:
+%       demoStartPanel = 3; script_demo_plotRoad_lanes
 %
-% It shows its work in one figure, told in assertion-evidence style: each
-% step's title is one claim, and the figure shows the evidence for it. The
-% subtitle, the data used, stays the same throughout. It prints nothing to
-% the Command Window. The last step waits for a key press or a click in
-% the figure, then closes the figure. Each step is explained, with its
-% picture, in Documents/Documentation_PlotRoad_DemoLanes.md.
+% It shows its work as panels in one figure, played by
+% fcn_plotRoad_demoPanels: the text at the top narrates each panel, and
+% the buttons along the bottom go back and forward, pause, and change
+% speed. It prints nothing to the Command Window. It ends when the reader
+% presses Close (or q, or Escape) or closes the figure. Each panel is
+% explained in Documents/Documentation_PlotRoad_DemoExplanation_lanes.md.
 %
-% Both functions are called with figNum = -1 (no plot of their own, no
-% input checks): each clears the figure it is given, so the demo draws
-% their results itself, in its one figure.
+% Both lane functions are called with figNum = -1 (no plot of their own,
+% no input checks): each clears the figure it is given, so the demo
+% computes their results first and draws them itself, in its one figure.
 %
 % This script was written on 2026_12_10 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v1.0 (2026-12-06)
+% IVSG template: demo script v2.0 (2026-12-16)
 
 % REVISION HISTORY:
 %
 % 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write (W017, menu demo MD5), from the calcLaneBoundaries and
 %   % calcLaneBoundingBox sections of script_demo_plotRoad
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.0 (template v1.6; PlotRoad W023, D018): the demo is a
+%   % list of panels played by fcn_plotRoad_demoPanels. Results are
+%   % computed first; each panel redraws the scene from scratch up to its
+%   % stage, so the reader can pause, step back and forward;
+%   % demoStartPanel opens it at a chosen panel. The helper functions
+%   % setView, openDemoFigure, narrate, wrap and waitForUser are gone.
+%   % The setup panel marks, with a dashed box, where the next panels zoom
+%   % in; the zoomed view has the same shape as the whole-lap view, so the
+%   % plot box keeps its size.
 
 % TO-DO:
 %
@@ -38,20 +52,37 @@
 
 
 %% Settings for this demo
-% Seconds each step stays on screen (at least 2, so each can be read). Set
-% secondsPerStep before running this script to change it for one run.
-if ~exist('secondsPerStep','var')
-    secondsPerStep = 2;
-end
-zoomHalfWidth = 20;          % steps 3 to 5: half the width of the zoomed view, in meters
-wideLeftDistance = 3*12/2/3.281; % step 4: 18 ft to the left, in meters (this lane and the next)
+secondsPerStep = 3;              % how long each panel shows while playing
+zoomWidth = 40;                  % panels 3 to 5: the width of the zoomed view, in meters
+wideLeftDistance = 3*12/2/3.281; % panel 4: 18 ft to the left, in meters (this lane and the next)
 
 %% Check that this repo is set up
-if ~exist('fcn_plotRoad_calcLaneBoundaries','file')
+% Demo scripts use the repo's functions, so the path must be set first.
+if ~exist('fcn_plotRoad_calcLaneBoundaries','file') || ~exist('fcn_plotRoad_demoPanels','file')
     error('Run script_demo_plotRoad first, from the repo root: it puts this repo''s folders on the path.');
 end
 
-%% The data: a vehicle's path at the Test Track, in meters East and North
+%% The goal, and the panel to start at
+% The menu sets demoMenuChoice just before it runs this script, so the
+% figure carries the option's number. A reader (or an explanation file)
+% may set demoStartPanel to open the demo at that panel.
+if exist('demoMenuChoice','var')
+    demoLabel = sprintf('Demo %s', demoMenuChoice);
+    clear demoMenuChoice
+else
+    demoLabel = 'Demo';
+end
+goalText = sprintf('%s: a lane from a recorded path, its edges and the area it covers', demoLabel);
+if exist('demoStartPanel','var')
+    startPanel = demoStartPanel;
+    clear demoStartPanel
+else
+    startPanel = 1;
+end
+
+%% The work: every result the panels show, computed first
+% The data: a vehicle's path at the Test Track, in ENU coordinates: meters
+% East (X) and North (Y) of the Test Track base station
 dataFile = fullfile(pwd,'Data','SampleCV2XData.mat');
 if ~exist(dataFile,'file')
     error('Run this demo from the PlotRoad repo root: the file %s was not found.', dataFile);
@@ -67,86 +98,72 @@ pathXY = pathXY([true; any(diff(pathXY,1,1) ~= 0, 2)], :);
 numPoints = size(pathXY,1);
 pathLength = sum(sqrt(sum(diff(pathXY,1,1).^2,2)));
 
-%% The lane, computed before the figure opens (the functions do not plot)
-% Default projection: 6 ft (1.83 m) to each side, a standard 12-ft lane
+% The lane edges. Default projection: 6 ft (1.83 m) to each side, a
+% standard 12-ft lane. The last input, -1, means: no plot of its own.
 [leftEdgeXY, rightEdgeXY] = fcn_plotRoad_calcLaneBoundaries(pathXY, [], -1);
 defaultHalfWidth = mean(sqrt(sum((leftEdgeXY - pathXY).^2,2)));
 % A [left right] pair: right distances are negative (left is positive)
 [wideLeftXY, ~] = fcn_plotRoad_calcLaneBoundaries(pathXY, [wideLeftDistance -defaultHalfWidth], -1);
-% The lane as one polygon
+% The lane as one polygon, and the check that it covers the lane: its
+% area against the path's length times the lane's width
 lanePolygon = fcn_plotRoad_calcLaneBoundingBox(leftEdgeXY, rightEdgeXY, -1);
+laneArea = area(lanePolygon);
+expectedArea = pathLength*2*defaultHalfWidth;
 
-%% The figure, named with the menu option
-if exist('demoMenuChoice','var')
-    demoLabel = sprintf('Demo %s', demoMenuChoice);
-    clear demoMenuChoice
-else
-    demoLabel = 'Demo';
-end
-goalText = 'Lanes from a path: ';
-setupText = sprintf('Data: a vehicle''s path at the Test Track, %.0f points over %.0f m, in meters East and North of the base station', ...
-    numPoints, pathLength);
-
-demoFigure = fcn_INTERNAL_openDemoFigure('script_demo_plotRoad_lanes', sprintf('%s: lanes from a path', demoLabel));
-figNum = demoFigure.Number;
-demoAxes = axes(demoFigure);
-hold(demoAxes,'on');
+% The two views. The whole lap: the path's range, 10% larger. The zoomed
+% view: zoomWidth meters across, centered on the path's middle point (on
+% the west curve), with the same shape (height over width) as the whole
+% lap, so the plot box is the same size in both views.
 dataRange = [min(pathXY,[],1); max(pathXY,[],1)];
 dataMargin = 0.1*diff(dataRange,1,1);
-fullLimits = [dataRange(:,1)' + [-1 1]*dataMargin(1), dataRange(:,2)' + [-1 1]*dataMargin(2)];
-% The zoomed view: centered on the middle point of the stretch
+fullXLimits = dataRange(:,1)' + [-1 1]*dataMargin(1);
+fullYLimits = dataRange(:,2)' + [-1 1]*dataMargin(2);
+viewShape = diff(fullYLimits)/diff(fullXLimits);
 zoomCenter = pathXY(round(numPoints/2),:);
-zoomLimits = [zoomCenter(1) + [-1 1]*zoomHalfWidth, zoomCenter(2) + [-1 1]*zoomHalfWidth];
+zoomXLimits = zoomCenter(1) + [-1 1]*zoomWidth/2;
+zoomYLimits = zoomCenter(2) + [-1 1]*zoomWidth*viewShape/2;
 
-%% Step 1: the goal
-fcn_INTERNAL_setView(demoAxes, fullLimits);
-fcn_INTERNAL_narrate(demoAxes, [goalText 'taking a recorded path as the center of a lane, ' ...
-    'plotRoad finds the lane''s edges and the area it covers'], setupText, secondsPerStep);
+% What the drawing function needs, in one structure
+sceneData.PathXY = pathXY;
+sceneData.LeftEdgeXY = leftEdgeXY;
+sceneData.RightEdgeXY = rightEdgeXY;
+sceneData.WideLeftXY = wideLeftXY;
+sceneData.WideLeftDistance = wideLeftDistance;
+sceneData.DefaultHalfWidth = defaultHalfWidth;
+sceneData.LanePolygon = lanePolygon;
+sceneData.FullXLimits = fullXLimits;
+sceneData.FullYLimits = fullYLimits;
+sceneData.ZoomXLimits = zoomXLimits;
+sceneData.ZoomYLimits = zoomYLimits;
 
-%% Step 2: the path is taken as the lane's center
-h_path = fcn_plotRoad_plotXY(pathXY, 'k.', figNum);
-set(h_path, 'DisplayName', 'the vehicle''s path (lane center)');
-legend(demoAxes, h_path, 'Location', 'northwest');
-fcn_INTERNAL_setView(demoAxes, fullLimits);
-fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['the vehicle''s path, %.0f points, is taken as the center ' ...
-    'of its lane; at this scale a 12-ft lane is thinner than the line'], numPoints)], setupText, secondsPerStep);
+%% The panels: one per step of the story
+% Each panel's drawing function draws the whole scene up to that panel
+% (its "stage"), from scratch, so any panel can be shown again.
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+panels = [ ...
+    fcn_INTERNAL_makePanel({'Goal: take a recorded path as the center of a lane, and find the lane''s edges and the area it covers'}, ...
+    1, secondsPerStep, drawStage(1)); ...
+    fcn_INTERNAL_makePanel({sprintf('Setup: a vehicle''s path at the Test Track, one lap, %.0f points over %.0f m, is taken as the center of its lane.', numPoints, pathLength); ...
+    'At this scale a 12-ft lane is thinner than the line, so the next panels zoom in to the dashed box.'}, ...
+    1, secondsPerStep, drawStage(2)); ...
+    fcn_INTERNAL_makePanel({sprintf('Step 1: zoomed in to %.0f m across, on the west curve. By default, fcn_plotRoad_calcLaneBoundaries(path)', zoomWidth); ...
+    sprintf('puts the edges %.2f m (6 ft) to each side, at right angles to the path: a 12-ft lane.', defaultHalfWidth); ...
+    'Left is the driver''s left: the vehicle drives south here, so its left edge is to the east.'}, ...
+    1, secondsPerStep, drawStage(3)); ...
+    fcn_INTERNAL_makePanel({sprintf('Step 2: a [left right] pair of distances can differ (right is negative): [%.2f %.2f] m', wideLeftDistance, -defaultHalfWidth); ...
+    'reaches across the next lane on the left as well (cyan dashes).'}, ...
+    1, secondsPerStep, drawStage(4)); ...
+    fcn_INTERNAL_makePanel({'Step 3: fcn_plotRoad_calcLaneBoundingBox(left, right) joins the two edges into one polygon (a polyshape).'; ...
+    sprintf('Its area, %.0f square meters, is close to the path''s length times the lane''s width, %.0f: it covers the lane.', laneArea, expectedArea)}, ...
+    1, secondsPerStep, drawStage(5)); ...
+    fcn_INTERNAL_makePanel({'Summary: calcLaneBoundaries puts edges at set distances from a path;'; ...
+    'calcLaneBoundingBox joins them into one polygon covering the lane.'; ...
+    'Notice: the polygon can test whether a point is in the lane, with isinterior(lanePolygon, x, y).'; ...
+    ['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+    1, secondsPerStep, drawStage(6))];
 
-%% Step 3: zoomed in, the default edges are 1.83 m (6 ft) to each side
-h_left = fcn_plotRoad_plotXY(leftEdgeXY, 'b-', figNum);
-h_right = fcn_plotRoad_plotXY(rightEdgeXY, 'r-', figNum);
-set(h_left, 'DisplayName', 'left edge', 'LineWidth', 2);
-set(h_right, 'DisplayName', 'right edge', 'LineWidth', 2);
-legend(demoAxes, [h_path h_left h_right], 'Location', 'northwest');
-fcn_INTERNAL_setView(demoAxes, zoomLimits);
-fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['zoomed in to %.0f m across: by default, ' ...
-    'fcn_plotRoad_calcLaneBoundaries(path) puts the edges %.2f m (6 ft) to each side, a 12-ft lane'], ...
-    2*zoomHalfWidth, defaultHalfWidth)], setupText, secondsPerStep);
-
-%% Step 4: a [left right] pair of distances can differ
-h_wideLeft = fcn_plotRoad_plotXY(wideLeftXY, 'c--', figNum);
-set(h_wideLeft, 'DisplayName', sprintf('left edge at [%.2f %.2f] m', wideLeftDistance, -defaultHalfWidth), 'LineWidth', 2);
-legend(demoAxes, [h_path h_left h_right h_wideLeft], 'Location', 'northwest');
-fcn_INTERNAL_setView(demoAxes, zoomLimits);
-fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['a [left right] pair can differ (right is negative): ' ...
-    '[%.2f %.2f] m reaches across the next lane on the left as well (cyan dashes)'], wideLeftDistance, -defaultHalfWidth)], ...
-    setupText, secondsPerStep);
-
-%% Step 5: calcLaneBoundingBox joins the two edges into one polygon
-set(h_wideLeft, 'Visible', 'off');
-h_lane = plot(demoAxes, lanePolygon, 'FaceColor', [0.3 0.8 0.3], 'FaceAlpha', 0.4, 'EdgeColor', 'none');
-set(h_lane, 'DisplayName', 'the lane polygon (polyshape)');
-legend(demoAxes, [h_path h_left h_right h_lane], 'Location', 'northwest');
-fcn_INTERNAL_setView(demoAxes, zoomLimits);
-fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['fcn_plotRoad_calcLaneBoundingBox(left, right) joins the ' ...
-    'edges into one polygon: its area, %.0f square meters, is close to the path length times the lane width, %.0f'], ...
-    area(lanePolygon), pathLength*2*defaultHalfWidth)], setupText, secondsPerStep);
-
-%% Step 6: the summary, then wait for the user
-fcn_INTERNAL_setView(demoAxes, fullLimits);
-fcn_INTERNAL_narrate(demoAxes, [goalText 'calcLaneBoundaries puts edges at set distances from a path; ' ...
-    'calcLaneBoundingBox turns them into a polygon, e.g. to test whether a point is in the lane'], ...
-    'Press any key or click in this figure to end the demo and close the figure.', 0);
-fcn_INTERNAL_waitForUser(demoFigure);
+%% Play the panels
+fcn_plotRoad_demoPanels(panels, Goal=goalText, FigureTag='script_demo_plotRoad_lanes', StartPanel=startPanel);
 
 
 %% Functions follow
@@ -161,78 +178,83 @@ fcn_INTERNAL_waitForUser(demoFigure);
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% fcn_INTERNAL_setView
-function fcn_INTERNAL_setView(demoAxes, axisLimits)
-% The plotRoad functions set "axis equal" and may rescale, so the view is
-% put back after each step: equal scale, these limits, a grid
-set(demoAxes, 'DataAspectRatio', [1 1 1]);
-set(demoAxes, 'XLim', axisLimits(1:2), 'YLim', axisLimits(3:4));
-grid(demoAxes, 'on');
-end % Ends fcn_INTERNAL_setView
+%% fcn_INTERNAL_makePanel
+function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)
+% One panel, with the fields fcn_plotRoad_demoPanels reads
+panel.Lines = lines;
+panel.Nsteps = numSteps;
+panel.Seconds = secondsPerStep;
+panel.DrawFcn = drawFunction;
+end % Ends fcn_INTERNAL_makePanel
 
-%% fcn_INTERNAL_openDemoFigure
-function demoFigure = fcn_INTERNAL_openDemoFigure(figureTag, figureName)
-% One figure per demo: reuse this demo's figure if it is still open
-% (copied as is from the Templates repo's demo scripts)
-demoFigure = findobj(groot, 'Type', 'figure', 'Tag', figureTag);
-if isempty(demoFigure)
-    demoFigure = figure('Tag', figureTag);
-else
-    demoFigure = demoFigure(1);
-    clf(demoFigure);
-    if strcmp(demoFigure.Visible, 'on')
-        figure(demoFigure); % bring it to the front
-    end
+%% fcn_INTERNAL_drawScene
+function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, ~)
+% Draws the scene up to a stage into cleared axes: 1 the goal (empty
+% axes, whole lap), 2 the path and the box the next panels zoom into,
+% 3 zoomed, the default edges, 4 a wider left edge, 5 the lane polygon,
+% 6 the summary (the whole lap again).
+stepLines = {};
+demoFigure = ancestor(demoAxes, 'figure');
+% The plotRoad functions take a figure number and draw into that figure's
+% current axes, so the demo's axes are made current first
+set(demoFigure, 'CurrentAxes', demoAxes);
+figNum = demoFigure.Number;
+
+legendHandles = [];
+if stage >= 5
+    % The lane polygon, drawn first so the lines show on top of it
+    h_lane = plot(demoAxes, sceneData.LanePolygon, 'FaceColor', [0.3 0.8 0.3], 'FaceAlpha', 0.4, 'EdgeColor', 'none');
+    set(h_lane, 'DisplayName', 'the lane polygon (polyshape)');
 end
-set(demoFigure, 'Name', figureName, 'NumberTitle', 'off');
-end % Ends fcn_INTERNAL_openDemoFigure
+if stage >= 2
+    % The vehicle's path, taken as the lane's center
+    h_path = fcn_plotRoad_plotXY(sceneData.PathXY, 'k.', figNum);
+    set(h_path, 'DisplayName', 'the vehicle''s path (lane center)');
+    legendHandles = h_path;
+end
+if stage == 2
+    % The box the next panels zoom into
+    boxX = sceneData.ZoomXLimits([1 2 2 1 1]);
+    boxY = sceneData.ZoomYLimits([1 1 2 2 1]);
+    h_box = plot(demoAxes, boxX, boxY, 'm--', 'LineWidth', 1.5, 'DisplayName', 'where panels 3 to 5 zoom in');
+    legendHandles = [legendHandles h_box];
+end
+if stage >= 3
+    % The default edges, 6 ft to each side
+    h_left = fcn_plotRoad_plotXY(sceneData.LeftEdgeXY, 'b-', figNum);
+    h_right = fcn_plotRoad_plotXY(sceneData.RightEdgeXY, 'r-', figNum);
+    set(h_left, 'DisplayName', 'left edge', 'LineWidth', 2);
+    set(h_right, 'DisplayName', 'right edge', 'LineWidth', 2);
+    legendHandles = [legendHandles h_left h_right];
+end
+if stage == 4
+    % A wider left edge, from a [left right] pair of distances
+    h_wideLeft = fcn_plotRoad_plotXY(sceneData.WideLeftXY, 'c--', figNum);
+    set(h_wideLeft, 'LineWidth', 2, 'DisplayName', ...
+        sprintf('left edge at [%.2f %.2f] m', sceneData.WideLeftDistance, -sceneData.DefaultHalfWidth));
+    legendHandles = [legendHandles h_wideLeft];
+end
+if stage >= 5
+    legendHandles = [legendHandles h_lane];
+end
 
-%% fcn_INTERNAL_narrate
-function fcn_INTERNAL_narrate(demoAxes, assertionText, subtitleText, secondsToShow)
-% The step's claim (the assertion) is the title; the subtitle stays the
-% same. The plotRoad functions set their own title and axis labels each
-% time they plot, so this puts them back after every step. Then a pause,
-% so the step can be read before the next one changes the figure.
-title(demoAxes, fcn_INTERNAL_wrap(assertionText, 90), 'Interpreter', 'none');
-subtitle(demoAxes, subtitleText, 'Interpreter', 'none');
+% The view: the whole lap, or zoomed in on the west curve. Both have the
+% same shape, so the plot box keeps its size. The labels are set after
+% the plotRoad calls, which set their own title and labels each time.
+if stage >= 3 && stage <= 5
+    xLimits = sceneData.ZoomXLimits;
+    yLimits = sceneData.ZoomYLimits;
+else
+    xLimits = sceneData.FullXLimits;
+    yLimits = sceneData.FullYLimits;
+end
+grid(demoAxes, 'on');
+axis(demoAxes, 'equal');
+xlim(demoAxes, xLimits);
+ylim(demoAxes, yLimits);
 xlabel(demoAxes, 'East of the base station [m]');
 ylabel(demoAxes, 'North of the base station [m]');
-drawnow;
-pause(secondsToShow);
-end % Ends fcn_INTERNAL_narrate
-
-%% fcn_INTERNAL_wrap
-function wrappedLines = fcn_INTERNAL_wrap(longText, maxCharacters)
-% Splits text into lines of at most maxCharacters, at spaces
-words = strsplit(longText, ' ');
-wrappedLines = words(1);
-for ith_word = 2:numel(words)
-    candidate = [wrappedLines{end} ' ' words{ith_word}];
-    if length(candidate) <= maxCharacters
-        wrappedLines{end} = candidate;
-    else
-        wrappedLines{end+1} = words{ith_word}; %#ok<AGROW>
-    end
+if ~isempty(legendHandles)
+    legend(demoAxes, legendHandles); % fcn_plotRoad_demoPanels places it under the plot, centered
 end
-end % Ends fcn_INTERNAL_wrap
-
-%% fcn_INTERNAL_waitForUser
-function fcn_INTERNAL_waitForUser(demoFigure)
-% Keeps the result on screen until a key press in the figure or a click,
-% then closes the figure (B002, Q016 A). Closing the figure also ends the
-% wait. With no one to press a key (matlab -batch, or a hidden figure),
-% waits 5 s instead and leaves the figure open, so a test can check it.
-if batchStartupOptionUsed || strcmp(demoFigure.Visible, 'off')
-    pause(5);
-    return
-end
-set(groot, 'CurrentFigure', demoFigure); % waitforbuttonpress watches this figure
-try
-    waitforbuttonpress;
-catch
-    % The figure was closed: that also ends the demo
-end
-if ishghandle(demoFigure)
-    close(demoFigure);
-end
-end % Ends fcn_INTERNAL_waitForUser
+end % Ends fcn_INTERNAL_drawScene

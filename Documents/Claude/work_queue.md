@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q036 · S001 · W024 · D019 · T004 · B004 · L008 · R001
+Next IDs: Q036 · S001 · W025 · D019 · T004 · B004 · L008 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -182,6 +182,23 @@ Next IDs: Q036 · S001 · W024 · D019 · T004 · B004 · L008 · R001
 - **Waits on:** Sean's DONE EDITING for Documents/Documentation_PlotRoad_review_2026-12-08.md
 - **As of:** 2026-12-15 00:56
 - **ID:** W022
+
+### #11 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
+*PlotRoad's copy of the demo navigator deletes leftover map axes (geoaxes) between steps; the template's own copy deletes only Cartesian axes (Sean's Q033 A). Request REQ_PlotRoad_W024 sent to Templates 2026-12-17 02:16.*
+- **Status:** Blocked
+- **Goal:** G3
+- **What:** the Templates repo adds the same two-line change and test to `fcn_Templates_demoPanels`.
+- **Why:** later copies into other repos would otherwise lose PlotRoad's fix, and the copies would differ.
+- **How:** change request through the shared requests folder (skill change-requests).
+- **Then:** when Templates' receipt says Done, check the release; PlotRoad's copy then matches the template again.
+- **Next by:** Templates
+- **Next:** Templates' session takes the request.
+- **Sean's part:** Unattended: nothing here.
+- **Duration:** Claude 5 min to check the receipt
+- **Can start:** after Templates' receipt
+- **Waits on:** Templates (REQ_PlotRoad_W024).
+- **As of:** 2026-12-17 02:16
+- **ID:** W024
 
 ## Someday (kit-wide, listed for sight only)
 - SD010 (Sean heavy) rename plotRoad → PlotRoad, SD011 Name=Value both-form functions (kit's someday list; listed here for sight only)
