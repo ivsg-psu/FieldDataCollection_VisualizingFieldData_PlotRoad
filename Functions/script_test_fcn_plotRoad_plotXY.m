@@ -17,6 +17,14 @@
 % 2026_12_09 - S. Brennan, drafted with Claude
 % - Added TEST case 20004: plotFormat given, figNum left out (bug A14)
 % - Added TEST case 20005: bad XYdata gives the check's own message (A18)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10003 (the FigNum=
+%   % form), TEST cases 20006 (both forms give the same plot), 20007
+%   % (both forms at once is an error), 20008 (each bad input gives its own
+%   % error ID), 20009 (an old call with plotFormat 'p' still works), and
+%   % FAST case 80003 (FigNum=-1); the speed comparison is now 80004
+% - TEST case 20005 also checks the error ID
 
 % TO-DO:
 % 
@@ -80,6 +88,25 @@ title(sprintf('Example %.0d: showing basic plot string',figNum), 'Interpreter','
 
 % Check results
 assert(ishandle(h_plot));
+
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10003;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+time = linspace(0,10,100)';
+XYdata = [time cos(time)];
+
+% Test the function. XYdata: the [X Y] points; 'g.-': green dots joined by
+% lines; FigNum=figNum: the figure to plot into ([] for no plot, -1 for
+% fast mode)
+h_plot = fcn_plotRoad_plotXY(XYdata, 'g.-', FigNum=figNum);
+
+% Check results: a line, in this figure
+assert(ishandle(h_plot));
+assert(isequal(ancestor(h_plot,'figure'), findall(groot,'Type','figure','Number',figNum)));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -210,15 +237,108 @@ figure(figNum); close(figNum);
 XYdata = (1:5)';
 
 errorMessage = '';
+errorID = '';
 try
     fcn_plotRoad_plotXY(XYdata, ('b-'), (figNum));
 catch thisError
     errorMessage = thisError.message;
+    errorID = thisError.identifier;
 end
 
 % An error came, and it is not MATLAB's "Not enough input arguments"
 assert(~isempty(errorMessage));
 assert(~contains(errorMessage, 'Not enough input arguments'));
+assert(strcmp(errorID, 'plotRoad:plotXY:badXYdata'));
+close all;
+
+%% Test case: the FigNum= form and the older 3rd-input form give the same plot
+
+figNum = 20006;
+titleString = sprintf('Test case: the FigNum= form and the 3rd-input form give the same plot');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYdata = [time sin(time)];
+
+% Old form, then new form, each into its own figure
+h_plotOld = fcn_plotRoad_plotXY(XYdata, 'r.-', figNum);
+h_plotNew = fcn_plotRoad_plotXY(XYdata, 'r.-', FigNum=figNum+1);
+
+% Check results: the same data and style, each in the figure asked for.
+% Figures are found by handle, not gcf (in hidden runs gcf can jump)
+assert(isequal(ancestor(h_plotOld,'figure'), findall(groot,'Type','figure','Number',figNum)));
+assert(isequal(ancestor(h_plotNew,'figure'), findall(groot,'Type','figure','Number',figNum+1)));
+assert(isequal(h_plotOld.XData, h_plotNew.XData) && isequal(h_plotOld.YData, h_plotNew.YData));
+assert(isequal(h_plotOld.Color, h_plotNew.Color) && strcmp(h_plotOld.Marker, h_plotNew.Marker) ...
+    && strcmp(h_plotOld.LineStyle, h_plotNew.LineStyle));
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20007;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+XYdata = [0 0; 1 1];
+errorID = '';
+try
+    fcn_plotRoad_plotXY(XYdata, 'b-', figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:plotXY:figNumTwice'));
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20008;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {(1:5)'},                       'plotRoad:plotXY:badXYdata';     % one column
+    {[1 2 3 4; 5 6 7 8]},           'plotRoad:plotXY:badXYdata';     % four columns
+    {zeros(0,2)},                   'plotRoad:plotXY:badXYdata';     % no rows
+    {'abc'},                        'plotRoad:plotXY:badXYdata';     % not numbers
+    {[0 0; 1 1], {'b-'}},           'plotRoad:plotXY:badPlotFormat'; % a cell array
+    {[0 0; 1 1], 'blue-line'},      'plotRoad:plotXY:badPlotFormat'; % text longer than 4 characters
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_plotXY(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
+%% Test case: an older call with plotFormat 'p' still plots pentagrams
+% MATLAB accepts a shortened Name=Value option name, so if the function
+% had a PlotFormat= option, fcn_plotRoad_plotXY(XY, 'p', 5) would be read
+% as PlotFormat=5 and nothing would be plotted. This guards that only
+% FigNum= is an option (W025 probe, 2026-12-17).
+
+figNum = 20009;
+titleString = sprintf('Test case: an older call with plotFormat ''p'' still plots pentagrams');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+XYdata = [0 0; 1 1; 2 0];
+h_plot = fcn_plotRoad_plotXY(XYdata, 'p', figNum);
+
+assert(ishandle(h_plot));
+assert(strcmp(h_plot.Marker, 'pentagram'));
+assert(isequal(ancestor(h_plot,'figure'), findall(groot,'Type','figure','Number',figNum)));
 close all;
 
 %% Fast Mode Tests
@@ -288,9 +408,25 @@ fcn_plotRoad_plotXY(XYdata, (plotFormat), (-1));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Basic example - NO FIGURE, FigNum=-1
 
 figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYdata = [time sin(time)];
+
+% Test the function
+h_plot = fcn_plotRoad_plotXY(XYdata, 'b-', FigNum=-1);
+
+% Nothing plotted, and no figure opened
+assert(isequal(h_plot,0));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+
+figNum = 80004;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum); close(figNum);
 

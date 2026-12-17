@@ -11,6 +11,13 @@
 % 
 % 2025_11_01 - Aneesh Batchu
 % - Updated the script to the latest format
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10004 (the FigNum=
+%   % form), TEST cases 20003 (both forms give the same result and plot),
+%   % 20004 (both forms at once is an error), 20005 (each bad input gives
+%   % its own error ID), and FAST case 80003 (FigNum=-1); the speed
+%   % comparison is now 80004
 
 % TO-DO:
 % 
@@ -120,6 +127,29 @@ assert(isequal(round(cornersXYZ,4),[...
     -0.1213    0.2929
     1.2929   -1.1213]));
 
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10004;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+% Test the function. [2 1]: the [X Y] center; [4 2]: the [Length Width];
+% 45*pi/180: the yaw angle in radians; []: no offset of the center;
+% FigNum=figNum: the figure to plot into ([] for no plot, -1 for fast
+% mode)
+cornersXYZ = fcn_plotRoad_calcRectangleXYZ([2 1], [4 2], 45*pi/180, [], FigNum=figNum);
+
+% Check results: the same corners as DEMO case 10003, plotted in this figure
+assert(isequal(round(cornersXYZ,4),[...
+    1.2929   -1.1213
+    4.1213    1.7071
+    2.7071    3.1213
+    -0.1213    0.2929
+    1.2929   -1.1213]));
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+assert(numel(findall(thisFigure,'Type','line'))==1);
+
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -217,6 +247,72 @@ assert(isequal(round(cornersXYZ,4),[...
     1.4142    4.2426         0
     1.4142    4.2426    1.0000]));
 
+%% Test case: the FigNum= form and the older 5th-input form give the same result
+
+figNum = 20003;
+titleString = sprintf('Test case: the FigNum= form and the 5th-input form give the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Old form, then new form, each into its own figure
+cornersOld = fcn_plotRoad_calcRectangleXYZ([0 0 0], [4 2 1], 30*pi/180, [2 1 0.5], figNum);
+cornersNew = fcn_plotRoad_calcRectangleXYZ([0 0 0], [4 2 1], 30*pi/180, [2 1 0.5], FigNum=figNum+1);
+
+% Check results: the same corners, and one line in each figure asked for.
+% Figures are found by handle, not gcf (in hidden runs gcf can jump)
+assert(isequal(cornersOld, cornersNew));
+assert(numel(findall(findall(groot,'Type','figure','Number',figNum),'Type','line'))==1);
+assert(numel(findall(findall(groot,'Type','figure','Number',figNum+1),'Type','line'))==1);
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20004;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+errorID = '';
+try
+    fcn_plotRoad_calcRectangleXYZ([0 0], [4 2], [], [], figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:calcRectangleXYZ:figNumTwice'));
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20005;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {0, [4 2]},                 'plotRoad:calcRectangleXYZ:badCenterPointXYZ';  % one number
+    {[0 0 0 0], [4 2]},         'plotRoad:calcRectangleXYZ:badCenterPointXYZ';  % four numbers
+    {[0 0; 1 1], [4 2]},        'plotRoad:calcRectangleXYZ:badCenterPointXYZ';  % two rows
+    {[0 NaN], [4 2]},           'plotRoad:calcRectangleXYZ:badCenterPointXYZ';  % a NaN
+    {'ab', [4 2]},              'plotRoad:calcRectangleXYZ:badCenterPointXYZ';  % not numbers
+    {[0 0], 4},                 'plotRoad:calcRectangleXYZ:badLWH';             % one number
+    {[0 0], [4; 2]},            'plotRoad:calcRectangleXYZ:badLWH';             % a column
+    {[0 0], [4 NaN]},           'plotRoad:calcRectangleXYZ:badLWH';             % a NaN
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_calcRectangleXYZ(badCases{ith_case,1}{:}, [], [], 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -292,9 +388,27 @@ assert(isequal(round(cornersXYZ,4),[...
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Basic example - NO FIGURE, FigNum=-1
 
 figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+close all;
+
+cornersXYZ = fcn_plotRoad_calcRectangleXYZ([0 0], [4 2], [], [], FigNum=-1);
+
+% Check results: the same corners, and no figure opened
+assert(isequal(round(cornersXYZ,4),[...
+    -2    -1
+    2    -1
+    2     1
+    -2     1
+    -2    -1]));
+assert(isempty(findall(groot,'Type','figure')));
+
+%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+
+figNum = 80004;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum); close(figNum);
 

@@ -1,10 +1,12 @@
-# Handoff — 2026-12-17 13:04 ET
-Was doing: W014 (head-and-tail figNum last), done and tested; session closing for a PC power reset (Sean, 13:02). State: everything committed on branch claude/2026-12-17-after-merge12 and pushed; merge request MRG4 posted in the chat, not yet merged.
+# Handoff — 2026-12-17 15:46 ET
+Was doing: card #1 W025, done: all 20 older functions on function template v1.2 (D028-D030), tests and README updated, full suite and all 7 demos pass hidden. Branch claude/2026-12-17-after-merge13 (from 61f5508), pushed for merge MRG5.
 Files touched (uncommitted): none after this commit.
 Running now: nothing (no MATLAB, no background jobs, no agents, no scheduled tasks).
-Next step: card #1 W025 (functions to the newest function template): first check GitHub's newest Templates release (the local Templates copy says function v1.2, release v1.6; Sean thinks it is newer), then convert one function with its test as the pattern for Sean. Then merge and release; then card #2 W021 (VDClass map function; needs Sean's folder approval for Project_VDClass\scratch\repro_W097).
-Open questions: Q011, Q025, Q027 (in the work queue).
-Waiting on the user: MRG4 (merge); folder approval for card #2 later.
+Next step: Sean merges MRG5, then makes release PlotRoad_2026_12_17b with Claude's notes; then card #2 W021 (VDClass map function; needs Sean's folder approval for Project_VDClass\scratch\repro_W097).
+Open questions: Q011, Q025, Q027 (in the work queue). Q053 A (plotTraces MUST 3 exception, style_exceptions.md) and Q054 A (B008 fixed: plotLL with data and no figure number plots nothing) answered, D031, 16:09.
+Waiting on the user: MRG5 merge and the release.
+Slips this session: gh CLI used outside the git rules (logged in CLAUDE.local.md, 13:51); a time written before reading the clock (15:20 for 15:08, corrected).
+Update 15:46: W025 done. Old error IDs changed (release note, What may break): fcn_plotRoad_plotLL:badLLdata, fcn_plotRoad_plotTraces:unknownCoordinateType, fcn_plotRoad_animateHandlesOnOff:badXYdata; too few inputs now MATLAB:minrhs.
 Waiting on other repos: DebugTools (REQ_PlotRoad_W030), Templates (REQ_PlotRoad_W024, W026, W027); Templates was closed, no receipts yet.
 Gotchas found this session: L008 (to-do questions name cards by number).
 Context not carried over: the card sorter and editor widgets live only in this chat; their results are in D026 and D027.

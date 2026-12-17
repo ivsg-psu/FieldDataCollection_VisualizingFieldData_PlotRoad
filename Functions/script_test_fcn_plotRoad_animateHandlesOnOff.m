@@ -32,6 +32,12 @@
 % - The animation pauses wait only when MATLAB's desktop is open, so
 %   % someone can watch: pause(0.05*usejava('desktop')). Hidden runs
 %   % (matlab -batch, the release check run hidden) skip them (W029)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10003 (the FigNum=
+%   % form), TEST cases 20005 (both forms switch the same handles), 20006
+%   % (both forms at once is an error), 20007 (each bad input gives its
+%   % own error ID), and FAST case 80003 (FigNum=-1)
 
 % TO-DO:
 %
@@ -151,6 +157,37 @@ end
 
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
+
+%% DEMO case: Giving fast mode as FigNum=-1
+
+figNum = 10003;
+titleString = sprintf('DEMO case: Giving fast mode as FigNum=-1');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+axesHandle = axes('Parent',figHandle);
+hold(axesHandle,'on');
+axis(axesHandle,[0 7 -0.5 1.5]);
+
+% Five short line segments, one per handle, 4 points each
+allDataX = (1:5)' + (0:3)/2;
+allDataY = repmat([0 1 0 1],5,1);
+h_plots = zeros(5,1);
+for ith_plot = 1:5
+    h_plots(ith_plot) = plot(axesHandle, allDataX(ith_plot,:), allDataY(ith_plot,:), 'b-', 'LineWidth', 3);
+end
+
+% Animate. timeIndex: the step of the animation; h_plots: the handles to
+% switch on and off; allDataX, allDataY: each handle's data when it is
+% "on"; []: one handle on at a time; FigNum=-1: fast mode (no input
+% checks), the usual choice inside an animation loop
+for timeIndex = 1:10
+    fcn_plotRoad_animateHandlesOnOff(timeIndex, h_plots, allDataX, allDataY, [], FigNum=-1);
+    pause(0.05*usejava('desktop'));
+end
+
+% Exactly one handle is "on"
+isOn = arrayfun(@(h) ~all(isnan(get(h,'XData'))), h_plots);
+assert(sum(isOn)==1);
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -381,6 +418,98 @@ onHandle = find(isOn);
 assert(isequal(get(h_plots(onHandle),'XData'), allDataX(onHandle,:)));
 close all;
 
+%% Test case: the FigNum= form and the older 6th-input form switch the same handles
+
+figNum = 20005;
+titleString = sprintf('Test case: the FigNum= form and the 6th-input form switch the same handles');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+axesHandle = axes('Parent',figHandle);
+hold(axesHandle,'on');
+
+% Two identical sets of 3 line segments: one animated with the old form,
+% one with the new
+allDataX = [1 2 3 4; 2 3 4 5; 3 4 5 6];
+allDataY = [0 1 0 1; 1 0 1 0; 0 1 0 1];
+h_old = zeros(3,1);
+h_new = zeros(3,1);
+for ith_plot = 1:3
+    h_old(ith_plot) = plot(axesHandle, allDataX(ith_plot,:), allDataY(ith_plot,:));
+    h_new(ith_plot) = plot(axesHandle, allDataX(ith_plot,:), allDataY(ith_plot,:));
+end
+
+for timeIndex = 1:5
+    fcn_plotRoad_animateHandlesOnOff(timeIndex, h_old, allDataX, allDataY, 2, -1);
+    fcn_plotRoad_animateHandlesOnOff(timeIndex, h_new, allDataX, allDataY, 2, FigNum=-1);
+    assert(isequaln(get(h_old,'XData'), get(h_new,'XData')));
+    assert(isequaln(get(h_old,'YData'), get(h_new,'YData')));
+end
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20006;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+axesHandle = axes('Parent',figHandle);
+hold(axesHandle,'on');
+
+allDataX = [1 2; 2 3];
+allDataY = [0 1; 1 0];
+h_plots = zeros(2,1);
+for ith_plot = 1:2
+    h_plots(ith_plot) = plot(axesHandle, allDataX(ith_plot,:), allDataY(ith_plot,:));
+end
+
+errorID = '';
+try
+    fcn_plotRoad_animateHandlesOnOff(1, h_plots, allDataX, allDataY, [], -1, FigNum=-1);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:animateHandlesOnOff:figNumTwice'));
+close all;
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20007;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+axesHandle = axes('Parent',figHandle);
+hold(axesHandle,'on');
+
+allDataX = [1 2; 2 3];
+allDataY = [0 1; 1 0];
+h_plots = zeros(2,1);
+for ith_plot = 1:2
+    h_plots(ith_plot) = plot(axesHandle, allDataX(ith_plot,:), allDataY(ith_plot,:));
+end
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {[1 2], h_plots, allDataX, allDataY},           'plotRoad:animateHandlesOnOff:badTimeIndex';  % two numbers
+    {NaN, h_plots, allDataX, allDataY},             'plotRoad:animateHandlesOnOff:badTimeIndex';  % NaN
+    {'a', h_plots, allDataX, allDataY},             'plotRoad:animateHandlesOnOff:badTimeIndex';  % not a number
+    {1, h_plots', allDataX, allDataY},              'plotRoad:animateHandlesOnOff:badHandleList'; % a row, not a column
+    {1, [NaN; NaN], allDataX, allDataY},            'plotRoad:animateHandlesOnOff:badHandleList'; % no handle at all
+    {1, {h_plots}, allDataX, allDataY},             'plotRoad:animateHandlesOnOff:badHandleList'; % a cell array
+    {1, h_plots, allDataX, allDataY(:,1)},          'plotRoad:animateHandlesOnOff:badXYdata';     % sizes differ
+    {1, h_plots, allDataX(1,:), allDataY(1,:)},     'plotRoad:animateHandlesOnOff:badXYdata';     % one row for two handles
+    {1, h_plots, 'ab', allDataY},                   'plotRoad:animateHandlesOnOff:badXYdata';     % not numbers
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        fcn_plotRoad_animateHandlesOnOff(badCases{ith_case,1}{:});
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -447,6 +576,35 @@ Nfigures = numel(findall(groot,'Type','figure'));
 for timeIndex = 1:5
     fcn_plotRoad_animateHandlesOnOff(timeIndex, h_normal, allDataX, allDataY, ([]), ([]));
     fcn_plotRoad_animateHandlesOnOff(timeIndex, h_fast,   allDataX, allDataY, ([]), (-1));
+end
+
+% No figure opened, and fast mode left the same handles on
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+assert(isequaln(get(h_fast,'XData'), get(h_normal,'XData')));
+assert(isequaln(get(h_fast,'YData'), get(h_normal,'YData')));
+close(figNum);
+
+%% Basic example - FigNum=-1 switches the handles exactly as normal mode does
+
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figHandle = figure(figNum); clf(figHandle);
+axesHandle = axes('Parent',figHandle);
+hold(axesHandle,'on');
+
+allDataX = [1 2 3 4; 2 3 4 5; 3 4 5 6];
+allDataY = [0 1 0 1; 1 0 1 0; 0 1 0 1];
+h_normal = zeros(3,1);
+h_fast = zeros(3,1);
+for ith_plot = 1:3
+    h_normal(ith_plot) = plot(axesHandle, allDataX(ith_plot,:), allDataY(ith_plot,:));
+    h_fast(ith_plot)   = plot(axesHandle, allDataX(ith_plot,:), allDataY(ith_plot,:));
+end
+Nfigures = numel(findall(groot,'Type','figure'));
+
+for timeIndex = 1:5
+    fcn_plotRoad_animateHandlesOnOff(timeIndex, h_normal, allDataX, allDataY);
+    fcn_plotRoad_animateHandlesOnOff(timeIndex, h_fast,   allDataX, allDataY, [], FigNum=-1);
 end
 
 % No figure opened, and fast mode left the same handles on

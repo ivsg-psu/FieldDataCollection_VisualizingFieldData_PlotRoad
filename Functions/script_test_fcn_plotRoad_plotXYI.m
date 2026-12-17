@@ -17,6 +17,13 @@
 % 2026_12_09 - S. Brennan, drafted with Claude
 % - Added TEST case 20007: optional inputs left out (bug A15)
 % - Added TEST case 20008: no figure opens when nothing is plotted (A19, A20)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10002 (the FigNum=
+%   % form), TEST cases 20009 (both forms give the same plot), 20010
+%   % (both forms at once is an error), 20011 (each bad input gives its own
+%   % error ID), and FAST case 80003 (FigNum=-1); the speed comparison is
+%   % now 80004
 
 % TO-DO:
 % 
@@ -74,6 +81,30 @@ for ith_handle = 1:length(h_plot)
     NumInPlot = length(dataPlotted);
     assert(isequal(NumInPlot,length(indiciesInEachPlot{ith_handle})));
 end
+
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10002;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+time = linspace(0,10,100)';
+XYIdata = [time sin(time) cos(time)];
+
+% Test the function. XYIdata: the [X Y Intensity] rows; []: the default
+% plot style; 'turbo': the colormap for the intensity; FigNum=figNum: the
+% figure to plot into ([] for no plot, -1 for fast mode)
+[h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, [], 'turbo', FigNum=figNum);
+
+% Check results: every handle plotted is in this figure
+plottedHandles = h_plot(~isnan(h_plot));
+assert(~isempty(plottedHandles));
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+for ith_handle = 1:length(plottedHandles)
+    assert(isequal(ancestor(plottedHandles(ith_handle),'figure'), thisFigure));
+end
+assert(iscell(indiciesInEachPlot));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -384,6 +415,83 @@ plotFormat.MarkerSize = 5;
 fcn_plotRoad_plotXYI(XYIdata, (plotFormat));
 assert(isempty(findall(groot,'Type','figure')));
 
+%% Test case: the FigNum= form and the older 4th-input form give the same plot
+
+figNum = 20009;
+titleString = sprintf('Test case: the FigNum= form and the 4th-input form give the same plot');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYIdata = [time sin(time) cos(time)];
+
+% Old form, then new form, each into its own figure
+[h_plotOld, indiciesOld] = fcn_plotRoad_plotXYI(XYIdata, 'r', 'hot', figNum);
+[h_plotNew, indiciesNew] = fcn_plotRoad_plotXYI(XYIdata, 'r', 'hot', FigNum=figNum+1);
+
+% Check results: the same handles plotted (by color), the same data and
+% colors, each in the figure asked for. Figures are found by handle, not
+% gcf (in hidden runs gcf can jump)
+assert(isequal(isnan(h_plotOld), isnan(h_plotNew)));
+assert(isequal(indiciesOld, indiciesNew));
+figOld = findall(groot,'Type','figure','Number',figNum);
+figNew = findall(groot,'Type','figure','Number',figNum+1);
+for ith_handle = find(~isnan(h_plotOld))'
+    assert(isequal(ancestor(h_plotOld(ith_handle),'figure'), figOld));
+    assert(isequal(ancestor(h_plotNew(ith_handle),'figure'), figNew));
+    assert(isequal(get(h_plotOld(ith_handle),'XData'), get(h_plotNew(ith_handle),'XData')));
+    assert(isequal(get(h_plotOld(ith_handle),'Color'), get(h_plotNew(ith_handle),'Color')));
+end
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20010;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+XYIdata = [0 0 0; 1 1 1];
+errorID = '';
+try
+    fcn_plotRoad_plotXYI(XYIdata, 'b', [], figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:plotXYI:figNumTwice'));
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20011;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {[1 2; 3 4]},                   'plotRoad:plotXYI:badXYIdata';     % two columns
+    {[1 2 3 4; 5 6 7 8]},           'plotRoad:plotXYI:badXYIdata';     % four columns
+    {zeros(0,3)},                   'plotRoad:plotXYI:badXYIdata';     % no rows
+    {'abc'},                        'plotRoad:plotXYI:badXYIdata';     % not numbers
+    {[0 0 0; 1 1 1], {'b-'}},       'plotRoad:plotXYI:badPlotFormat';  % a cell array
+    {[0 0 0; 1 1 1], 'blue-line'},  'plotRoad:plotXYI:badPlotFormat';  % text longer than 4 characters
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_plotXYI(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -442,9 +550,26 @@ figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 close(figure(1))
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Basic example - NO FIGURE, FigNum=-1
 
 figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+close all;
+
+time = linspace(0,10,100)';
+XYIdata = [time sin(time) cos(time)];
+
+% Test the function
+[h_plot, ~] = fcn_plotRoad_plotXYI(XYIdata, 'r', 'hot', FigNum=-1);
+
+% Nothing plotted, and no figure opened
+assert(all(isnan(h_plot)));
+assert(isempty(findall(groot,'Type','figure')));
+
+%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+
+figNum = 80004;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum); close(figNum);
 

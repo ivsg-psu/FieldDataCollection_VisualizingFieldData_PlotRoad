@@ -1,4 +1,4 @@
-function fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, varargin)
+function fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, afterPlotColor, figNum, options)
 %fcn_plotRoad_animateHandlesDataSlide    animates a list of handles by data sliding
 % 
 % This function creates an animation of handles by "sliding" data through
@@ -21,39 +21,64 @@ function fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydat
 %
 % FORMAT:
 %
-%      fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (figNum))
+%      fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), FigNum=(figNum))
 %
-% INPUTS:  
+%      The older form, with figNum as the 6th input, still works and gives
+%      the same result:
+%      fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (figNum))
+%      It is kept so that existing calls do not break (D029), and will be
+%      removed once no code uses it.
+%
+% INPUTS:
 %
 %      timeIndex: an integer that indicates which step in the time sequence
-%      is being animated currently
-%      
-%      handleList: an [Mx1] array of handles to the graphic objects being
-%      turned on/off
-%      
+%      is being animated currently (one number, not NaN)
+%
+%      handleList: an [Mx1] numeric array of handles to the graphic
+%      objects being turned on/off (for example, filled by
+%      h_plots(i) = plot(...) into h_plots = zeros(M,1)); no NaN
+%
 %      Xdata: a [Kx1] column of X data, one row per time step, slid
 %      through the handles. If the handles contain "LatitudeData", this is
-%      the latitude.
+%      the latitude. NaN values are allowed.
 %
-%      Ydata: a [Kx1] column of Y data, one row per time step. If the
-%      handles contain "LongitudeData", this is the longitude.
-%      
+%      Ydata: a [Kx1] column of Y data, one row per time step, the same
+%      length as Xdata. If the handles contain "LongitudeData", this is
+%      the longitude. NaN values are allowed.
+%
 %      (OPTIONAL INPUTS)
 %
 %      afterPlotColor: which color the points should inheret after being
-%      passed through. Default is to not plot the point.
+%      passed through. Default is to not plot the point. The points are
+%      plotted into the axes that hold the handles.
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
-%      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed.
+%      FigNum (Name=Value option; or figNum as the 6th input, the older
+%      form): the figure the after-points go into, for map handles; if
+%      empty ([], the default), the figure that holds the handles. If set
+%      to -1, skips any input checking or debugging, and sets up code to
+%      maximize speed. Give it in only one of the two forms: giving both is
+%      an error.
 %
 % OUTPUTS:
 %
 %      (none)
 %
+% ERRORS (each with its own ID, so a test or a caller can tell them apart):
+%
+%      plotRoad:animateHandlesDataSlide:badTimeIndex   timeIndex is not one
+%                                     number (or is NaN)
+%      plotRoad:animateHandlesDataSlide:badHandleList  handleList is not an
+%                                     [Mx1] numeric array without NaN
+%      plotRoad:animateHandlesDataSlide:badXdata       Xdata is not a [Kx1]
+%                                     numeric column
+%      plotRoad:animateHandlesDataSlide:badYdata       Ydata is not a [Kx1]
+%                                     numeric column as long as Xdata
+%      plotRoad:animateHandlesDataSlide:figNumTwice    the figure number was
+%                                     given both as the 6th input and as FigNum=
+%
 % DEPENDENCIES:
 %
-%      (none)
+%      fcn_plotRoad_plotLL (only for map handles with afterPlotColor)
 %
 % EXAMPLES:
 %
@@ -66,7 +91,7 @@ function fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydat
 % This function was written on 2024_08_19 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
-% IVSG template: function v1.0 (2026-11-29)
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 % 
@@ -92,20 +117,54 @@ function fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydat
 % - Added the "IVSG template: function v1.0" line, after a check of
 %   % its layout against function template v1.0 (template v1.6 move,
 %   % W012, D021)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025, D028, D029, D030):
+%   % * Inputs are declared in an arguments block; FigNum= is a new
+%   %   Name=Value option, and figNum as the 6th input still works
+%   % * Input checks use MATLAB's own functions, each error with its own
+%   %   ID (plotRoad:animateHandlesDataSlide:...), in place of
+%   %   fcn_DebugTools_checkInputsToFunctions: much faster. Ydata of
+%   %   another length than Xdata gives the badYdata error in place of a
+%   %   failed assert
+%   % * The after-points of XY handles (afterPlotColor) are plotted into
+%   %   the axes that hold the handles; before, into the current axes,
+%   %   which could be in another figure (MUST 11)
+%   % * No other change to what is animated
 
 % TO-DO:
-% 
+%
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
 
 
+% Declare the inputs. This block only names the inputs and sets their
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call. The real input checks are in the gated section below.
+arguments
+    timeIndex
+    handleList
+    Xdata
+    Ydata
+    afterPlotColor = []     % [] to not plot the points passed through
+    figNum = []             % Older form of FigNum, kept for existing calls
+    options.FigNum = []     % [] for the handles' figure, -1 for fast mode
+end
+
+% Use the figure number from whichever form was given
+if ~isempty(options.FigNum)
+    if ~isempty(figNum)
+        error('plotRoad:animateHandlesDataSlide:figNumTwice', ...
+            'Give the figure number either as the 6th input or as FigNum=, not both.');
+    end
+    figNum = options.FigNum;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 6; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number is given
+% as -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -147,46 +206,46 @@ end
 
 if 0==flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(4,MAX_NARGIN);
+        % The number of inputs is checked by the arguments block above
 
-        % Check the timeIndex input 
-        fcn_DebugTools_checkInputsToFunctions(...
-            timeIndex, '1column_of_numbers',[1 1]);
+        % The checks are MATLAB's own, written out here: much faster than a
+        % general checking function, and no library is needed (function
+        % template v1.2)
 
-        % Check the handleList input 
-        fcn_DebugTools_checkInputsToFunctions(...
-            handleList, '1column_of_numbers');
+        % Check the timeIndex input: one number, not NaN
+        if ~isnumeric(timeIndex) || ~isscalar(timeIndex) || isnan(timeIndex)
+            error('plotRoad:animateHandlesDataSlide:badTimeIndex', ...
+                'timeIndex must be one number (not NaN).');
+        end
 
-        % Check the Xdata input 
-        fcn_DebugTools_checkInputsToFunctions(...
-            Xdata, '1column_of_mixed');
+        % Check the handleList input: a numeric column of handles, no NaN
+        if ~isnumeric(handleList) || ~ismatrix(handleList) || size(handleList,2)~=1 ...
+                || size(handleList,1)<1 || any(isnan(handleList))
+            error('plotRoad:animateHandlesDataSlide:badHandleList', ...
+                'handleList must be an [Mx1] numeric array of handles, with no NaN.');
+        end
 
-        % Check the points input 
-        fcn_DebugTools_checkInputsToFunctions(...
-            Ydata, '1column_of_mixed');
+        % Check the Xdata and Ydata inputs: numeric columns of the same
+        % length; NaN is allowed
+        if ~isnumeric(Xdata) || ~ismatrix(Xdata) || size(Xdata,2)~=1 || size(Xdata,1)<1
+            error('plotRoad:animateHandlesDataSlide:badXdata', ...
+                'Xdata must be a [Kx1] numeric column, with K of at least 1.');
+        end
+        if ~isnumeric(Ydata) || ~ismatrix(Ydata) || size(Ydata,2)~=1 || size(Ydata,1)~=size(Xdata,1)
+            error('plotRoad:animateHandlesDataSlide:badYdata', ...
+                'Ydata must be a [Kx1] numeric column, the same length as Xdata.');
+        end
     end
 end
 
 
-% Does user want to specify afterPlotColor?
-afterPlotColor = [];
-if (5<=nargin)
-    temp = varargin{1};
-    if ~isempty(temp)
-        afterPlotColor = temp;
-    end
-end
-
-% Does user want to specify figNum?
+% Does user want to specify figNum? In fast mode (-1), the figure that
+% holds the handles is used, as with an empty figNum
 flag_do_plots = 0;
-figNum = [];
-if (0==flag_max_speed) &&  (MAX_NARGIN<=nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if 1==flag_max_speed
+    figNum = [];
+elseif ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 % With no figNum, use the figure that holds the handles (not gcf, which
@@ -218,13 +277,9 @@ catch
     XDataSample = get(handleList(1),'XData');
 end
 
-%% Check to make sure all the data has same length
+% Number of time steps of data (Xdata and Ydata are checked above to be
+% the same length)
 Ndatapoints = length(Xdata(:,1));
-if flag_check_inputs == 1
-    % assert(length(XDataSample(1,:))==length(Xdata(1,:)));
-    % assert(length(XDataSample(1,:))==length(Ydata(1,:)));
-    assert(length(Ydata(:,1))==length(Xdata(:,1)));
-end
 
 if is_geoplot
 
@@ -288,7 +343,7 @@ else
         rawOldTimeIndicies = (timeIndex-(Nhandles+1)+1);
         oldTimeIndicies = rawOldTimeIndicies(rawOldTimeIndicies>0);
         this_index = mod(oldTimeIndicies-1,Ndatapoints)+1; % This forces this_index to go from 1 to Ndatapoints, repeatedly
-        plot(Xdata(this_index,:),Ydata(this_index,:),'.','Color',afterPlotColor);
+        plot(ancestor(handleList(1),'axes'),Xdata(this_index,:),Ydata(this_index,:),'.','Color',afterPlotColor);
     end
 end
 

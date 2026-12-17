@@ -12,6 +12,15 @@
 % 2026_12_09 - S. Brennan, drafted with Claude
 % - Added TEST cases 20001 (two inputs only, bug A1) and 20002 (one input
 %   gives the not-enough-inputs error, bug A2)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10002 (the FigNum=
+%   % form), TEST cases 20003 (both forms give the same result), 20004
+%   % (both forms at once is an error), 20005 (each bad input gives its own
+%   % error ID), and FAST case 80003 (FigNum=-1); the speed comparison is
+%   % now 80004
+% - TEST case 20002 now expects MATLAB's MATLAB:minrhs ID: the arguments
+%   % block, not narginchk, now catches a missing input
 
 % TO-DO:
 % 
@@ -73,6 +82,27 @@ assert(length(boundingBoxPolyshape.Vertices(:,1))==2*length(XYdata(:,1)));
 % Does boundingBoxPolyshape.NumRegions have 1 region and 0 holes?
 assert(1 == boundingBoxPolyshape.NumRegions)
 assert(0 == boundingBoxPolyshape.NumHoles)
+
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10002;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Create data: a curved centerline, and its lane boundaries
+xData = linspace(0,20,50)';
+yData = 0.05*xData.^2;
+[leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoundaries([xData yData], ([]), (-1));
+
+% Test the function. leftLaneBoundary_XY, rightLaneBoundary_XY: the [X Y]
+% points of each boundary; FigNum=figNum: the figure to plot into ([] for
+% no plot, -1 for fast mode)
+boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY, FigNum=figNum);
+
+% Check results: a polyshape, and the figure was made
+assert(isa(boundingBoxPolyshape,'polyshape'));
+assert(~isempty(findall(groot,'Type','figure','Number',figNum)));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -146,12 +176,90 @@ catch thisError
     errorID = thisError.identifier;
 end
 
-% Did the input-count check catch it?
-assert(strcmp(errorID,'MATLAB:narginchk:notEnoughInputs'));
+% Did the input-count check catch it? (The arguments block's error since
+% function template v1.2; narginchk's before)
+assert(strcmp(errorID,'MATLAB:minrhs'), 'error ID ''%s''', errorID);
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
+
+%% TEST case: the FigNum= form and the older 3rd-input form give the same result
+
+figNum = 20003;
+titleString = sprintf('TEST case: the FigNum= form and the 3rd-input form give the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+figure(figNum+1); close(figNum+1);
+
+xData = linspace(-2,20,100)';
+XYdata = [xData 2*xData+4];
+[leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoundaries(XYdata, ([]), (-1));
+
+% Old form, then new form, each into its own figure
+boxOld = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY, figNum);
+boxNew = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY, FigNum=figNum+1);
+
+% Same polyshape; each figure made, found by handle (not gcf)
+assert(isequal(boxOld.Vertices, boxNew.Vertices));
+figOld = findall(groot,'Type','figure','Number',figNum);
+figNew = findall(groot,'Type','figure','Number',figNum+1);
+assert(~isempty(figOld) && ~isempty(figNew));
+assert(numel(findall(figOld,'Type','line')) == numel(findall(figNew,'Type','line')));
+assert(numel(findall(figOld,'Type','polygon')) == 1 && numel(findall(figNew,'Type','polygon')) == 1);
+close all;
+
+%% TEST case: giving the figure number in both forms at once is an error
+
+figNum = 20004;
+titleString = sprintf('TEST case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+leftLaneBoundary_XY = [0 1; 1 1; 2 1];
+rightLaneBoundary_XY = [0 -1; 1 -1; 2 -1];
+errorID = '';
+try
+    fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY, figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:calcLaneBoundingBox:figNumTwice'));
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% TEST case: each bad input gives its own error ID
+
+figNum = 20005;
+titleString = sprintf('TEST case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+goodBoundary = [0 1; 1 1; 2 1];
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {goodBoundary(:,1), goodBoundary},        'plotRoad:calcLaneBoundingBox:badLeftLaneBoundary';  % one column
+    {[goodBoundary goodBoundary(:,1)], goodBoundary}, 'plotRoad:calcLaneBoundingBox:badLeftLaneBoundary'; % three columns
+    {[goodBoundary; NaN NaN], goodBoundary},  'plotRoad:calcLaneBoundingBox:badLeftLaneBoundary';  % a NaN
+    {'abc', goodBoundary},                    'plotRoad:calcLaneBoundingBox:badLeftLaneBoundary';  % not numbers
+    {zeros(0,2), goodBoundary},               'plotRoad:calcLaneBoundingBox:badLeftLaneBoundary';  % no rows
+    {goodBoundary, goodBoundary(:,1)},        'plotRoad:calcLaneBoundingBox:badRightLaneBoundary'; % one column
+    {goodBoundary, [goodBoundary; NaN 0]},    'plotRoad:calcLaneBoundingBox:badRightLaneBoundary'; % a NaN
+    {goodBoundary, {goodBoundary}},           'plotRoad:calcLaneBoundingBox:badRightLaneBoundary'; % a cell array
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_calcLaneBoundingBox(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
 
 
 %% Fast Mode Tests
@@ -237,9 +345,27 @@ figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Basic example - NO FIGURE, FigNum=-1
 
 figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+xData = linspace(-2,20,100)';
+XYdata = [xData 2*xData+4];
+[leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoundaries(XYdata, ([]), (-1));
+
+% Test the function
+boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY, FigNum=-1);
+
+% Same result as the normal mode, and no figure opened
+assert(isequal(boundingBoxPolyshape.Vertices, ...
+    fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY).Vertices));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+
+figNum = 80004;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum); close(figNum);
 

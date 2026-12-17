@@ -1,20 +1,27 @@
-function fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, varargin)
+function fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, zoomLevel, figNum, options)
 %% fcn_plotRoad_zoomToRegion
-% 
+%
 % Zooms an existing geoaxes (current axes) to a predefined region (e.g.,
 % Pendulum) for a given scenario (e.g., Test Track)
 %
 % FORMAT:
 %
-%      fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, (zoomLevel), (figNum))
+%      fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, (zoomLevel), FigNum=(figNum))
+%
+%      The older form, with figNum as the 4th input, still works and gives
+%      the same result: fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, (zoomLevel), (figNum))
+%      It is kept so that existing calls do not break (D029), and will be
+%      removed once no code uses it.
 %
 % INPUTS:
 %
-%      zoomScenario: The scenario collection name. 
+%      zoomScenario: The scenario collection name, as a character array
+%      (case and spaces are ignored).
 %         Options include:
 %            'TestTrack'
 %
-%      zoomRegion:   The specific region within the scenario:
+%      zoomRegion:   The specific region within the scenario, as a
+%      character array (case and spaces are ignored):
 %         Options include:
 %           'bridge' - Bridge region at the test track
 %           'pendulum' -  Large Impact Pendulum
@@ -30,20 +37,36 @@ function fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, varargin)
 %      zoomLevel:   (scalar) Map zoom level to apply to the target region.
 %                    Defaults to 21 if omitted or [].
 %
-%      figNum:      (scalar) Figure number to target for plotting. If
-%                    provided, the function will attempt to use the current
-%                    axes from this figure and perform the zoom operation.
-%                    If set to -1, the function runs in "max speed" mode:
-%                    input checks and debugging are disabled and no plots
-%                    are produced.
+%      FigNum (Name=Value option; or figNum as the 4th input, the older
+%                    form): (scalar) Figure number to target for plotting.
+%                    If provided, the function will use the current axes
+%                    from this figure and perform the zoom operation. If
+%                    empty ([], the default), nothing is done. If set to
+%                    -1, the function runs in "max speed" mode: input
+%                    checks and debugging are disabled and no plots are
+%                    produced. Give it in only one of the two forms:
+%                    giving both is an error.
 %
 % OUTPUTS:
 %
-%      (none)        
+%      (none)
+%
+% ERRORS (each with its own ID, so a test or a caller can tell them apart):
+%
+%      plotRoad:zoomToRegion:badZoomScenario  zoomScenario is not a
+%                                             character array, or (when a
+%                                             figure is given) not a known
+%                                             scenario
+%      plotRoad:zoomToRegion:badZoomRegion    zoomRegion is not a character
+%                                             array, or (when a figure is
+%                                             given) not a known region
+%      plotRoad:zoomToRegion:figNumTwice      the figure number was given
+%                                             both as the 4th input and as
+%                                             FigNum=
 %
 % DEPENDENCIES:
 %
-%      - fcn_DebugTools_checkInputsToFunctions 
+%      (none)
 %
 %
 % EXAMPLES:
@@ -54,7 +77,7 @@ function fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, varargin)
 % This function was written on 2025_10_31 by Aneesh Batchu
 % Questions or comments? abb6486@psu.edu
 
-% IVSG template: function v1.0 (2026-11-29)
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -71,20 +94,52 @@ function fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, varargin)
 % - Added the "IVSG template: function v1.0" line, after a check of
 %   % its layout against function template v1.0 (template v1.6 move,
 %   % W012, D021)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025, D028, D029, D030):
+%   % * Inputs are declared in an arguments block; FigNum= is a new
+%   %   Name=Value option, and figNum as the 4th input still works
+%   % * Input checks use MATLAB's own functions, each error with its own
+%   %   ID (plotRoad:zoomToRegion:...), in place of
+%   %   fcn_DebugTools_checkInputsToFunctions: much faster
+%   % * The figure's current axes are used by handle (was gca)
+%   % * An unknown scenario's error message names the scenario (it named
+%   %   the region); unknown scenario and region errors now have IDs
+%   % * No change to the zoom
 
 % TO-DO:
-% 
+%
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
 
 
+% Declare the inputs. This block only names the inputs and sets their
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call. The real input checks are in the gated section below.
+% zoomScenario and zoomRegion are required, so MATLAB never reads them as
+% option names; FigNum is the only Name=Value option.
+arguments
+    zoomScenario            % Scenario name, e.g. 'TestTrack'
+    zoomRegion              % Region name, e.g. 'pendulum'
+    zoomLevel = []          % Map zoom level; [] for the default, 21
+    figNum = []             % Older form of FigNum, kept for existing calls
+    options.FigNum = []     % Figure to zoom; [] for nothing, -1 for fast mode
+end
+
+% Use the figure number from whichever form was given
+if ~isempty(options.FigNum)
+    if ~isempty(figNum)
+        error('plotRoad:zoomToRegion:figNumTwice', ...
+            'Give the figure number either as the 4th input or as FigNum=, not both.');
+    end
+    figNum = options.FigNum;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number is given
+% as -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -126,36 +181,32 @@ end
 
 if 0==flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
+        % The number of inputs is checked by the arguments block above
 
-        % Check the zoomScenario input
-        fcn_DebugTools_checkInputsToFunctions(...
-            zoomScenario, '_of_chars');
-
-        % Check the zoomRegion input
-        fcn_DebugTools_checkInputsToFunctions(...
-            zoomRegion, '_of_chars');
+        % Check the zoomScenario and zoomRegion inputs: character arrays
+        % (a string such as "TestTrack" is not accepted, as before). The
+        % checks are MATLAB's own, written out here (function template
+        % v1.2)
+        if ~ischar(zoomScenario)
+            error('plotRoad:zoomToRegion:badZoomScenario', ...
+                'zoomScenario must be a character array, such as ''TestTrack''.');
+        end
+        if ~ischar(zoomRegion)
+            error('plotRoad:zoomToRegion:badZoomRegion', ...
+                'zoomRegion must be a character array, such as ''pendulum''.');
+        end
     end
 end
 
 % Does user want to specify zoomLevel?
-zoomLevel = 21;
-if (3<=nargin)
-    temp = varargin{1};
-    if ~isempty(temp)
-        zoomLevel = temp;
-    end
+if isempty(zoomLevel)
+    zoomLevel = 21;
 end
 
 % Does user want to specify figNum?
 flag_do_plots = 0;
-if (0==flag_max_speed) &&  (MAX_NARGIN<=nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 
@@ -188,8 +239,14 @@ zoomRegion   = lower(strrep(zoomRegion, ' ', ''));
 
 if flag_do_plots
 
-    figure(figNum);
-    h_axis = gca; % Get current axis
+    % The figure's current axes, by handle (was gca). If the figure has
+    % no axes, ordinary axes are made, as gca did (setting a map center on
+    % them then stops with MATLAB's error, as before)
+    figHandle = figure(figNum);
+    h_axis = get(figHandle,'CurrentAxes');
+    if isempty(h_axis)
+        h_axis = axes('Parent',figHandle);
+    end
 
 
     switch zoomScenario % Scenario
@@ -243,12 +300,14 @@ if flag_do_plots
                     set(h_axis, 'MapCenter', [40.862841391967955 -77.834655820934302], 'ZoomLevel', zoomLevel);
 
                 otherwise
-                    error('Unrecognized test track region: %s',zoomRegion);
+                    error('plotRoad:zoomToRegion:badZoomRegion', ...
+                        'Unrecognized test track region: %s',zoomRegion);
 
             end
 
         otherwise
-            error('Unrecognized scenario: %s',zoomRegion);
+            error('plotRoad:zoomToRegion:badZoomScenario', ...
+                'Unrecognized scenario: %s',zoomScenario);
     end
 
 

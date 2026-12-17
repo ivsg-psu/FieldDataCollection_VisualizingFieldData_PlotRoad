@@ -37,6 +37,13 @@
 % - The animation pauses wait only when MATLAB's desktop is open, so
 %   % someone can watch: pause(0.02*usejava('desktop')). Hidden runs
 %   % (matlab -batch, the release check run hidden) skip them (W029)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10005 (the FigNum=
+%   % form), TEST cases 20006 (both forms give the same animation; it also
+%   % uses figure 20007), 20008 (both forms at once is an error), 20009
+%   % (each bad input gives its own error ID, an unknown plotTypeString
+%   % included), and FAST case 80003 (FigNum=-1)
 
 % TO-DO:
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
@@ -262,6 +269,34 @@ assert(all(ishandle(figNum)));
 % Check results
 assert(all(ishandle(h_animatedPlot(:))));
 
+
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10005;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Fill in data: [X Y intensity] (the intensity is not used by 'plotXY')
+time = linspace(0,10,50)';
+plotData = [time, sin(time), cos(time)];
+
+% Start the animation. 'plotXY': the type of plot; 0: set up the plot;
+% []: no handles yet; plotData: the data; 'b.-': the plot style; []: the
+% current colormap; FigNum=figNum: the figure to plot into ([] for no
+% plot, -1 for fast mode)
+h_animatedPlot = fcn_plotRoad_animatePlot('plotXY', 0, [], plotData, 'b.-', [], FigNum=figNum);
+
+% Then show the data up to each time index in turn
+for ith_time = 1:5:length(plotData(:,1))
+    fcn_plotRoad_animatePlot('plotXY', ith_time, h_animatedPlot, plotData, 'b.-', [], FigNum=figNum);
+    pause(0.02*usejava('desktop'));
+end
+
+% Check results: the handle shows the data up to the last time index, in
+% this figure
+assert(isequal(get(h_animatedPlot,'XData')', plotData(1:ith_time,1)));
+assert(isequal(ancestor(h_animatedPlot,'figure'), findall(groot,'Type','figure','Number',figNum)));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -844,6 +879,86 @@ assert(all(ishandle(figNum)));
 % Check results
 assert(all(ishandle(h_animatedPlot(:))));
 
+%% Test case: the FigNum= form and the older 7th-input form give the same animation
+
+figNum = 20006;
+titleString = sprintf('Test case: the FigNum= form and the 7th-input form give the same animation');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+figure(figNum+1); close(figNum+1);
+
+time = linspace(0,10,50)';
+plotData = [time, sin(time), cos(time)];
+
+% Old form into one figure, new form into the next
+h_old = fcn_plotRoad_animatePlot('plotXY', 0, [], plotData, 'r.-', [], figNum);
+h_new = fcn_plotRoad_animatePlot('plotXY', 0, [], plotData, 'r.-', [], FigNum=figNum+1);
+for ith_time = [1 10 25]
+    fcn_plotRoad_animatePlot('plotXY', ith_time, h_old, plotData, 'r.-', [], figNum);
+    fcn_plotRoad_animatePlot('plotXY', ith_time, h_new, plotData, 'r.-', [], FigNum=figNum+1);
+    assert(isequal(get(h_old,'XData'), get(h_new,'XData')) && isequal(get(h_old,'YData'), get(h_new,'YData')));
+end
+
+% Each in the figure asked for, found by handle (not gcf)
+assert(isequal(ancestor(h_old,'figure'), findall(groot,'Type','figure','Number',figNum)));
+assert(isequal(ancestor(h_new,'figure'), findall(groot,'Type','figure','Number',figNum+1)));
+assert(isequal(h_old.Color, h_new.Color) && strcmp(h_old.Marker, h_new.Marker));
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20008;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,50)';
+plotData = [time, sin(time), cos(time)];
+errorID = '';
+try
+    fcn_plotRoad_animatePlot('plotXY', 0, [], plotData, [], [], figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:animatePlot:figNumTwice'));
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20009;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,50)';
+plotData = [time, sin(time), cos(time)];
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {"plotXY", 0, [], plotData},          'plotRoad:animatePlot:badPlotTypeString'; % a string, not a character array
+    {5, 0, [], plotData},                 'plotRoad:animatePlot:badPlotTypeString'; % a number
+    {'plotSomething', 0, [], plotData},   'plotRoad:animatePlot:badPlotTypeString'; % not one of the four types
+    {'plotXY', [0 1], [], plotData},      'plotRoad:animatePlot:badTimeIndex';      % two numbers
+    {'plotXY', NaN, [], plotData},        'plotRoad:animatePlot:badTimeIndex';      % NaN
+    {'plotXY', 0, [], plotData(:,1:2)},   'plotRoad:animatePlot:badPlotData';       % two columns
+    {'plotXY', 0, [], [plotData time]},   'plotRoad:animatePlot:badPlotData';       % four columns
+    {'plotXY', 0, [], 'abc'},             'plotRoad:animatePlot:badPlotData';       % not numbers
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_animatePlot(badCases{ith_case,1}{:}, [], [], 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -891,6 +1006,22 @@ plotData = [time, sin(time), cos(time)];
 Nfigures = numel(findall(groot,'Type','figure'));
 
 h_animatedPlot = fcn_plotRoad_animatePlot('plotXYI', 0, [], plotData, ([]), ([]), (-1));
+
+% No figure opened, and the (empty) handle list comes back unchanged
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+assert(isempty(h_animatedPlot));
+
+%% Basic example - NO FIGURE, fast mode as FigNum=-1
+
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,50)';
+plotData = [time, sin(time), cos(time)];
+Nfigures = numel(findall(groot,'Type','figure'));
+
+h_animatedPlot = fcn_plotRoad_animatePlot('plotXYI', 0, [], plotData, [], [], FigNum=-1);
 
 % No figure opened, and the (empty) handle list comes back unchanged
 assert(numel(findall(groot,'Type','figure'))==Nfigures);

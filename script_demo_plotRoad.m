@@ -49,6 +49,11 @@
 %   % dependencies.json), the figure demo menu and seven panel demos
 %   % with explanation files, fast-mode and input-check fixes, the
 %   % README checked against the code: release PlotRoad_v2026_12_17
+%
+% 2026_12_17 - every function on function template v1.2 (native input
+%   % checks with error IDs, FigNum= option, handles on every plot call;
+%   % old calls still work), README check as a test, head-and-tail
+%   % figNum last: release PlotRoad_v2026_12_17b
 
 
 % TO-DO:

@@ -1,14 +1,21 @@
-function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_animatedPlot, plotData, varargin)
+function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_animatedPlot, plotData, plotFormat, colorMapToUse, figNum, options)
 %fcn_plotRoad_animatePlot    creates animations of various plot types
-% 
+%
 % FORMAT:
 %
+%      h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_animatedPlot, plotData, (plotFormat), (colorMap), FigNum=(figNum))
+%
+%      The older form, with figNum as the 7th input, still works and gives
+%      the same result:
 %      h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_animatedPlot, plotData, (plotFormat), (colorMap), (figNum))
+%      It is kept so that existing calls do not break (D029), and will be
+%      removed once no code uses it.
 %
-% INPUTS:  
+% INPUTS:
 %
-%      plotTypeString: a string indicating the type of plot to animate. The
-%      string can be one of the following:
+%      plotTypeString: a character array (in single quotes) indicating the
+%      type of plot to animate (upper or lower case). It can be one of the
+%      following:
 %
 %             'plotXY' - plots XY data using the plotXY function
 %
@@ -20,20 +27,22 @@ function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_
 %             'plotLLI' - plots LL data with intensity using the plotLLI
 %             function
 %
-%      timeIndex: the time index to plot. Values of 0 or less reset the
-%      plot and initialize the handles for future plotting. Values of 1, 2,
-%      3, etc index the data to be plotted.
+%      timeIndex: the time index to plot (one number, not NaN). Values of 0
+%      or less reset the plot and initialize the handles for future
+%      plotting. Values of 1, 2, 3, etc index the data to be plotted.
 %
 %      h_animatedPlot: the handles to the plotting results, with one handle
 %      per colormap entry, used for updating the plot with each timeIndex.
 %      Give [] with timeIndex 0, then the handles that call returned.
 %
-%      plotData: an [Nx2+] or [Nx3+] vector data to plot where N is the
-%      number of points, and there are 2 or more columns. Each row of data
-%      correspond to the [X Y] or [Latitude Longitude] coordinate of the
-%      point to plot in the 1st and 2nd column. For some plots, data should
-%      contain intensity in the 3rd column. If the intensity is not scaled
-%      between 0 and 1, then it is converted to 0 and 1 via the following:
+%      plotData: an [Nx3] matrix of data to plot, where N is the number of
+%      points. Each row of data correspond to the [X Y] or [Latitude
+%      Longitude] coordinate of the point to plot in the 1st and 2nd
+%      column, and the intensity in the 3rd column (used by 'plotXYI' and
+%      'plotLLI'; with 'plotXY' and 'plotLL' the 3rd column is still
+%      needed when the input checks are on, and is not used). NaN values
+%      are allowed. If the intensity is not scaled between 0 and 1, then it
+%      is converted to 0 and 1 via the following:
 %      Iconverted = (I - Imin)/(Imax-Imin)
 %      
 %      (OPTIONAL INPUTS)
@@ -59,18 +68,33 @@ function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_
 %      colorMap: a string specifying the colormap for the plot, default is
 %      to use the current colormap
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
-%      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed.
+%      FigNum (Name=Value option; or figNum as the 7th input, the older
+%      form): a figure number to plot results. Nothing is animated without
+%      one: if empty ([], the default), nothing is plotted and
+%      h_animatedPlot is returned as given. If set to -1, skips any input
+%      checking or debugging, no figures will be generated, and sets up
+%      code to maximize speed (so also nothing is animated). Give it in
+%      only one of the two forms: giving both is an error.
 %
 % OUTPUTS:
 %
 %      h_animatedPlot: the handles to the plotting results, with one handle
 %      per colormap entry.
 %
+% ERRORS (each with its own ID, so a test or a caller can tell them apart):
+%
+%      plotRoad:animatePlot:badPlotTypeString  plotTypeString is not a
+%                                     character array, or (when plotting) not
+%                                     one of the four types above
+%      plotRoad:animatePlot:badTimeIndex       timeIndex is not one number
+%                                     (or is NaN)
+%      plotRoad:animatePlot:badPlotData        plotData is not an [Nx3]
+%                                     numeric matrix
+%      plotRoad:animatePlot:figNumTwice        the figure number was given
+%                                     both as the 7th input and as FigNum=
+%
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_plotRoad_plotXY, fcn_plotRoad_plotXYI
 %      fcn_plotRoad_plotLL, fcn_plotRoad_plotLLI
 %
@@ -85,7 +109,7 @@ function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_
 % This function was written on 2023_09_04 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
-% IVSG template: function v1.0 (2026-11-29)
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 % 
@@ -108,20 +132,55 @@ function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_
 % - Added the "IVSG template: function v1.0" line, after a check of
 %   % its layout against function template v1.0 (template v1.6 move,
 %   % W012, D021)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025, D028, D029, D030):
+%   % * Inputs are declared in an arguments block; FigNum= is a new
+%   %   Name=Value option, and figNum as the 7th input still works. No
+%   %   plotTypeString, format string or colormap name starts with "f",
+%   %   so none can be read as a shortened FigNum
+%   % * Input checks use MATLAB's own functions, each error with its own
+%   %   ID (plotRoad:animatePlot:...), in place of
+%   %   fcn_DebugTools_checkInputsToFunctions: much faster. An unknown
+%   %   plotTypeString, when plotting, now gives the badPlotTypeString
+%   %   error ID (the warning before it is gone)
+%   % * Header: plotData is [Nx3], as the input check has required
+%   % * No change to what is plotted or animated
 
 % TO-DO:
-% 
+%
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
 
 
+% Declare the inputs. This block only names the inputs and sets their
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call. The real input checks are in the gated section below.
+arguments
+    plotTypeString
+    timeIndex
+    h_animatedPlot
+    plotData
+    plotFormat = []         % [] for the plot function's default
+    colorMapToUse = []      % [] for the current colormap
+    figNum = []             % Older form of FigNum, kept for existing calls
+    options.FigNum = []     % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% Use the figure number from whichever form was given
+if ~isempty(options.FigNum)
+    if ~isempty(figNum)
+        error('plotRoad:animatePlot:figNumTwice', ...
+            'Give the figure number either as the 7th input or as FigNum=, not both.');
+    end
+    figNum = options.FigNum;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 7; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number is given
+% as -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -163,57 +222,40 @@ end
 
 if 0==flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(4,MAX_NARGIN);
+        % The number of inputs is checked by the arguments block above
 
-        % Check the plotTypeString input 
-        fcn_DebugTools_checkInputsToFunctions(...
-            plotTypeString, '_of_chars');
+        % The checks are MATLAB's own, written out here: much faster than a
+        % general checking function, and no library is needed (function
+        % template v1.2)
 
-        % Check the timeIndex input 
-        fcn_DebugTools_checkInputsToFunctions(...
-            timeIndex, '1column_of_numbers',[1 1]);
+        % Check the plotTypeString input: a character array. Which type it
+        % names is checked where it is used, below
+        if ~ischar(plotTypeString)
+            error('plotRoad:animatePlot:badPlotTypeString', ...
+                'plotTypeString must be a character array, such as ''plotXY'', ''plotXYI'', ''plotLL'' or ''plotLLI''.');
+        end
 
-        % % Check the h_animatedPlot input 
-        % fcn_DebugTools_checkInputsToFunctions(...
-        %     h_animatedPlot, '1column_of_numbers',[2 3]);
+        % Check the timeIndex input: one number, not NaN
+        if ~isnumeric(timeIndex) || ~isscalar(timeIndex) || isnan(timeIndex)
+            error('plotRoad:animatePlot:badTimeIndex', ...
+                'timeIndex must be one number (not NaN).');
+        end
 
-        % Check the plotData input 
-        fcn_DebugTools_checkInputsToFunctions(...
-            plotData, '3column_of_mixed');
+        % Check the plotData input: numbers in exactly 3 columns, at least
+        % one row. NaN is allowed
+        if ~isnumeric(plotData) || ~ismatrix(plotData) || size(plotData,2)~=3 || size(plotData,1)<1
+            error('plotRoad:animatePlot:badPlotData', ...
+                'plotData must be an N x 3 numeric matrix, with N of at least 1.');
+        end
 
     end
 end
 
-
-% Does user want to specify plotFormat?
-% plotFormat = 'k';
-plotFormat = [];
-if 5 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)        
-        plotFormat = temp;
-    end
-end
-
-
-% Does user want to specify colorMapToUse?
-colorMapToUse = [];
-if (6<=nargin)
-    temp = varargin{2};
-    if ~isempty(temp)
-        colorMapToUse = temp;
-    end
-end
 
 % Does user want to specify figNum?
 flag_do_plots = 0;
-if (0==flag_max_speed) &&  (MAX_NARGIN<=nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 
@@ -295,9 +337,8 @@ if flag_do_plots
                 end
 
             otherwise
-                warning('on','backtrace');
-                warning('An unkown plotTypeString detected on initialization - throwing an error.');
-                error('Unknown plotTypeString found.');
+                error('plotRoad:animatePlot:badPlotTypeString', ...
+                    'Unknown plotTypeString ''%s'': use ''plotXY'', ''plotXYI'', ''plotLL'' or ''plotLLI''.', plotTypeString);
         end
     else
         % It's not the first plot, just update the results
@@ -348,9 +389,8 @@ if flag_do_plots
                 end
 
             otherwise
-                warning('on','backtrace');
-                warning('An unkown plotTypeString detected on initialization - throwing an error.');
-                error('Unknown plotTypeString found.');
+                error('plotRoad:animatePlot:badPlotTypeString', ...
+                    'Unknown plotTypeString ''%s'': use ''plotXY'', ''plotXYI'', ''plotLL'' or ''plotLLI''.', plotTypeString);
         end
     end
 

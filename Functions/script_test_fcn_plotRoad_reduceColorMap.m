@@ -13,6 +13,13 @@
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Added a test case with NaNs in the input data
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10002 (the FigNum=
+%   % form), TEST cases 20003 (both forms give the same result and plot),
+%   % 20004 (both forms at once is an error), 20005 (each bad input gives
+%   % its own error ID), and FAST case 80003 (FigNum=-1); the speed
+%   % comparison is now 80004
 
 % TO-DO:
 % 
@@ -61,6 +68,23 @@ assert(all(ishandle(figNum)));
 % Are the dimensions of Lat reducedColorMap correct?
 assert(Ncolors==length(reducedColorMap(:,1)));
 assert(3==length(reducedColorMap(1,:)));
+
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10002;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+% Test the function. turbo(256): the colormap to reduce, 256 colors; 8:
+% the number of colors to keep; FigNum=figNum: the figure to show both
+% colormaps in ([] for no plot, -1 for fast mode)
+reducedColorMap = fcn_plotRoad_reduceColorMap(turbo(256), 8, FigNum=figNum);
+
+% Check results: 8 colors, and the two colormaps shown in this figure
+assert(isequal(size(reducedColorMap),[8 3]));
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+assert(numel(findall(thisFigure,'Type','axes'))==2);
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -130,6 +154,70 @@ assert(all(ishandle(figNum)));
 assert(Ncolors==length(reducedColorMap(:,1)));
 assert(3==length(reducedColorMap(1,:)));
 
+%% Test case: the FigNum= form and the older 3rd-input form give the same result
+
+figNum = 20003;
+titleString = sprintf('Test case: the FigNum= form and the 3rd-input form give the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+colorMapMatrix = winter(256);
+
+% Old form, then new form, each into its own figure
+reducedOld = fcn_plotRoad_reduceColorMap(colorMapMatrix, 5, figNum);
+reducedNew = fcn_plotRoad_reduceColorMap(colorMapMatrix, 5, FigNum=figNum+1);
+
+% Check results: the same colors, and both figures drawn (two axes each).
+% Figures are found by handle, not gcf (in hidden runs gcf can jump)
+assert(isequal(reducedOld, reducedNew));
+assert(numel(findall(findall(groot,'Type','figure','Number',figNum),'Type','axes'))==2);
+assert(numel(findall(findall(groot,'Type','figure','Number',figNum+1),'Type','axes'))==2);
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20004;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+errorID = '';
+try
+    fcn_plotRoad_reduceColorMap(winter(256), 5, figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:reduceColorMap:figNumTwice'));
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20005;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {[1 0; 0 1], 2},            'plotRoad:reduceColorMap:badColorMapMatrix';  % two columns
+    {[1 0 0 1; 0 1 0 1], 2},    'plotRoad:reduceColorMap:badColorMapMatrix';  % four columns
+    {zeros(0,3), 2},            'plotRoad:reduceColorMap:badColorMapMatrix';  % no rows
+    {'abc', 2},                 'plotRoad:reduceColorMap:badColorMapMatrix';  % not numbers
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_reduceColorMap(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -194,9 +282,23 @@ figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 close(figure(1))
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Basic example - NO FIGURE, FigNum=-1
 
 figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+close all;
+
+% Test the function
+reducedColorMap = fcn_plotRoad_reduceColorMap(winter(256), 4, FigNum=-1);
+
+% The same colors as normal mode, and no figure opened
+assert(isequal(reducedColorMap, fcn_plotRoad_reduceColorMap(winter(256), 4)));
+assert(isempty(findall(groot,'Type','figure')));
+
+%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+
+figNum = 80004;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum); close(figNum);
 

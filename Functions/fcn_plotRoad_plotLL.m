@@ -1,15 +1,20 @@
-function h_geoplot = fcn_plotRoad_plotLL(varargin)
+function h_geoplot = fcn_plotRoad_plotLL(LLdata, plotFormat, figNum, options)
 %fcn_plotRoad_plotLL   geoplots Latitude and Longitude data with user-defined formatting strings
 %
 % FORMAT:
 %
-%       h_geoplot = fcn_plotRoad_plotLL((LLdata), (plotFormat), (figNum))
+%       h_geoplot = fcn_plotRoad_plotLL((LLdata), (plotFormat), FigNum=(figNum))
+%
+%      The older form, with figNum as the 3rd input, still works and gives
+%      the same result: h_geoplot = fcn_plotRoad_plotLL((LLdata), (plotFormat), (figNum))
+%      It is kept so that existing calls do not break (D029), and will be
+%      removed once no code uses it.
 %
 % INPUTS:
 %
 %      (OPTIONAL INPUTS)
 %
-%      LLdata: an [Nx2+] vector data to plot where N is the number of
+%      LLdata: an [Nx2+] matrix of data to plot, where N is the number of
 %      points, and there are 2 or more columns. Each row of data correspond
 %      to the [Latitude Longitude] coordinate of the point to plot in the
 %      1st and 2nd column. If no data is given, it plots the reference
@@ -26,17 +31,36 @@ function h_geoplot = fcn_plotRoad_plotLL(varargin)
 %            A full list of properties can be found by examining the plot
 %            handle, for example: h_plot = plot(1:10); get(h_plot)
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
-%      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed.
+%      FigNum (Name=Value option; or figNum as the 3rd input, the older
+%      form): a figure number to plot results. Unlike most PlotRoad
+%      functions, this one always plots: if the figure number is given
+%      as empty ([]), a new figure is opened and set up as a new map. If
+%      set to -1, skips any input checking or debugging, no figures will
+%      be generated, and sets up code to maximize speed. Give it in only
+%      one of the two forms: giving both is an error. When LLdata is
+%      given and no figure number is given at all, nothing is plotted and
+%      no figure is opened.
 %
 % OUTPUTS:
 %
-%      h_geoplot: the handle to the geoplot result
+%      h_geoplot: the handle to the geoplot result (0 when nothing is
+%      plotted)
+%
+% ERRORS (each with its own ID, so a test or a caller can tell them apart):
+%
+%      plotRoad:plotLL:badLLdata      LLdata is not numbers with at least
+%                                     2 columns (this ID was
+%                                     fcn_plotRoad_plotLL:badLLdata
+%                                     before 2026_12_17)
+%      plotRoad:plotLL:badPlotFormat  plotFormat is not a format string, an
+%                                     RGB color or a structure
+%      plotRoad:plotLL:figNumTwice    the figure number was given both as
+%                                     the 3rd input and as FigNum=
 %
 % DEPENDENCIES:
 %
-%      (none)
+%      fcn_DebugTools_extractPlotFormatFromString (only when plotFormat is
+%      a format string and data is plotted)
 %
 % EXAMPLES:
 %
@@ -49,7 +73,7 @@ function h_geoplot = fcn_plotRoad_plotLL(varargin)
 % This function was written on 2024_08_13 by S. Brennan
 % Questions or comments? snb10@psu.edu
 
-% IVSG template: function v1.0 (2026-11-29)
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 % 
@@ -77,19 +101,60 @@ function h_geoplot = fcn_plotRoad_plotLL(varargin)
 % - Added the "IVSG template: function v1.0" line, after a check of
 %   % its layout against function template v1.0 (template v1.6 move,
 %   % W012, D021)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025, D028, D029, D030):
+%   % * Inputs are declared in an arguments block; FigNum= is a new
+%   %   Name=Value option, and figNum as the 3rd input still works
+%   % * Input checks use MATLAB's own functions, each error with its own
+%   %   ID (plotRoad:plotLL:...); the LLdata error's ID was
+%   %   fcn_plotRoad_plotLL:badLLdata
+%   % * Every plotting call is given the figure or map axes handle (was
+%   %   gca and calls with no handle)
+%   % * No change to what is plotted
+% - LLdata with no figure number plots nothing and opens no figure; before,
+%   % it called figure([]) and stopped with an error (bug B008, Q054 A)
 
 % TO-DO:
-% 
+%
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
+
+
+% Declare the inputs. This block only names the inputs and sets their
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call. The real input checks are in the gated section below.
+% Only FigNum is a Name=Value option (a PlotFormat option would make an
+% old call such as fcn_plotRoad_plotLL(LL, 'p', 5) ambiguous: MATLAB also
+% accepts a shortened option name). FigNum has no default here, unlike the
+% template: this function treats a figure number given as [] (open a new
+% figure) differently from no figure number at all, so it must know
+% whether FigNum= was given. nargin counts only the positional inputs.
+arguments
+    LLdata = []             % [Latitude Longitude ...] points; [] for none
+    plotFormat = []         % Plot style; [] for the default, black
+    figNum = []             % Older form of FigNum, kept for existing calls
+    options.FigNum          % Figure to plot into; [] for a new figure, -1 for fast mode
+end
+
+% Use the figure number from whichever form was given. nInputs is the
+% number of inputs as the older positional form would count them, so the
+% checks below that depend on which inputs were given work for both forms
+nInputs = nargin;
+if isfield(options,'FigNum')
+    if nargin>=3
+        error('plotRoad:plotLL:figNumTwice', ...
+            'Give the figure number either as the 3rd input or as FigNum=, not both.');
+    end
+    figNum = options.FigNum;
+    nInputs = 3;
+end
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number is given
+% as -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if (nInputs==3 && isequal(figNum,-1))
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -128,31 +193,23 @@ end
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-if 0 == flag_max_speed
-    if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(0,MAX_NARGIN);
-
-    end
-end
+% The number of inputs is checked by the arguments block above
 
 % Check for empty inputs - this just initializes the plot
 % Default is to NOT make a new plot, which will clear the plot and start a new plot
 flag_make_new_plot = 0;
-if 0 == nargin
+if 0 == nInputs
     flag_make_new_plot = 1;
 end
 
 % Check the data input
 flag_plot_data = 0; % Default is not to plot the data
 dataToPlot = [];
-if 1 <= nargin
-    temp = varargin{1};
-
+if 1 <= nInputs
     % Check to see if data is being plotting. If it is not, then we
     % need to replot the figure
-    if ~isempty(temp)
-        dataToPlot = temp;
+    if ~isempty(LLdata)
+        dataToPlot = LLdata;
         flag_plot_data = 1;
     else
         % No data is given - must be a new plot
@@ -161,36 +218,31 @@ if 1 <= nargin
 end
 
 % Check the LLdata input: numbers, with latitude and longitude in the
-% first two columns (more columns are allowed, as the header says)
+% first two columns (more columns are allowed, as the header says). The
+% checks are MATLAB's own, written out here (function template v1.2)
 if (0==flag_max_speed) && (1==flag_check_inputs) && ~isempty(dataToPlot)
     if ~isnumeric(dataToPlot) || size(dataToPlot,2)<2
-        error('fcn_plotRoad_plotLL:badLLdata', ...
+        error('plotRoad:plotLL:badLLdata', ...
             'LLdata must be numbers with at least 2 columns [Latitude Longitude]; got %d column(s).', size(dataToPlot,2));
     end
 end
 
 
 % Set plotting defaults
-plotFormat = 'k';
 formatting_type = 1;  % Plot type in an integer to save the type of formatting. The numbers refer to 1: a string is given or 2: a color is given, or 3: a structure is given
 
 % Check to see if user specifies plotFormat?
-if 2 <= nargin
-    input = varargin{2};
-    if ~isempty(input)
-        plotFormat = input;
-        if ischar(plotFormat) && length(plotFormat)<=4
-            formatting_type = 1;
-        elseif isnumeric(plotFormat)  % Numbers are a color style
-            formatting_type = 2;
-        elseif isstruct(plotFormat)  % Structures give properties
-            formatting_type = 3;
-        else
-            warning('on','backtrace');
-            warning('An unkown input format is detected - throwing an error.')
-            error('Unknown plotFormat input detected')
-        end
-    end
+if isempty(plotFormat)
+    plotFormat = 'k';
+elseif ischar(plotFormat) && length(plotFormat)<=4
+    formatting_type = 1;
+elseif isnumeric(plotFormat)  % Numbers are a color style
+    formatting_type = 2;
+elseif isstruct(plotFormat)  % Structures give properties
+    formatting_type = 3;
+else
+    error('plotRoad:plotLL:badPlotFormat', ...
+        'plotFormat must be a format string of up to 4 characters (such as ''b-''), an RGB color [r g b], or a structure of line properties.');
 end
 
 
@@ -201,9 +253,9 @@ if 1==flag_max_speed
     flag_do_plots = 0;
     flag_make_new_plot = 0;
 end
+temp = figNum;
 figNum = []; % Initialize the figure number to be empty
-if (0==flag_max_speed) && (3<= nargin)
-    temp = varargin{end};
+if (0==flag_max_speed) && (3<= nInputs)
     if ~isempty(temp)
         figNum = temp;
     else % An empty figure number is given by user, so we have to open a new one
@@ -218,6 +270,13 @@ end
 if flag_make_new_plot && isempty(figNum)
     % create new figure with next default index
     figNum = figure;
+end
+
+% Data given with no figure number: plot nothing and open no figure, as
+% the other PlotRoad functions do (bug B008, Q054 A). Before, this called
+% figure([]) and stopped with an error.
+if isempty(figNum)
+    flag_do_plots = 0;
 end
 
 
@@ -257,10 +316,12 @@ h_geoplot = 0;
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 if flag_do_plots == 1
-    % check whether the figure already has data
-    figure(figNum);
-    temp_fig_handle = gca;
-    if isempty(temp_fig_handle.Children)
+    % check whether the figure already has data. The figure's current axes
+    % are used by handle (was gca); if the figure has no axes yet, or only
+    % empty ones, it is set up as a new map
+    figHandle = figure(figNum);
+    axesHandle = get(figHandle,'CurrentAxes');
+    if isempty(axesHandle) || isempty(axesHandle.Children)
         flag_make_new_plot = 1;
     end
 
@@ -281,6 +342,16 @@ if flag_do_plots == 1
         %clf;
         % set up new plot, clear the figure, and initialize the
 
+        % Map axes to plot into: the figure's current axes if they are
+        % already map axes; else new map axes, in place of empty ordinary
+        % axes (as geoplot with no handle did before)
+        if isempty(axesHandle) || ~isa(axesHandle,'matlab.graphics.axis.GeographicAxes')
+            if ~isempty(axesHandle) && isempty(axesHandle.Children)
+                delete(axesHandle);
+            end
+            axesHandle = geoaxes('Parent',figHandle);
+        end
+
 
         % Plot the base station with a green star? This sets up the figure for
         % the first time, including the zoom into the test track area.
@@ -299,28 +370,27 @@ if flag_do_plots == 1
                 reference_altitude  = str2double(MATLABFLAG_PLOTROAD_REFERENCE_ALTITUDE);
             end
 
-            h_tempGeoplot = geoplot(reference_latitude+offset_Lat, reference_longitude+offset_Lon, '*','Color',[0 1 0],'Linewidth',3,'Markersize',10);
+            h_tempGeoplot = geoplot(axesHandle, reference_latitude+offset_Lat, reference_longitude+offset_Lon, '*','Color',[0 1 0],'Linewidth',3,'Markersize',10);
 		else
 			% PLOT NO STAR?
 
             % h_tempGeoplot = geoplot(dataToPlot(1,1)+offset_Lat, dataToPlot(1,2)+offset_Lon, '*','Color',[0 1 0],'Linewidth',3,'Markersize',10);
-            h_tempGeoplot = geoplot(nan, nan, '*','Color',[0 1 0],'Linewidth',3,'Markersize',10);
+            h_tempGeoplot = geoplot(axesHandle, nan, nan, '*','Color',[0 1 0],'Linewidth',3,'Markersize',10);
             firstNotNaNIndex = find(~isnan(dataToPlot(:,1)),1);
             % Centre the map on the data, naming the map axes (MUST 11)
-            set(get(h_tempGeoplot,'Parent'),'MapCenter',dataToPlot(firstNotNaNIndex,1:2));
+            set(axesHandle,'MapCenter',dataToPlot(firstNotNaNIndex,1:2));
         end
 
-        h_parent =  get(h_tempGeoplot,'Parent');
-        set(h_parent,'ZoomLevel',16.375);
+        set(axesHandle,'ZoomLevel',16.375);
         try
-            geobasemap satellite
+            geobasemap(axesHandle,'satellite');
 
         catch
             warning('Unable to load satellite view. Defaulting to OpenStreetMap view.')
-            geobasemap openstreetmap
+            geobasemap(axesHandle,'openstreetmap');
         end
-        geotickformat -dd
-        hold on
+        geotickformat(axesHandle,'-dd');
+        hold(axesHandle,'on');
     end
 
 	% Plotting any data?
@@ -336,9 +406,8 @@ if flag_do_plots == 1
         elseif formatting_type==3
             finalPlotFormat = plotFormat;
         else
-            warning('on','backtrace');
-            warning('An unkown input format is detected in the main code - throwing an error.')
-            error('Unknown plot type')
+            % Cannot happen: formatting_type is set to 1, 2 or 3 above
+            error('plotRoad:plotLL:badPlotFormat', 'Unknown plot type');
         end
 
         % If plotting only one point, make sure point style is filled
@@ -354,7 +423,7 @@ if flag_do_plots == 1
             h_geoplot = h_tempGeoplot;
             set(h_geoplot,'LatitudeData',dataToPlot(:,1)+offset_Lat, 'LongitudeData',dataToPlot(:,2)+offset_Lon,'LineStyle','-','Marker','none');
         else
-            h_geoplot = geoplot(dataToPlot(:,1)+offset_Lat,dataToPlot(:,2)+offset_Lon);
+            h_geoplot = geoplot(axesHandle, dataToPlot(:,1)+offset_Lat,dataToPlot(:,2)+offset_Lon);
         end
 
         % if ~isnan(dataToPlot(end,1:2))

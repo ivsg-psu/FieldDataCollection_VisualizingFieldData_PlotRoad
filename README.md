@@ -160,7 +160,7 @@ The following are the top level directories within the repository:
 
 PlotRoad lists the libraries it uses directly in dependencies.json, at the repo root (one entry per library: its Name, its GitHub URL, and the Subfolders to put on the path; each library lists its own dependencies the same way, and the installer installs those too). DebugTools is installed first by the installer itself and is not listed. The following libraries are downloaded and installed automatically by script_demo_plotRoad (see <a href="#installation">Installation</a>):
 
-* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions.
+* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, the release test, and turning plot format strings (such as 'b-') into line properties. PlotRoad's functions check their inputs with MATLAB's own functions, not with DebugTools.
 
 * [FieldDataCollection_GPSRelatedCodes_GPSClass](https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass) - This library contains code to support conversions among coordinate systems commonly used for GPS data. These include: East-North-Up (ENU), Latitude-Longitude-Altitude (LLA), and Earth-Centered-Earth-Fixed (ECEF) systems. Note that UTM coordinates are not yet supported.
 
@@ -169,6 +169,8 @@ PlotRoad lists the libraries it uses directly in dependencies.json, at the repo 
 ***
 
 ## Functions
+
+Each function takes its figure number as the option `FigNum=` (for example `fcn_plotRoad_plotXY(XYdata, 'b-', FigNum=1)`). The older form, with the figure number as the last input (`fcn_plotRoad_plotXY(XYdata, 'b-', 1)`), still works and gives the same result; it will be removed once no code uses it. `FigNum=-1` runs in fast mode: no input checks, no plot. `fcn_plotRoad_plotTraces` takes three figure numbers, so it keeps its inputs as they are.
 
 ### Core Functions
 
@@ -179,7 +181,7 @@ plots XY data with user-defined formatting strings
  **FORMAT:**
 
   ```Matlab
-    h_plot = fcn_plotRoad_plotXY(XYdata, (plotFormat), (figNum))
+    h_plot = fcn_plotRoad_plotXY(XYdata, (plotFormat), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -198,7 +200,7 @@ plots XY data with intensity color mapping
  **FORMAT:**
 
   ```Matlab
-    [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, (plotFormat), (colorMapStringOrMatrix), (figNum))
+    [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, (plotFormat), (colorMapStringOrMatrix), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -217,7 +219,7 @@ plots XYZ data with user-defined formatting strings
  **FORMAT:**
 
   ```Matlab
-    h_plot = fcn_plotRoad_plotXYZ(XYZdata, (plotFormat), (figNum))
+    h_plot = fcn_plotRoad_plotXYZ(XYZdata, (plotFormat), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -236,7 +238,7 @@ plots XYZ data with intensity color mapping
  **FORMAT:**
 
   ```Matlab
-    [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYZI(XYZIdata, (plotFormat), (colorMap), (figNum))
+    [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYZI(XYZIdata, (plotFormat), (colorMap), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -255,7 +257,7 @@ geoplots Latitude and Longitude data with user-defined formatting strings
  **FORMAT:**
 
   ```Matlab
-    h_geoplot = fcn_plotRoad_plotLL((LLdata), (plotFormat), (figNum))
+    h_geoplot = fcn_plotRoad_plotLL((LLdata), (plotFormat), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -274,7 +276,7 @@ geoplots Latitude and Longitude data with intensity color mapping
  **FORMAT:**
 
   ```Matlab
-    [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, (plotFormat), (colorMap), (figNum))
+    [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, (plotFormat), (colorMap), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -304,7 +306,7 @@ from (1 and 4 and 7...) to (2 and 5 and 8... ) etc.
  **FORMAT:**
 
   ```Matlab
-  fcn_plotRoad_animateHandlesOnOff(timeIndex, handleList, Xdata, Ydata, (skipInterval), (figNum))
+  fcn_plotRoad_animateHandlesOnOff(timeIndex, handleList, Xdata, Ydata, (skipInterval), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -338,7 +340,7 @@ animation.
  **FORMAT:**
 
   ```Matlab
-  fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), (figNum))
+  fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydata, (afterPlotColor), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -357,7 +359,7 @@ creates animations of various plot types
  **FORMAT:**
 
   ```Matlab
-  h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_animatedPlot, plotData, (plotFormat), (colorMap), (figNum))
+  h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_animatedPlot, plotData, (plotFormat), (colorMap), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -400,7 +402,7 @@ finds the XY(Z) coordinates of a rectangle
  **FORMAT:**
 
   ```Matlab
-    cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, (yawAngle), (centerOffsetLWH), (figNum))
+    cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, (yawAngle), (centerOffsetLWH), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -419,7 +421,7 @@ plots EN components of ENU data as a trace
  **FORMAT:**
 
   ```Matlab
-    h_plot = fcn_plotRoad_plotTraceXY(XYdata, (plotFormat), (flag_plot_headers_and_tailers), (figNum))
+    h_plot = fcn_plotRoad_plotTraceXY(XYdata, (plotFormat), (flag_plot_headers_and_tailers), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -438,7 +440,7 @@ plots LL components of LLA data as a trace
  **FORMAT:**
 
   ```Matlab
-    h_plot = fcn_plotRoad_plotTraceLL(LLdata, (plotFormat), (flag_plot_headers_and_tailers), (figNum))
+    h_plot = fcn_plotRoad_plotTraceLL(LLdata, (plotFormat), (flag_plot_headers_and_tailers), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -457,7 +459,7 @@ marks the start (head, green circle) and end (tail, red X) of XY data
  **FORMAT:**
 
   ```Matlab
-    fcn_plotRoad_plotHeadTailXY(XYdata, (plotFormat), (figNum))
+    fcn_plotRoad_plotHeadTailXY(XYdata, (plotFormat), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -476,7 +478,7 @@ marks the start (head, green circle) and end (tail, red X) of LL data on a map
  **FORMAT:**
 
   ```Matlab
-    fcn_plotRoad_plotHeadTailLL(LLdata, (plotFormat), (figNum))
+    fcn_plotRoad_plotHeadTailLL(LLdata, (plotFormat), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -519,7 +521,7 @@ calculates left and right lane boundaries by projecting a fixed distance from XY
  **FORMAT:**
 
   ```Matlab
-  [leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoundaries(XYdata, (projectionDistance), (figNum))
+  [leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoundaries(XYdata, (projectionDistance), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -538,7 +540,7 @@ generates polyshape bounding box of lane
  **FORMAT:**
 
   ```Matlab
-  boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY, (figNum))
+  boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundary_XY, rightLaneBoundary_XY, FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -557,7 +559,7 @@ geoplots a circle
  **FORMAT:**
 
   ```Matlab
-  [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = fcn_plotRoad_plotLLCircle(LLcenter, radius, (plotFormat), (colorMapStringOrMatrix), (maxColorsAngles), (figNum))
+  [h_geoplot, AllLatData, AllLonData, AllXData, AllYData, ringColors] = fcn_plotRoad_plotLLCircle(LLcenter, radius, (plotFormat), (colorMapStringOrMatrix), (maxColorsAngles), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -587,7 +589,7 @@ of colors requested is always equal to the input Ncolors.
  **FORMAT:**
 
   ```Matlab
-  reducedColorMap = fcn_plotRoad_reduceColorMap(colorMapMatrix, Ncolors, (figNum))
+  reducedColorMap = fcn_plotRoad_reduceColorMap(colorMapMatrix, Ncolors, FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -607,7 +609,7 @@ given scenario (e.g., Test Track)
  **FORMAT:**
 
   ```Matlab
-  fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, (zoomLevel), (figNum))
+  fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, (zoomLevel), FigNum=(figNum))
   ```
 
 <pre align="center">
@@ -726,10 +728,38 @@ NOTE: future versions may add GeoJSON, TopoJSON, or ASCII STL export, which GitH
 
 Releases are listed newest first. Each release is installed from GitHub.
 
-### Next release (in progress, since 2026_12_17)
+### PlotRoad_v2026_12_17b
 
-* **The README is checked against the code by a test:** the new function fcn_plotRoad_checkReadme and its test script, which checks this README (a section and a matching FORMAT line for every function, every image present). It runs with the other tests and with the release check.
-* **plotHeadTailXY and plotHeadTailLL take the figure number last**, as every other function does: `(XYdata, (plotFormat), (figNum))`. The old order, figure number second, still works, so no existing call has to change. With no figure number, nothing is plotted.
+Every PlotRoad function now follows the IVSG function template v1.2: faster input checks with clear error IDs, a `FigNum=` option, and plots that always land in the figure asked for. Existing calls keep working. Tested with MATLAB R2025b: all 24 test scripts pass (564 sections), and all seven menu demos play through.
+
+**What's new**
+
+* **`FigNum=` option.** Every function except plotTraces takes its figure number as `FigNum=`, for example `fcn_plotRoad_plotXY(XYdata, 'b-', FigNum=1)`. The older form, with the figure number as the last input, still works and gives the same result. Giving both at once is an error.
+* **Faster input checks, without DebugTools.** Inputs are checked with MATLAB's own functions instead of `fcn_DebugTools_checkInputsToFunctions`. Each error has its own ID, `plotRoad:<function>:bad<Input>` (for example `plotRoad:plotXY:badXYdata`), and each function's header lists its errors.
+* **Plots stay in their own figure.** Every plotting call names its figure or axes, so a plot can no longer land in another figure that happened to be current.
+* **The README is checked against the code by a test:** the new function `fcn_plotRoad_checkReadme` and its test script check this README (a section and a matching FORMAT line for every function, every image present). It runs with the other tests and with the release check.
+* **plotHeadTailXY and plotHeadTailLL take the figure number last**, as every other function does: `(XYdata, (plotFormat), FigNum=(figNum))`. The old order, figure number second, still works.
+
+**Fixed**
+
+* `animateHandlesDataSlide` draws its trailing points in the axes that hold the animated lines; before, they could go into another figure.
+* Function headers now give the column counts their checks have always required (for example `plotXYZ` takes [Nx3], `plotLLI` [Nx3], `plotLLCircle` a [1x3] center).
+* `zoomToRegion`'s error for an unknown scenario now names the scenario, not the region.
+* `plotLL` called with data and no figure number, `fcn_plotRoad_plotLL(LLdata)`, plots nothing and opens no figure, as the other functions do; before, it stopped with an error.
+
+**How to update**
+
+* Pull the release, then run `script_demo_plotRoad` once, as before. No call has to change.
+
+**What may break, and known problems**
+
+* Three error IDs changed. Code that checks them by ID must use the new ones:
+  * `fcn_plotRoad_plotLL:badLLdata` is now `plotRoad:plotLL:badLLdata`
+  * `fcn_plotRoad_plotTraces:unknownCoordinateType` is now `plotRoad:plotTraces:badInputCoordinatesType`
+  * `fcn_plotRoad_animateHandlesOnOff:badXYdata` is now `plotRoad:animateHandlesOnOff:badXYdata`
+* Calling a function with too few inputs now gives MATLAB's `MATLAB:minrhs` error instead of `MATLAB:narginchk:notEnoughInputs`.
+* Some errors that came from MATLAB deep inside a function (a failed `assert`, a plotting error) now come at the start, with an ID: bad data to `plotTraceXY`, `plotTraceLL`, `animateHandlesOnOff` and `animateHandlesDataSlide`.
+* Known, not yet fixed: demo 7 can keep MATLAB busy at its end; the demo window's Play button can turn blank white after a click.
 
 ### PlotRoad_v2026_12_17
 

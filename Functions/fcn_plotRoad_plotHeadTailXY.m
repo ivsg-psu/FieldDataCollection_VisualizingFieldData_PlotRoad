@@ -1,26 +1,30 @@
-function fcn_plotRoad_plotHeadTailXY(XYdata, varargin)
+function fcn_plotRoad_plotHeadTailXY(XYdata, optionalInput2, optionalInput3, options)
 %fcn_plotRoad_plotHeadTailXY    marks the start (head, green circle) and end (tail, red X) of XY data
 %
 % FORMAT:
 %
-%      fcn_plotRoad_plotHeadTailXY(XYdata, (plotFormat), (figNum))
+%      fcn_plotRoad_plotHeadTailXY(XYdata, (plotFormat), FigNum=(figNum))
 %
-%      The order used before 2026_12_17, with the figure number second,
-%      still works: fcn_plotRoad_plotHeadTailXY(XYdata, figNum, (plotFormat))
+%      The older forms still work and give the same result, so that
+%      existing calls do not break (D029); they will be removed once no
+%      code uses them:
+%      fcn_plotRoad_plotHeadTailXY(XYdata, (plotFormat), (figNum))
+%      fcn_plotRoad_plotHeadTailXY(XYdata, figNum, (plotFormat))   (the order used before 2026_12_17)
 %
 % INPUTS:
 %
-%      XYdata: an [Nx2+] vector data to plot where N is the number of
-%      points, and there are 2 or more columns. Each row of data
-%      corresponds to the [X Y] coordinate of the point to plot in the 1st
-%      and 2nd column.
+%      XYdata: an [Nx2] or [Nx3] matrix of data to plot, where N is the
+%      number of points. Each row holds the [X Y] coordinate of a point in
+%      its 1st and 2nd columns. NaN values are allowed.
 %
 %      (OPTIONAL INPUTS)
 %
-%      figNum: a figure number to plot results. If empty or not given,
-%      nothing is plotted (the head and tail are only marks on a plot).
-%      If set to -1, skips any input checking or debugging, no figures
-%      will be generated, and sets up code to maximize speed.
+%      FigNum (Name=Value option; or figNum as an input, the older forms):
+%      a figure number to plot results. If empty or not given, nothing is
+%      plotted (the head and tail are only marks on a plot). If set to -1,
+%      skips any input checking or debugging, no figures will be
+%      generated, and sets up code to maximize speed. Give it in only one
+%      of the two forms: giving both is an error.
 %
 %      plotFormat: one of the following:
 %      
@@ -37,9 +41,19 @@ function fcn_plotRoad_plotHeadTailXY(XYdata, varargin)
 %
 %      none
 %
+% ERRORS (each with its own ID, so a test or a caller can tell them apart):
+%
+%      plotRoad:plotHeadTailXY:badXYdata      XYdata is not an [Nx2] or
+%                                             [Nx3] numeric matrix
+%      plotRoad:plotHeadTailXY:badPlotFormat  plotFormat is not a format
+%                                             string, an RGB color or a
+%                                             structure
+%      plotRoad:plotHeadTailXY:figNumTwice    the figure number was given
+%                                             both as an input and as
+%                                             FigNum=
+%
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_DebugTools_extractPlotFormatFromString
 %      fcn_plotRoad_plotXY
 %
@@ -54,7 +68,7 @@ function fcn_plotRoad_plotHeadTailXY(XYdata, varargin)
 % This function was written on 2024_08_14 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
-% IVSG template: function v1.0 (2026-11-29)
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 % 
@@ -91,22 +105,57 @@ function fcn_plotRoad_plotHeadTailXY(XYdata, varargin)
 %   % change: a figure number is one number or empty, and a plotFormat
 %   % is text, a [1x3] colour or a structure, so the two are told apart
 %   % (fcn_INTERNAL_sortOptionalInputs). Review A3, card W014.
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025, D028, D029, D030):
+%   % * Inputs are declared in an arguments block; FigNum= is a new
+%   %   Name=Value option. Both older orders still work: the two optional
+%   %   inputs are still sorted by fcn_INTERNAL_sortOptionalInputs, which
+%   %   gives the same result when a missing input is passed as []
+%   % * Input checks use MATLAB's own functions, each error with its own
+%   %   ID (plotRoad:plotHeadTailXY:...), in place of
+%   %   fcn_DebugTools_checkInputsToFunctions: much faster
+%   % * No change to what is plotted (all plotting goes through
+%   %   fcn_plotRoad_plotXY, which is given the figure number)
 
 % TO-DO:
-% 
+%
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
 
+
+% Declare the inputs. This block only names the inputs and sets their
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call. The real input checks are in the gated section below.
+% The two optional inputs keep no fixed meaning: they are plotFormat and
+% figNum in either order (W014), sorted below. Only FigNum is a Name=Value
+% option (as in fcn_plotRoad_plotXY, W025): no plot format string starts
+% with 'f', so it cannot be confused with one.
+arguments
+    XYdata
+    optionalInput2 = []     % plotFormat, or figNum in the order used before 2026_12_17
+    optionalInput3 = []     % figNum, or plotFormat in the order used before 2026_12_17
+    options.FigNum = []     % Figure to plot into; [] for no plot, -1 for fast mode
+end
 
 %% Debugging and Input checks
 
 % Sort the optional inputs into figNum and plotFormat. Both orders work:
 % the new one, (plotFormat, figNum), and the one used before 2026_12_17,
-% (figNum, plotFormat).
-[figNum, plotFormatInput] = fcn_INTERNAL_sortOptionalInputs(varargin);
+% (figNum, plotFormat). A missing input arrives as [], which the sorter
+% reads the same way as before (W025).
+[figNum, plotFormatInput] = fcn_INTERNAL_sortOptionalInputs({optionalInput2, optionalInput3});
+
+% Use the figure number from whichever form was given
+if ~isempty(options.FigNum)
+    if ~isempty(figNum)
+        error('plotRoad:plotHeadTailXY:figNumTwice', ...
+            'Give the figure number either as an input or as FigNum=, not both.');
+    end
+    figNum = options.FigNum;
+end
 
 % Check if flag_max_speed set. This occurs if figNum is given a number
 % of -1, which is not a valid figure number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
 flag_max_speed = 0;
 if isequal(figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
@@ -150,14 +199,15 @@ end
 
 if 0==flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1, MAX_NARGIN);
+        % The number of inputs is checked by the arguments block above
 
-        % Check the XYdata input
-        fcn_DebugTools_checkInputsToFunctions(...
-            XYdata, '2or3column_of_mixed');
-
-
+        % Check the XYdata input: numbers in 2 or 3 columns; NaN is
+        % allowed. The checks are MATLAB's own, written out here: much
+        % faster than a general checking function (function template v1.2)
+        if ~isnumeric(XYdata) || ~ismatrix(XYdata) || ~any(size(XYdata,2)==[2 3])
+            error('plotRoad:plotHeadTailXY:badXYdata', ...
+                'XYdata must be an N x 2 or N x 3 numeric matrix of points.');
+        end
     end
 end
 
@@ -179,9 +229,8 @@ if ~isempty(plotFormatInput)
     elseif isstruct(plotFormat)  % Structures give properties
         formatting_type = 3;
     else
-        warning('on','backtrace');
-        warning('An unkown input format is detected - throwing an error.')
-        error('Unknown plotFormat input detected')
+        error('plotRoad:plotHeadTailXY:badPlotFormat', ...
+            'plotFormat must be a format string of up to 4 characters (such as ''b-''), an RGB color [r g b], or a structure of line properties.');
     end
 end
 
@@ -212,9 +261,8 @@ elseif formatting_type==2
 elseif formatting_type==3
     finalPlotFormat = plotFormat;
 else
-    warning('on','backtrace');
-    warning('An unkown input format is detected in the main code - throwing an error.')
-    error('Unknown plot type')
+    % Cannot happen: formatting_type is set to 1, 2 or 3 above
+    error('plotRoad:plotHeadTailXY:badPlotFormat', 'Unknown plot type');
 end
 
 %% Plot the results (for debugging)?

@@ -18,6 +18,13 @@
 %   % looks for axes (or map axes) in that figure, as the test script v1.2
 %   % of the IVSG template does, in place of checking gcf, which in hidden
 %   % runs can jump to an earlier figure (template v1.6 move, W012)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10009 (the FigNum=
+%   % form), TEST cases 20004 (both forms give the same zoom, in figures
+%   % 20004 and 20005), 20006 (both forms at once is an error), 20007
+%   % (each bad input gives its own error ID), and FAST case 80004
+%   % (FigNum=-1)
 
 % TO-DO:
 % 
@@ -239,6 +246,25 @@ title(sprintf('%s', titleString), 'Interpreter','none');
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10009;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+% Creates the plot with the focus on the test track, satellite view
+fcn_plotRoad_plotLL([], [], FigNum=figNum);
+
+% Zoom into region. 'TestTrack': the scenario; 'Bridge': the region in it;
+% 18: the map zoom level; FigNum=figNum: the figure whose map is zoomed
+% ([] for nothing, -1 for fast mode)
+fcn_plotRoad_zoomToRegion('TestTrack', 'Bridge', 18, FigNum=figNum);
+
+% Check results: the map in this figure is zoomed to level 18
+mapAxes = findobj(figHandle,'Type','geoaxes');
+assert(isequal(get(mapAxes(1),'ZoomLevel'), 18));
+
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -415,6 +441,76 @@ title(sprintf('%s', titleString), 'Interpreter','none');
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
+%% Test case: the FigNum= form and the older 4th-input form give the same zoom
+
+figNum = 20004;
+titleString = sprintf('Test case: the FigNum= form and the 4th-input form give the same zoom');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandleOld = figure(figNum); clf(figHandleOld);
+figHandleNew = figure(figNum+1); clf(figHandleNew);
+
+% A map in each figure
+fcn_plotRoad_plotLL([], [], figNum);
+fcn_plotRoad_plotLL([], [], figNum+1);
+
+% Old form, then new form
+fcn_plotRoad_zoomToRegion('TestTrack', 'CrashTestCourse', 17, figNum);
+fcn_plotRoad_zoomToRegion('TestTrack', 'CrashTestCourse', 17, FigNum=figNum+1);
+
+% Check results: the same center and zoom level, each in its own figure.
+% Figures are found by handle, not gcf (in hidden runs gcf can jump)
+mapAxesOld = findobj(figHandleOld,'Type','geoaxes');
+mapAxesNew = findobj(figHandleNew,'Type','geoaxes');
+assert(isequal(get(mapAxesOld(1),'ZoomLevel'), 17) && isequal(get(mapAxesNew(1),'ZoomLevel'), 17));
+assert(isequal(get(mapAxesOld(1),'MapCenter'), get(mapAxesNew(1),'MapCenter')));
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20006;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+errorID = '';
+try
+    fcn_plotRoad_zoomToRegion('TestTrack', 'Bridge', [], figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:zoomToRegion:figNumTwice'));
+
+% Nothing was done
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20007;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {5, 'Pendulum'},                    'plotRoad:zoomToRegion:badZoomScenario';  % not text
+    {"TestTrack", 'Pendulum'},          'plotRoad:zoomToRegion:badZoomScenario';  % a string, not a character array
+    {'TestTrack', 66},                  'plotRoad:zoomToRegion:badZoomRegion';    % not text
+    {'TestTrackPitt', 'Pendulum'},      'plotRoad:zoomToRegion:badZoomScenario';  % unknown scenario
+    {'TestTrack', 'Moon'},              'plotRoad:zoomToRegion:badZoomRegion';    % unknown region
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_zoomToRegion(badCases{ith_case,1}{:}, [], 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -517,6 +613,18 @@ ylabel('Execution time (Milliseconds)')
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
+
+%% Basic example - NO FIGURE, FigNum=-1
+
+figNum = 80004;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+% Zoom into region, in fast mode
+fcn_plotRoad_zoomToRegion('TestTrack', 'Pendulum', [], FigNum=-1);
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

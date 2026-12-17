@@ -14,6 +14,12 @@
 %   per trace) and 80002 (-1: no figure; failed before the B003 fix)
 %   (W009, X1, X5)
 % - Added a fail-condition case, 90001 (too many inputs) (W009, X6)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10003 (the FigNum=
+%   % form), TEST cases 20003 (both forms give the same plot), 20004
+%   % (both forms at once is an error), 20005 (each bad input gives its own
+%   % error ID), and FAST case 80003 (FigNum=-1)
 
 % TO-DO:
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
@@ -93,6 +99,26 @@ title(sprintf('Fig %.0d: showing plot of entire cell array in ENU',figNum),'Inte
 % Check results
 assert(all(ishandle(h_plot)));
 
+%% DEMO case: giving the figure number as FigNum=
+
+figNum = 10003;
+titleString = sprintf('DEMO case: giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+ENU_positions_cell_array = fcn_INTERNAL_loadData;
+
+% Plot the traces. ENU_positions_cell_array: one [X Y Z] matrix per
+% trace; []: the default plot style (magenta); 1: mark each head and
+% tail; FigNum=figNum: the figure to plot into ([] for a new figure, -1
+% for fast mode)
+h_plot = fcn_plotRoad_plotTraceXY(ENU_positions_cell_array, [], 1, FigNum=figNum);
+
+% Check results: one line per trace, all in this figure
+assert(numel(h_plot)==numel(ENU_positions_cell_array));
+assert(all(ishandle(h_plot)));
+assert(isequal(ancestor(h_plot(1),'figure'), findall(groot,'Type','figure','Number',figNum)));
+
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -169,6 +195,83 @@ title(sprintf('Fig %.0d: showing flag_plot_headers_and_tailers',figNum), 'Interp
 % Check results
 assert(all(ishandle(h_plot)));
 
+%% Test case: the FigNum= form and the older 4th-input form give the same plot
+
+figNum = 20003;
+titleString = sprintf('Test case: the FigNum= form and the 4th-input form give the same plot');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+ENU_positions_cell_array = fcn_INTERNAL_loadData;
+
+% Old form, then new form, each into its own figure
+h_plotOld = fcn_plotRoad_plotTraceXY(ENU_positions_cell_array, 'b.-', 1, figNum);
+h_plotNew = fcn_plotRoad_plotTraceXY(ENU_positions_cell_array, 'b.-', 1, FigNum=figNum+1);
+
+% Check results: the same lines, each in the figure asked for. Figures are
+% found by handle, not gcf (in hidden runs gcf can jump)
+figOld = findall(groot,'Type','figure','Number',figNum);
+figNew = findall(groot,'Type','figure','Number',figNum+1);
+assert(isequal(ancestor(h_plotOld(1),'figure'), figOld));
+assert(isequal(ancestor(h_plotNew(1),'figure'), figNew));
+assert(numel(h_plotOld)==numel(h_plotNew));
+% (For a cell array the handles come back as numbers, so get() reads them)
+for ith_line = 1:numel(h_plotOld)
+    assert(isequal(get(h_plotOld(ith_line),'XData'), get(h_plotNew(ith_line),'XData')));
+    assert(isequal(get(h_plotOld(ith_line),'YData'), get(h_plotNew(ith_line),'YData')));
+    assert(isequal(get(h_plotOld(ith_line),'Color'), get(h_plotNew(ith_line),'Color')));
+end
+% Same number of lines in each figure, head and tail marks included
+assert(numel(findall(figOld,'Type','line'))==numel(findall(figNew,'Type','line')));
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20004;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+XYdata = [0 0; 1 1; 2 0];
+Nfigures = numel(findall(groot,'Type','figure'));
+errorID = '';
+try
+    fcn_plotRoad_plotTraceXY(XYdata, [], 1, figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:plotTraceXY:figNumTwice'));
+
+% No figure opened
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20005;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {'abc'},                           'plotRoad:plotTraceXY:badXYdata';                    % text, not numbers
+    {struct('X',1)},                   'plotRoad:plotTraceXY:badXYdata';                    % a structure
+    {[0 0; 1 1], [], [1 1]},           'plotRoad:plotTraceXY:badFlagPlotHeadersAndTailers'; % two values
+    {[0 0; 1 1], [], 'yes'},           'plotRoad:plotTraceXY:badFlagPlotHeadersAndTailers'; % text
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_plotTraceXY(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -219,6 +322,21 @@ Nfigures = numel(findall(groot,'Type','figure'));
 fcn_plotRoad_plotTraceXY(ENU_positions_cell_array, ([]), (0), (-1));
 
 % No figure opened
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+
+%% Basic example - FigNum=-1 plots nothing
+
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+ENU_positions_cell_array = fcn_INTERNAL_loadData;
+Nfigures = numel(findall(groot,'Type','figure'));
+
+h_plot = fcn_plotRoad_plotTraceXY(ENU_positions_cell_array, [], 0, FigNum=-1);
+
+% Nothing plotted, and no figure opened
+assert(isequal(h_plot,0));
 assert(numel(findall(groot,'Type','figure'))==Nfigures);
 
 %% testing speed of function

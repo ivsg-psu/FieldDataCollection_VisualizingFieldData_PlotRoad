@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q050 · S001 · W031 · D028 · T006 · B008 · L009 · R001
+Next IDs: Q055 · S001 · W031 · D032 · T006 · B009 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -21,18 +21,20 @@ Next IDs: Q050 · S001 · W031 · D028 · T006 · B008 · L009 · R001
 
 ### #1 PlotRoad's 20 older functions follow the newest function template
 *They follow function template v1.0 (checked and marked 2026-12-17, Q041 B). Sean, 12:53: "Make sure we are matching to latest template version, which is no longer 1.2. Goal is to have PlotRoad at "best state" possible as we have some new features (next item) to add. We'll do a merge/release after this #2 card is done." Claude checked the Templates copy on this PC at 13:04: its newest function template is still v1.2 (2026-12-16; template release v1.6). The card starts by checking GitHub's Templates release, in case this copy is behind. Template v1.2 checks inputs with MATLAB's own functions instead of DebugTools' checker (much faster, and no library needed for checks), and v1.1 passes the figure and axes handles to every plotting call.*
-- **Status:** Next
+- **Status:** Waiting on Sean (merge MRG5, then release)
 - **Goal:** G1
 - **What:** bring each of the 20 functions to the newest function template (v1.2 today): native input checks with their own error IDs, handles on every plotting call, the version line set, and tests for the new error IDs; then a merge and a release (Sean, 12:53).
 - **Why:** faster calls and no DebugTools needed for input checks; plots that can never land in another figure (two PlotRoad handle bugs came from that, matlab-ivsg-style MUST 11).
 - **How:** one function at a time with its test script, following the Templates repo's fcn_Templates_calculatePathLength.
 - **Then:** a release note under "What may break" if any error message changes; merge and release, before card #2's new features.
-- **Next by:** Claude
-- **Next:** Claude checks the newest Templates release, then converts one function and its test as the pattern for Sean to look at.
-- **Sean's part:** Light: review the first converted function; the merge and release.
-- **Duration:** Claude 6 h, Sean 30 min
-- **Can start:** now (next session)
-- **As of:** 2026-12-17 13:04
+- **Next by:** Sean
+- **Done so far (2026-12-17 15:08):** v1.2 confirmed as the newest function template (D028); old positional calls keep working (D029). Pattern: fcn_plotRoad_plotXY and its test converted. Only FigNum= is added as a Name=Value option: a probe showed MATLAB reads a shortened option name, so a PlotFormat= option would turn an old call fcn(XY,'p',5) into PlotFormat=5 (test 20009 guards it). Test script passes hidden (3.4 s); 17 functions in all call the DebugTools checker.
+- **Done (2026-12-17 15:46):** Sean approved the pattern (Q052 A, D030). The other 19 converted in four parallel groups and committed (433d2c4, abb392e, a26944d, 8008116); README calls updated (48c104d). Full suite hidden: 24 scripts, 564 sections, 3.0 min, all pass after the README fix. All 7 menu demos played and stepped hidden with no error, print or warning. plotTraces has no FigNum= (three figure numbers; Q053). Old IDs changed: fcn_plotRoad_plotLL:badLLdata, fcn_plotRoad_plotTraces:unknownCoordinateType, fcn_plotRoad_animateHandlesOnOff:badXYdata; too few inputs now MATLAB:minrhs.
+- **Next:** Sean merges MRG5 (pull request from claude/2026-12-17-after-merge13), then makes the release with the notes Claude posts.
+- **Sean's part:** the merge and release.
+- **Duration:** Sean 15 min
+- **Can start:** now
+- **As of:** 2026-12-17 15:46
 - **ID:** W025
 
 ### #2 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
@@ -140,6 +142,11 @@ Next IDs: Q050 · S001 · W031 · D028 · T006 · B008 · L009 · R001
 - T001 (MD1 look and pace) passed 2026-12-10 15:47.
 
 ## Bugs (open)
+- B008 (CLOSED 2026-12-17 16:09, Q054 A, D031: fixed on the MRG5 branch; TEST 20012 failed before the fix and passes after) fcn_plotRoad_plotLL(LLdata), with data and no figure number, stops with an error (found 2026-12-17 15:32 by the W025 conversion, G2; was there before W025).
+  - Repro: fcn_plotRoad_plotLL([40.86 -77.83; 40.87 -77.84]) (one input, data given).
+  - Expected: as the other PlotRoad functions, no figure number means no plot (or, as this function does with no inputs, a new figure); not an error.
+  - Actual: flag_do_plots is 1 and figNum stays [], so figure([]) errors. Seen in the code at cff5042 (Claude read it); the converted function keeps it on purpose (D029, identical behaviour for old calls).
+  - Fix: with no figure number after the input sorting, nothing is plotted (flag_do_plots = 0); release note under Fixed.
 *Full B-items are kept here until closed (skill debugging).*
 - B007 Demo 7 locks MATLAB at its end (Sean, T005b, 2026-12-17 04:57: "The entire demo screen seems to lock at the end of Demo 7. Have a very hard time closing this demo down - seems to cause MATLAB to freeze for quite a while, even when trying to bypass Demo 7 and shutting down the main menu GUI.")
   - Repro: on screen only (a hidden run draws no window): run demo 7 through its replay (panel 7).
@@ -196,7 +203,7 @@ Next IDs: Q050 · S001 · W031 · D028 · T006 · B008 · L009 · R001
 
 ## Done (last two weeks)
 *Finished items, newest first.*
-- 2026-12-17 13:04 W014 (was card #1; Sean 12:53: "This is fast and very minor. Let's just finish it and move on.") plotHeadTailXY and plotHeadTailLL take figNum last, `(data, (plotFormat), (figNum))`; the old order still works (both-form, KIT-D031), so no caller in any repo has to change and no cross-repo search was needed. Callers here (plotTraceXY, plotTraceLL) and the README use the new order. TEST 20004/20006 (XY) and 20005/20007 (LL): both orders draw the same 4 marks; no figNum plots nothing. 6 affected test scripts pass hidden, README check included. On branch claude/2026-12-17-after-merge12, not merged.
+- 2026-12-17 13:04 W014 (was card #1; Sean 12:53: "This is fast and very minor. Let's just finish it and move on.") plotHeadTailXY and plotHeadTailLL take figNum last, `(data, (plotFormat), (figNum))`; the old order still works (both-form, KIT-D031), so no caller in any repo has to change and no cross-repo search was needed. Callers here (plotTraceXY, plotTraceLL) and the README use the new order. TEST 20004/20006 (XY) and 20005/20007 (LL): both orders draw the same 4 marks; no figNum plots nothing. 6 affected test scripts pass hidden, README check included. Merged by Sean 13:22, pull request #13 (origin/main 61f5508).
 - 2026-12-17 12:37 W022 (was card #1; Sean's DONE EDITING 12:35) The review document lists A14–A21 and B003, each with its fix, test case and commit, and says where A1–A13 stand (all fixed except A3's interface change, W014, and A6's default plot, Q011). Taken from the commit messages of pull requests #5 and #8.
 - 2026-12-17 12:28 W020 (was card #1) The README check runs as a test in Functions: fcn_plotRoad_checkReadme and script_test_fcn_plotRoad_checkReadme, with the README fixes of 09:13 and the animation pause change (W029). Merged by Sean, pull request #12 (origin/main 4bad08c). Goal G2 met.
 - 2026-12-17 12:05 W029 (was card #2; Sean's Q049 A) The three animation test scripts pause only when MATLAB's desktop is open (`pause(0.02*usejava('desktop'))`, 39 lines), on branch claude/2026-12-17-after-release. Hidden, measured with claudeRun_W013_suiteTiming: animateHandlesDataSlide 62.9 to 32.8 s, animateHandlesOnOff 60.8 to 17.1 s, animatePlot 45.6 to 49.2 s (unchanged: its time is drawing frames and saving GIFs, not pauses); the whole suite about 3.9 to 3.0 min; every section passes. Not done: fewer frames in the TEST cases (animatePlot is now the slowest script). On Sean's desktop the pauses still run as before.

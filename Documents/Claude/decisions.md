@@ -170,3 +170,24 @@ From the card editor Claude made for it (12:42), Sean's changes, word for word i
 - W014 done the same turn as a both-form change (old argument order still works, KIT-D031), so no caller in another repo changes. W025 and W021 become cards #1 and #2; W021 starts after W025's release. The Templates requests were already sent (02:16, 04:12, 05:48); no Templates session was open to ring.
 Why: Sean's own priorities: PlotRoad in its best state, released, before the new map features.
 Affects: W014 (done), W025, W021, W026, W024.
+
+## D028 · 2026-12-17 13:53 ET · Sean Brennan
+Q050 "C: other", then at 13:53: "We're going to pivot to 1.2, but wanted to confirm that we're trying to deprecate the input checking that relies on debug tools." Card #1 (W025) brings PlotRoad's older functions to function template v1.2 (Templates_2026_12_16). Claude confirmed from Templates' own record (its decision for Q033, Sean: "plan now is to deprecate DebugTools input checking also"; Q039: input checks only, the release check stays on DebugTools): v1.2 replaces fcn_DebugTools_checkInputsToFunctions with MATLAB's own checks, each error with its own ID.  ← Q050
+Why: much faster calls, and no library needed for input checks.
+Affects: W025 and the 20 older functions and their tests.
+
+## D029 · 2026-12-17 15:04 ET · Sean Brennan
+Q051 "A: Keep old calls": the v1.2 conversion keeps every existing positional call working (both-form, as W014 did, KIT-D031); Name=Value options may be added but never replace the old inputs.  ← Q051
+Why: callers in other repos do not change.
+Affects: W025, the 20 older functions.
+
+## D030 · 2026-12-17 15:21 ET · Sean Brennan
+Q052 "A: Yes, convert the rest": fcn_plotRoad_plotXY (commit b1020ea) is the pattern; the other 19 functions are converted the same way (arguments block, old positional inputs kept, FigNum= the one new option, native checks with error IDs, handles on plotting calls), each with its test.  ← Q052
+Why: Sean reviewed the pattern.
+Affects: W025, the 19 remaining functions and their tests.
+
+## D031 · 2026-12-17 approx. 15:50 ET (answers not timed; recorded 16:07) · Sean Brennan
+- Q053 "A: Record exception": fcn_plotRoad_plotTraces keeps its 8 positional inputs with no FigNum= option (it takes three figure numbers); the MUST 3 exception is one row in Documents/Claude/style_exceptions.md.  ← Q053
+- Q054 "A: Plot nothing": fcn_plotRoad_plotLL(LLdata) with data and no figure number plots nothing and opens no figure, as the other PlotRoad functions do (bug B008); fixed on the MRG5 branch before the merge.  ← Q054, B008
+Why: options as offered.
+Affects: fcn_plotRoad_plotTraces, fcn_plotRoad_plotLL and its test, style_exceptions.md, release notes PlotRoad_v2026_12_17b.

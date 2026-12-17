@@ -17,6 +17,12 @@
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - TEST 20004: figNum last (new order) draws the same 4 marks as figNum
 %   % second (old order); TEST 20006: no figNum plots nothing (W014)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10003 (the FigNum=
+%   % form), TEST cases 20007 (FigNum= draws the same marks as both
+%   % older orders), 20008 (both forms at once is an error), 20009 (each
+%   % bad input gives its own error ID), and FAST case 80003 (FigNum=-1)
 
 % TO-DO:
 % 
@@ -86,6 +92,26 @@ title(sprintf('Example %.0d: showing basic plot string',figNum), 'Interpreter','
 
 % Check results
 assert(ishandle(h_plot));
+
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10003;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+time = linspace(0,10,100)';
+XYdata = [time cos(time)];
+fcn_plotRoad_plotXY(XYdata, 'k.-', FigNum=figNum);
+
+% Mark the head and tail. XYdata: the [X Y] points; 'k.-': the plot style
+% (the marks are drawn green and red in its line width); FigNum=figNum:
+% the figure to plot into ([] for no plot, -1 for fast mode)
+fcn_plotRoad_plotHeadTailXY(XYdata, 'k.-', FigNum=figNum);
+
+% Check results: the line and 4 marks (head point, tail point, head line,
+% tail line), all in this figure
+assert(numel(findall(findall(groot,'Type','figure','Number',figNum),'Type','line'))==5);
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -235,6 +261,92 @@ figuresAfter = numel(findall(groot,'Type','figure'));
 % Check results
 assert(isequal(figuresAfter, figuresBefore), 'a figure opened with no figNum');
 
+%% Test case: FigNum= draws the same marks as both older orders
+
+figNum = 20007;
+titleString = sprintf('Test case: FigNum= draws the same marks as both older orders');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYdata = [time sin(time)];
+plotFormat = 'r.-';
+
+% FigNum= form, figNum-last form and figNum-second form, each into its own
+% figure. Figures are found by handle, not gcf (in hidden runs gcf can jump)
+fcn_plotRoad_plotHeadTailXY(XYdata, plotFormat, FigNum=figNum);
+fcn_plotRoad_plotHeadTailXY(XYdata, plotFormat, figNum+100);
+fcn_plotRoad_plotHeadTailXY(XYdata, figNum+200, plotFormat);
+linesNew   = findall(findall(groot,'Type','figure','Number',figNum),'Type','line');
+linesLast  = findall(findall(groot,'Type','figure','Number',figNum+100),'Type','line');
+linesSecond= findall(findall(groot,'Type','figure','Number',figNum+200),'Type','line');
+
+% Check results: 4 marks each, with the same data and colours
+assert(numel(linesNew)==4 && numel(linesLast)==4 && numel(linesSecond)==4);
+for ith_line = 1:4
+    assert(isequal(linesNew(ith_line).XData, linesLast(ith_line).XData, linesSecond(ith_line).XData));
+    assert(isequal(linesNew(ith_line).YData, linesLast(ith_line).YData, linesSecond(ith_line).YData));
+    assert(isequal(linesNew(ith_line).Color, linesLast(ith_line).Color, linesSecond(ith_line).Color));
+end
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20008;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+XYdata = [0 0; 1 1; 2 0];
+
+% Both older orders, each with FigNum= as well
+callsToTry = {
+    {XYdata, 'b-', figNum}    % figNum last
+    {XYdata, figNum, 'b-'}    % figNum second
+    {XYdata, figNum}          % figNum alone
+    };
+for ith_call = 1:numel(callsToTry)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value
+        fcn_plotRoad_plotHeadTailXY(callsToTry{ith_call}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, 'plotRoad:plotHeadTailXY:figNumTwice'), 'call %.0f: error ID ''%s''', ith_call, errorID);
+end
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20009;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {(1:5)'},                       'plotRoad:plotHeadTailXY:badXYdata';     % one column
+    {[1 2 3 4; 5 6 7 8]},           'plotRoad:plotHeadTailXY:badXYdata';     % four columns
+    {'abc'},                        'plotRoad:plotHeadTailXY:badXYdata';     % not numbers
+    {[0 0; 1 1], {'b-'}},           'plotRoad:plotHeadTailXY:badPlotFormat'; % a cell array
+    {[0 0; 1 1], 'blue-line'},      'plotRoad:plotHeadTailXY:badPlotFormat'; % text longer than 4 characters
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_plotHeadTailXY(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -289,6 +401,22 @@ XYdata = [time sin(time)];
 % Test the function in fast mode
 fcn_plotRoad_plotHeadTailXY(XYdata, -1);
 fcn_plotRoad_plotHeadTailXY(XYdata(1,:), -1);
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
+
+%% FAST case: FigNum=-1, fastest mode, nothing is plotted
+
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYdata = [time sin(time)];
+
+% Test the function in fast mode, with and without a plotFormat
+fcn_plotRoad_plotHeadTailXY(XYdata, FigNum=-1);
+fcn_plotRoad_plotHeadTailXY(XYdata, 'b-', FigNum=-1);
 
 % Make sure no figure opened
 assert(isempty(findall(groot,'Type','figure')));

@@ -1,9 +1,15 @@
-function cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, varargin)
+function cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, yawAngle, centerOffsetLWH, figNum, options)
 %fcn_plotRoad_calcRectangleXYZ  finds the XY(Z) corners of a rectangle
 %
 % FORMAT:
 %
-%       cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, (yawAngle), (centerOffsetLWH), (figNum))
+%       cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, (yawAngle), (centerOffsetLWH), FigNum=(figNum))
+%
+%      The older form, with figNum as the 5th input, still works and gives
+%      the same result:
+%      cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, (yawAngle), (centerOffsetLWH), (figNum))
+%      It is kept so that existing calls do not break (D029), and will be
+%      removed once no code uses it.
 %
 % INPUTS:
 %
@@ -24,9 +30,12 @@ function cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, varargi
 %      coordinates, if the centerPointXYZ is at the origin, then the
 %      rectangle's geometric center will be at centerOffsetLWH.
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
-%      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed.
+%      FigNum (Name=Value option; or figNum as the 5th input, the older
+%      form): a figure number to plot results. The rectangle is added to
+%      what is already in that figure. If empty ([], the default), nothing
+%      is plotted. If set to -1, skips any input checking or debugging, no
+%      figures will be generated, and sets up code to maximize speed. Give
+%      it in only one of the two forms: giving both is an error.
 %
 % OUTPUTS:
 %
@@ -38,6 +47,15 @@ function cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, varargi
 %       they are always clockwise relative to each face such that the
 %       normal vector out of the rectangle points outward, e.g.
 %       counter-clockwise when "looking" at the face.
+%
+% ERRORS (each with its own ID, so a test or a caller can tell them apart):
+%
+%      plotRoad:calcRectangleXYZ:badCenterPointXYZ  centerPointXYZ is not a
+%                                    [1x2] or [1x3] numeric vector with no NaN
+%      plotRoad:calcRectangleXYZ:badLWH  LWH is not a [1x2] or [1x3]
+%                                    numeric vector with no NaN
+%      plotRoad:calcRectangleXYZ:figNumTwice  the figure number was given
+%                                    both as the 5th input and as FigNum=
 %
 % DEPENDENCIES:
 %
@@ -54,7 +72,7 @@ function cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, varargi
 % This function was written on 2024_08_13 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 
-% IVSG template: function v1.0 (2026-11-29)
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 % 
@@ -71,21 +89,49 @@ function cornersXYZ = fcn_plotRoad_calcRectangleXYZ(centerPointXYZ, LWH, varargi
 %   % W012, D021)
 % - Added the debug exit print ("ENDING function"), which template v1.0
 %   % has and this function lacked
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025, D028, D029, D030):
+%   % * Inputs are declared in an arguments block; FigNum= is a new
+%   %   Name=Value option, and figNum as the 5th input still works
+%   % * Input checks use MATLAB's own functions, each error with its own
+%   %   ID (plotRoad:calcRectangleXYZ:...), in place of
+%   %   fcn_DebugTools_checkInputsToFunctions: much faster
+%   % * Every plotting call is given the figure or axes handle
+%   % * No change to the result or to what is plotted
 
 % TO-DO:
-% 
+%
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
 
 
+% Declare the inputs. This block only names the inputs and sets their
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call. The real input checks are in the gated section below.
+arguments
+    centerPointXYZ
+    LWH
+    yawAngle = []           % Yaw in radians; [] for the default, 0
+    centerOffsetLWH = []    % Offset of the center; [] for the default, none
+    figNum = []             % Older form of FigNum, kept for existing calls
+    options.FigNum = []     % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% Use the figure number from whichever form was given
+if ~isempty(options.FigNum)
+    if ~isempty(figNum)
+        error('plotRoad:calcRectangleXYZ:figNumTwice', ...
+            'Give the figure number either as the 5th input or as FigNum=, not both.');
+    end
+    figNum = options.FigNum;
+end
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 5; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number is given
+% as -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin== MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -123,46 +169,39 @@ end
 
 if 0 == flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
+        % The number of inputs is checked by the arguments block above
 
-        % Check the XYdata input
-        fcn_DebugTools_checkInputsToFunctions(...
-            centerPointXYZ, '2or3column_of_numbers', [1 1]);
-
-        % Check the XYdata input
-        fcn_DebugTools_checkInputsToFunctions(...
-            LWH, '2or3column_of_numbers', [1 1]);
-
+        % Check the centerPointXYZ and LWH inputs: each one row of 2 or 3
+        % numbers, with no NaN. The checks are MATLAB's own, written out
+        % here: much faster than a general checking function, and no
+        % library is needed (function template v1.2)
+        if ~isnumeric(centerPointXYZ) || ~ismatrix(centerPointXYZ) || size(centerPointXYZ,1)~=1 ...
+                || ~any(size(centerPointXYZ,2)==[2 3]) || any(isnan(centerPointXYZ))
+            error('plotRoad:calcRectangleXYZ:badCenterPointXYZ', ...
+                'centerPointXYZ must be a 1 x 2 [X Y] or 1 x 3 [X Y Z] vector of numbers, with no NaN.');
+        end
+        if ~isnumeric(LWH) || ~ismatrix(LWH) || size(LWH,1)~=1 ...
+                || ~any(size(LWH,2)==[2 3]) || any(isnan(LWH))
+            error('plotRoad:calcRectangleXYZ:badLWH', ...
+                'LWH must be a 1 x 2 [Length Width] or 1 x 3 [Length Width Height] vector of numbers, with no NaN.');
+        end
     end
 end
 
 % Check to see if user specifies yawAngle?
-yawAngle = 0; % default
-if 3 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        yawAngle = temp;
-    end
+if isempty(yawAngle)
+    yawAngle = 0; % default
 end
 
 % Check to see if user specifies centerOffsetLWH?
-centerOffsetLWH = 0*centerPointXYZ; % default
-if 4 <= nargin
-    temp = varargin{2};
-    if ~isempty(temp)
-        centerOffsetLWH = temp;
-    end
+if isempty(centerOffsetLWH)
+    centerOffsetLWH = 0*centerPointXYZ; % default
 end
 
 % Check to see if user specifies figNum?
 flag_do_plots = 0;
-if (0==flag_max_speed) && (5<= nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 
@@ -212,9 +251,10 @@ elseif 3==length(centerPointXYZ(1,:))
     rotated_rectangle = (initial_rectangle + centerOffsetLWH)*[cos(yawAngle) sin(yawAngle) 0; -sin(yawAngle) cos(yawAngle) 0; 0 0 1];
     cornersXYZ =  centerPointXYZ + rotated_rectangle;
 else
-    warning('on','backtrace');
-    warning('An unkown dimension detected for the centerPointXYZ - throwing an error.');
-    error('Unknown centerPointXYZ dimension. Expecting a 1x2 or 1x3 vector. ');
+    % Reached only in fast mode (FigNum=-1), where the input checks above
+    % are skipped
+    error('plotRoad:calcRectangleXYZ:badCenterPointXYZ', ...
+        'Unknown centerPointXYZ dimension. Expecting a 1x2 or 1x3 vector.');
 end
 
 %% Any debugging?
@@ -232,38 +272,46 @@ end
 % Plot rectangle in LLA
 if flag_do_plots == 1
     % check whether the figure already has data
-    temp_h = figure(figNum);
+    figHandle = figure(figNum);
     flag_rescale_axis = 0;
-    if isempty(get(temp_h,'Children'))
+    if isempty(get(figHandle,'Children'))
         flag_rescale_axis = 1;
     end
 
-    hold on;
-    grid on;
-    axis equal
+    % Plot into the figure's current axes (so the plot adds to what is
+    % there, as before), or make axes if it has none. Every plotting call
+    % below is given this handle, so nothing can land in another figure
+    axesHandle = get(figHandle,'CurrentAxes');
+    if isempty(axesHandle)
+        axesHandle = axes('Parent',figHandle);
+    end
 
-    xlabel('X [m]');
-    ylabel('Y [m]');
+    hold(axesHandle,'on');
+    grid(axesHandle,'on');
+    axis(axesHandle,'equal');
+
+    xlabel(axesHandle,'X [m]');
+    ylabel(axesHandle,'Y [m]');
 
     % Do plot
     if 2==length(centerPointXYZ(1,:))
-        plot(cornersXYZ(:,1), cornersXYZ(:,2),'b.-');
+        plot(axesHandle,cornersXYZ(:,1), cornersXYZ(:,2),'b.-');
 
     elseif 3==length(centerPointXYZ(1,:))
-        plot3(cornersXYZ(:,1), cornersXYZ(:,2), cornersXYZ(:,3), 'b.-');
-        zlabel('Z [m]');
-        view(3);
+        plot3(axesHandle,cornersXYZ(:,1), cornersXYZ(:,2), cornersXYZ(:,3), 'b.-');
+        zlabel(axesHandle,'Z [m]');
+        view(axesHandle,3);
     end
 
 
     % Make axis slightly larger?
     if flag_rescale_axis
-        temp = axis;
+        temp = axis(axesHandle);
         %     temp = [min(points(:,1)) max(points(:,1)) min(points(:,2)) max(points(:,2))];
         axis_range_x = temp(2)-temp(1);
         axis_range_y = temp(4)-temp(3);
         percent_larger = 0.3;
-        axis([temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
+        axis(axesHandle,[temp(1)-percent_larger*axis_range_x, temp(2)+percent_larger*axis_range_x,  temp(3)-percent_larger*axis_range_y, temp(4)+percent_larger*axis_range_y]);
     end
 
 end

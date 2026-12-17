@@ -16,6 +16,13 @@
 % 2026_12_09 - S. Brennan, drafted with Claude
 % - Added TEST case 20005 (defaults into a figure with a plot, A21) and
 %   20006 (no figure opens when nothing is plotted, A19, A20)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10004 (the FigNum=
+%   % form), TEST cases 20007 (both forms give the same plot, in figures
+%   % 20007 and 20008), 20009 (both forms at once is an error), 20010
+%   % (each bad input gives its own error ID), and FAST case 80004
+%   % (FigNum=-1)
 
 % TO-DO:
 % 
@@ -175,6 +182,25 @@ for ith_handle = 1:length(h_plot)
     end
 end
 
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10004;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+% [Latitude Longitude Intensity] points
+LLIdata = [40.8643 -77.8311 0; 40.8644 -77.8309 0.5; 40.8645 -77.8307 1];
+
+% Test the function. LLIdata: the points with an intensity in the 3rd
+% column; []: the default plot style; 'turbo': the colormap; FigNum=figNum:
+% the figure to plot into ([] for no plot, -1 for fast mode)
+[h_plot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, [], 'turbo', FigNum=figNum);
+
+% Check results: lines, in this figure
+good_indicies = ~isnan(h_plot);
+assert(all(ishandle(h_plot(good_indicies))));
+assert(isequal(ancestor(h_plot(find(good_indicies,1)),'figure'), findall(groot,'Type','figure','Number',figNum)));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -455,6 +481,81 @@ assert(isempty(findall(groot,'Type','figure')));
 fcn_plotRoad_plotLLI(LLIdata, ('r'), ('hot'));
 assert(isempty(findall(groot,'Type','figure')));
 
+%% Test case: the FigNum= form and the older 4th-input form give the same plot
+
+figNum = 20007;
+titleString = sprintf('Test case: the FigNum= form and the 4th-input form give the same plot');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+figure(figNum+1); close(figNum+1);
+
+LLIdata = [40.8643 -77.8311 0; 40.8644 -77.8309 0.5; 40.8645 -77.8307 1];
+
+% Old form, then new form, each into its own figure
+[h_plotOld, indiciesOld] = fcn_plotRoad_plotLLI(LLIdata, 'b', 'hot', figNum);
+[h_plotNew, indiciesNew] = fcn_plotRoad_plotLLI(LLIdata, 'b', 'hot', FigNum=figNum+1);
+
+% Check results: the same points in each color, each in the figure asked
+% for. Figures are found by handle, not gcf (in hidden runs gcf can jump)
+assert(isequal(isnan(h_plotOld), isnan(h_plotNew)));
+assert(isequal(indiciesOld, indiciesNew));
+good_indicies = find(~isnan(h_plotOld));
+for ith_handle = good_indicies'
+    assert(isequal(ancestor(h_plotOld(ith_handle),'figure'), findall(groot,'Type','figure','Number',figNum)));
+    assert(isequal(ancestor(h_plotNew(ith_handle),'figure'), findall(groot,'Type','figure','Number',figNum+1)));
+    assert(isequal(get(h_plotOld(ith_handle),'LatitudeData'), get(h_plotNew(ith_handle),'LatitudeData')));
+    assert(isequal(get(h_plotOld(ith_handle),'Color'), get(h_plotNew(ith_handle),'Color')));
+end
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20009;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+LLIdata = [40.8643 -77.8311 0; 40.8644 -77.8309 0.5];
+errorID = '';
+try
+    fcn_plotRoad_plotLLI(LLIdata, [], [], figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:plotLLI:figNumTwice'));
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20010;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {[40.8643 -77.8311; 40.8644 -77.8309]},       'plotRoad:plotLLI:badLLIdata';     % two columns
+    {[40.8643 -77.8311 0 1]},                     'plotRoad:plotLLI:badLLIdata';     % four columns
+    {zeros(0,3)},                                 'plotRoad:plotLLI:badLLIdata';     % no rows
+    {'abc'},                                      'plotRoad:plotLLI:badLLIdata';     % not numbers
+    {[40.8643 -77.8311 0], {'b-'}},               'plotRoad:plotLLI:badPlotFormat';  % a cell array
+    {[40.8643 -77.8311 0], 'blue-line'},          'plotRoad:plotLLI:badPlotFormat';  % text longer than 4 characters
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_plotLLI(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -603,6 +704,21 @@ ylabel('Execution time (Milliseconds)')
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 close(figure(1))
+
+%% Basic example - NO FIGURE, FigNum=-1
+
+figNum = 80004;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+LLIdata = [40.8643 -77.8311 0; 40.8644 -77.8309 0.5; 40.8645 -77.8307 1];
+
+% Test the function
+[h_plot, ~] = fcn_plotRoad_plotLLI(LLIdata, [], [], FigNum=-1);
+
+% Nothing plotted, and no figure opened
+assert(all(isnan(h_plot)));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -19,6 +19,13 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added FAST cases 80001 (empty figNum) and 80002 (-1 gives the same
 %   outputs as normal mode); neither opens a figure (W009, X1)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10004 (the FigNum=
+%   % form), TEST cases 20008 (both forms give the same plot, in figures
+%   % 20008 and 20009), 20010 (both forms at once is an error), 20011
+%   % (each bad input gives its own error ID), and FAST case 80003
+%   % (FigNum=-1)
 
 % TO-DO:
 % 
@@ -179,6 +186,24 @@ assert(length(AllXData(1,:))==length(AllLatData(1,:)));
 
 % Are the dimensions of the ringColors correct?
 assert(isequal(size(ringColors),[Ncolors 3]));
+
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10004;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+% Test the function. [40.43073, -79.87261, 0]: the circle's center
+% [Latitude Longitude Altitude]; 500: the radius in meters; 'b': blue;
+% 'hot': a colormap, one ring per color; 8: at most 8 rings;
+% FigNum=figNum: the figure to plot into ([] for no plot, -1 for fast mode)
+h_geoplot = fcn_plotRoad_plotLLCircle([40.43073, -79.87261, 0], 500, 'b', 'hot', 8, FigNum=figNum);
+
+% Check results: 8 rings, in this figure
+assert(isequal(size(h_geoplot),[8 1]));
+assert(all(ishandle(h_geoplot(:))));
+assert(isequal(ancestor(h_geoplot(1),'figure'), findall(groot,'Type','figure','Number',figNum)));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -517,6 +542,82 @@ assert(~isempty(AllLatData));
 fcn_plotRoad_plotLLCircle(LLcenter, 1000, ([]), ('hot'), (16));
 assert(isempty(findall(groot,'Type','figure')));
 
+%% Test case: the FigNum= form and the older 6th-input form give the same plot
+
+figNum = 20008;
+titleString = sprintf('Test case: the FigNum= form and the 6th-input form give the same plot');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+figure(figNum+1); close(figNum+1);
+
+LLcenter = [40.43073, -79.87261, 0];
+
+% Old form, then new form, each into its own figure
+[h_geoplotOld, latOld, lonOld, ~, ~, colorsOld] = fcn_plotRoad_plotLLCircle(LLcenter, 800, [], 'winter', 6, figNum);
+[h_geoplotNew, latNew, lonNew, ~, ~, colorsNew] = fcn_plotRoad_plotLLCircle(LLcenter, 800, [], 'winter', 6, FigNum=figNum+1);
+
+% Check results: the same rings and colors, each in the figure asked for.
+% Figures are found by handle, not gcf (in hidden runs gcf can jump)
+assert(isequaln(latOld, latNew) && isequaln(lonOld, lonNew) && isequal(colorsOld, colorsNew));
+assert(isequal(size(h_geoplotOld), size(h_geoplotNew)));
+for ith_ring = 1:length(h_geoplotOld)
+    assert(isequal(ancestor(h_geoplotOld(ith_ring),'figure'), findall(groot,'Type','figure','Number',figNum)));
+    assert(isequal(ancestor(h_geoplotNew(ith_ring),'figure'), findall(groot,'Type','figure','Number',figNum+1)));
+    assert(isequal(get(h_geoplotOld(ith_ring),'Color'), get(h_geoplotNew(ith_ring),'Color')));
+end
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20010;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+errorID = '';
+try
+    fcn_plotRoad_plotLLCircle([40.43073, -79.87261, 0], 800, [], [], [], figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:plotLLCircle:figNumTwice'));
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20011;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+goodCenter = [40.43073, -79.87261, 0];
+badCases = {
+    {[40.43073, -79.87261], 800},               'plotRoad:plotLLCircle:badLLcenter';   % two columns
+    {[goodCenter; goodCenter], 800},            'plotRoad:plotLLCircle:badLLcenter';   % two rows
+    {[40.43073, NaN, 0], 800},                  'plotRoad:plotLLCircle:badLLcenter';   % a NaN
+    {'abc', 800},                               'plotRoad:plotLLCircle:badLLcenter';   % not numbers
+    {goodCenter, [800 900]},                    'plotRoad:plotLLCircle:badRadius';     % two values
+    {goodCenter, NaN},                          'plotRoad:plotLLCircle:badRadius';     % NaN
+    {goodCenter, '800'},                        'plotRoad:plotLLCircle:badRadius';     % text
+    {goodCenter, 800, {'b-'}},                  'plotRoad:plotLLCircle:badPlotFormat'; % a cell array
+    {goodCenter, 800, 'blue-line'},             'plotRoad:plotLLCircle:badPlotFormat'; % text longer than 4 characters
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_plotLLCircle(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -574,6 +675,23 @@ assert(isequaln(fastLon, normalLon));
 assert(isequaln(fastX, normalX));
 assert(isequaln(fastY, normalY));
 assert(isequal(fastColors, normalColors));
+
+%% Basic example - NO FIGURE, FigNum=-1 gives the same points
+
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+LLcenter = [40.43073, -79.87261, 0];
+radius = 1000;
+Nfigures = numel(findall(groot,'Type','figure'));
+
+[~, normalLat, normalLon] = fcn_plotRoad_plotLLCircle(LLcenter, radius, [], [], [16 90]);
+[~, fastLat,   fastLon]   = fcn_plotRoad_plotLLCircle(LLcenter, radius, [], [], [16 90], FigNum=-1);
+
+% No figure opened, and fast mode gave the same outputs
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+assert(isequaln(fastLat, normalLat) && isequaln(fastLon, normalLon));
 
 %% testing speed of function
 % Nothing to test - figure number is an argument
