@@ -75,6 +75,9 @@ function h_plot = fcn_plotRoad_plotTraceLL(LLdata, varargin)
 % - Added the "IVSG template: function v1.0" line, after a check of
 %   % its layout against function template v1.0 (template v1.6 move,
 %   % W012, D021)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Calls fcn_plotRoad_plotHeadTailLL in its new order, figNum last (W014)
 
 % TO-DO:
 % 
@@ -282,7 +285,7 @@ if ~isempty(LLdata_to_plot)
 
     % Plot headers and tailers?
     if flag_plot_headers_and_tailers
-        fcn_plotRoad_plotHeadTailLL(LLdata_to_plot, figNum, plotFormat);
+        fcn_plotRoad_plotHeadTailLL(LLdata_to_plot, plotFormat, figNum);
     end
 end
 end % Ends fcn_INTERNAL_plotData

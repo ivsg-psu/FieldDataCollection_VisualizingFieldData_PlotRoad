@@ -1,22 +1,26 @@
-function fcn_plotRoad_plotHeadTailXY(XYdata, figNum, varargin)
+function fcn_plotRoad_plotHeadTailXY(XYdata, varargin)
 %fcn_plotRoad_plotHeadTailXY    marks the start (head, green circle) and end (tail, red X) of XY data
-% 
+%
 % FORMAT:
 %
-%      fcn_plotRoad_plotHeadTailXY(XYdata, figNum, (plotFormat))
+%      fcn_plotRoad_plotHeadTailXY(XYdata, (plotFormat), (figNum))
 %
-% INPUTS:  
+%      The order used before 2026_12_17, with the figure number second,
+%      still works: fcn_plotRoad_plotHeadTailXY(XYdata, figNum, (plotFormat))
+%
+% INPUTS:
 %
 %      XYdata: an [Nx2+] vector data to plot where N is the number of
 %      points, and there are 2 or more columns. Each row of data
 %      corresponds to the [X Y] coordinate of the point to plot in the 1st
 %      and 2nd column.
-%      
-%      figNum: a figure number to plot results. If set to -1, skips any
-%      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed.
 %
 %      (OPTIONAL INPUTS)
+%
+%      figNum: a figure number to plot results. If empty or not given,
+%      nothing is plotted (the head and tail are only marks on a plot).
+%      If set to -1, skips any input checking or debugging, no figures
+%      will be generated, and sets up code to maximize speed.
 %
 %      plotFormat: one of the following:
 %      
@@ -79,6 +83,14 @@ function fcn_plotRoad_plotHeadTailXY(XYdata, figNum, varargin)
 % - Added the "IVSG template: function v1.0" line, after a check of
 %   % its layout against function template v1.0 (template v1.6 move,
 %   % W012, D021)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - figNum is now the last, optional input, as in every other PlotRoad
+%   % function: (XYdata, (plotFormat), (figNum)). The old order,
+%   % (XYdata, figNum, (plotFormat)), still works, so no caller has to
+%   % change: a figure number is one number or empty, and a plotFormat
+%   % is text, a [1x3] colour or a structure, so the two are told apart
+%   % (fcn_INTERNAL_sortOptionalInputs). Review A3, card W014.
 
 % TO-DO:
 % 
@@ -87,12 +99,16 @@ function fcn_plotRoad_plotHeadTailXY(XYdata, figNum, varargin)
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
+% Sort the optional inputs into figNum and plotFormat. Both orders work:
+% the new one, (plotFormat, figNum), and the one used before 2026_12_17,
+% (figNum, plotFormat).
+[figNum, plotFormatInput] = fcn_INTERNAL_sortOptionalInputs(varargin);
+
+% Check if flag_max_speed set. This occurs if figNum is given a number
+% of -1, which is not a valid figure number.
 MAX_NARGIN = 3; % The largest Number of argument inputs to the function
 flag_max_speed = 0;
-if (2<=nargin && isequal(figNum,-1)) % figNum is the 2nd input here
+if isequal(figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -135,7 +151,7 @@ end
 if 0==flag_max_speed
     if flag_check_inputs == 1
         % Are there the right number of inputs?
-        narginchk(2, MAX_NARGIN);
+        narginchk(1, MAX_NARGIN);
 
         % Check the XYdata input
         fcn_DebugTools_checkInputsToFunctions(...
@@ -154,26 +170,23 @@ plotFormat.LineStyle = '-';
 plotFormat.LineWidth = 3;
 
 % Check to see if user specifies plotFormat?
-if 3 <= nargin
-    input = varargin{1};
-    if ~isempty(input)
-        plotFormat = input;
-        if ischar(plotFormat) && length(plotFormat)<=4
-            formatting_type = 1;
-        elseif isnumeric(plotFormat)  % Numbers are a color style
-            formatting_type = 2;
-        elseif isstruct(plotFormat)  % Structures give properties
-            formatting_type = 3;
-        else
-            warning('on','backtrace');
-            warning('An unkown input format is detected - throwing an error.')
-            error('Unknown plotFormat input detected')
-        end
+if ~isempty(plotFormatInput)
+    plotFormat = plotFormatInput;
+    if ischar(plotFormat) && length(plotFormat)<=4
+        formatting_type = 1;
+    elseif isnumeric(plotFormat)  % Numbers are a color style
+        formatting_type = 2;
+    elseif isstruct(plotFormat)  % Structures give properties
+        formatting_type = 3;
+    else
+        warning('on','backtrace');
+        warning('An unkown input format is detected - throwing an error.')
+        error('Unknown plotFormat input detected')
     end
 end
 
-% Does user want to plot? figNum is the 2nd (required) input: empty means
-% no plot, and -1 means fast mode (no plot).
+% Does user want to plot? An empty or missing figNum means no plot, and
+% -1 means fast mode (no plot).
 flag_do_plots = 0;
 if (0==flag_max_speed) && ~isempty(figNum)
     flag_do_plots = 1;
@@ -300,6 +313,36 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_sortOptionalInputs
+function [figNum, plotFormatInput] = fcn_INTERNAL_sortOptionalInputs(optionalInputs)
+% Sorts the optional inputs into figNum and plotFormat, in either order:
+% the new (plotFormat, figNum) or the old (figNum, plotFormat). A figure
+% number is one number or empty; a plotFormat is text, a [1x3] colour or
+% a structure, so the two can always be told apart.
+figNum = [];
+plotFormatInput = [];
+isFigureNumber = @(x) isempty(x) || (isnumeric(x) && isscalar(x));
+if isscalar(optionalInputs)
+    if isFigureNumber(optionalInputs{1})
+        figNum = optionalInputs{1};          % (figNum) alone
+    else
+        plotFormatInput = optionalInputs{1}; % (plotFormat) alone
+    end
+elseif numel(optionalInputs)>=2
+    firstInput  = optionalInputs{1};
+    secondInput = optionalInputs{2};
+    if isnumeric(firstInput) && isscalar(firstInput)
+        figNum = firstInput;                 % old order: (figNum, plotFormat)
+        plotFormatInput = secondInput;
+    elseif isempty(firstInput) && ~isFigureNumber(secondInput)
+        plotFormatInput = secondInput;       % old order, with figNum empty
+    else
+        plotFormatInput = firstInput;        % new order: (plotFormat, figNum)
+        figNum = secondInput;
+    end
+end
+end % Ends fcn_INTERNAL_sortOptionalInputs
 
 
 

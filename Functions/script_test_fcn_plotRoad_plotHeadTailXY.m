@@ -13,6 +13,10 @@
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Added a test case with NaNs in the input data
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20004: figNum last (new order) draws the same 4 marks as figNum
+%   % second (old order); TEST 20006: no figNum plots nothing (W014)
 
 % TO-DO:
 % 
@@ -178,6 +182,58 @@ title(sprintf('Example %.0d: showing  color numbers',figNum), 'Interpreter','non
 
 % Check results
 assert(ishandle(h_plot));
+
+
+%% Test case: figNum last (new order) draws the same marks as figNum second (old order)
+
+figNum = 20004;
+titleString = sprintf('Test case: figNum last (new order) draws the same marks as figNum second (old order)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+time = linspace(0,10,100)';
+XYdata = [time sin(time)];
+plotFormat = 'b.-';
+
+% The call in the new order, as every other PlotRoad function takes it:
+fcn_plotRoad_plotHeadTailXY(XYdata, plotFormat, figNum);
+title(sprintf('Example %.0d: figNum last',figNum), 'Interpreter','none');
+
+% For automatic testing only: the old order, figNum second, into a second
+% figure, must draw the same number of marks
+numberNewOrder = numel(findobj(figHandle,'Type','line'));
+oldOrderFigNum = 20005;
+oldOrderFigHandle = figure(oldOrderFigNum); clf(oldOrderFigHandle);
+fcn_plotRoad_plotHeadTailXY(XYdata, oldOrderFigNum, plotFormat);
+numberOldOrder = numel(findobj(oldOrderFigHandle,'Type','line'));
+close(oldOrderFigHandle);
+
+% Check results: 4 marks (head point, tail point, head line, tail line)
+assert(isequal(numberNewOrder, 4), 'new order drew %.0f marks, expected 4', numberNewOrder);
+assert(isequal(numberOldOrder, numberNewOrder), 'old order drew %.0f marks, new order %.0f', numberOldOrder, numberNewOrder);
+
+% Make sure plot opened up: this case's figure has axes in it
+assert(~isempty(findobj(figHandle,'Type','axes')));
+
+%% Test case: Only XYdata, or only plotFormat, plots nothing
+
+figNum = 20006;
+titleString = sprintf('Test case: Only XYdata, or only plotFormat, plots nothing');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYdata = [time sin(time)];
+
+% For automatic testing only: no figure number means no plot, so no new
+% figure may open
+figuresBefore = numel(findall(groot,'Type','figure'));
+fcn_plotRoad_plotHeadTailXY(XYdata);
+fcn_plotRoad_plotHeadTailXY(XYdata, 'r.-');
+figuresAfter = numel(findall(groot,'Type','figure'));
+
+% Check results
+assert(isequal(figuresAfter, figuresBefore), 'a figure opened with no figNum');
 
 
 %% Fast Mode Tests

@@ -164,3 +164,9 @@ From the card sorter Claude made for it (12:39): "New card order: #1 plotHeadTai
 - The cards take this order, replacing Claude's order of 12:29. No card's status changed: #1 and #2 are still Someday until Sean says go.
 Why: Sean's own priorities.
 Affects: the priorities list in work_queue.md.
+
+## D027 · 2026-12-17 12:53 ET · Sean Brennan
+From the card editor Claude made for it (12:42), Sean's changes, word for word in the work queue's cards: W014 Someday to Now ("This is fast and very minor. Let's just finish it and move on."); W025 Someday to Next (match the newest template version; "We'll do a merge/release after this #2 card is done."); W021 Waiting to Next (taken on; it may grow into several map functions, each its own card and release, after the first "drive on a map" function); W026 and W024: "Need to send this to Templates agent now, if not already done."
+- W014 done the same turn as a both-form change (old argument order still works, KIT-D031), so no caller in another repo changes. W025 and W021 become cards #1 and #2; W021 starts after W025's release. The Templates requests were already sent (02:16, 04:12, 05:48); no Templates session was open to ring.
+Why: Sean's own priorities: PlotRoad in its best state, released, before the new map features.
+Affects: W014 (done), W025, W021, W026, W024.

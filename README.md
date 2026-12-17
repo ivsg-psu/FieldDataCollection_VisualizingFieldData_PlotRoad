@@ -457,7 +457,7 @@ marks the start (head, green circle) and end (tail, red X) of XY data
  **FORMAT:**
 
   ```Matlab
-    fcn_plotRoad_plotHeadTailXY(XYdata, figNum, (plotFormat))
+    fcn_plotRoad_plotHeadTailXY(XYdata, (plotFormat), (figNum))
   ```
 
 <pre align="center">
@@ -476,7 +476,7 @@ marks the start (head, green circle) and end (tail, red X) of LL data on a map
  **FORMAT:**
 
   ```Matlab
-    fcn_plotRoad_plotHeadTailLL(LLdata, figNum, (plotFormat))
+    fcn_plotRoad_plotHeadTailLL(LLdata, (plotFormat), (figNum))
   ```
 
 <pre align="center">
@@ -729,6 +729,7 @@ Releases are listed newest first. Each release is installed from GitHub.
 ### Next release (in progress, since 2026_12_17)
 
 * **The README is checked against the code by a test:** the new function fcn_plotRoad_checkReadme and its test script, which checks this README (a section and a matching FORMAT line for every function, every image present). It runs with the other tests and with the release check.
+* **plotHeadTailXY and plotHeadTailLL take the figure number last**, as every other function does: `(XYdata, (plotFormat), (figNum))`. The old order, figure number second, still works, so no existing call has to change. With no figure number, nothing is plotted.
 
 ### PlotRoad_v2026_12_17
 

@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q050 · S001 · W031 · D027 · T006 · B008 · L009 · R001
+Next IDs: Q050 · S001 · W031 · D028 · T006 · B008 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -17,65 +17,50 @@ Next IDs: Q050 · S001 · W031 · D027 · T006 · B008 · L009 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-17 12:41. Order is Sean's (12:41, from the card sorter: "New card order: #1 plotHeadTailXY/LL ... #2 The 20 older functions ... #3 ... VDClass ... #4 Demo 7 ..."; #5–#7 unchanged).*
+*As of: 2026-12-17 13:04. Order is Sean's (12:41, card sorter; D026); statuses and comments are Sean's (12:53, card editor; D027). Card W014 (was #1) is done.*
 
-### #1 plotHeadTailXY and plotHeadTailLL take the figure number last and optional, like every other function
-*Today the figure number is their required 2nd input. Changing that changes every caller, in this repo and in others. Sean ranked it first (2026-12-17 12:41).*
-- **Status:** Someday
+### #1 PlotRoad's 20 older functions follow the newest function template
+*They follow function template v1.0 (checked and marked 2026-12-17, Q041 B). Sean, 12:53: "Make sure we are matching to latest template version, which is no longer 1.2. Goal is to have PlotRoad at "best state" possible as we have some new features (next item) to add. We'll do a merge/release after this #2 card is done." Claude checked the Templates copy on this PC at 13:04: its newest function template is still v1.2 (2026-12-16; template release v1.6). The card starts by checking GitHub's Templates release, in case this copy is behind. Template v1.2 checks inputs with MATLAB's own functions instead of DebugTools' checker (much faster, and no library needed for checks), and v1.1 passes the figure and axes handles to every plotting call.*
+- **Status:** Next
 - **Goal:** G1
-- **What:** make figNum the last, optional input of the two head-and-tail functions.
-- **Why:** every other PlotRoad function works that way; the odd order caused bug A3 in the review.
-- **How:** list every caller in this and other repos first, then change all together.
-- **Then:** a release note under "What may break".
-- **Next by:** Sean
-- **Next:** Sean decides whether it is worth the caller changes.
-- **Sean's part:** Heavy: work across repos.
-- **Duration:** Claude 2 h, Sean 30 min
-- **Can start:** someday
-- **As of:** 2026-12-17 12:41
-- **ID:** W014
-
-### #2 PlotRoad's 20 older functions follow function template v1.2
-*They follow function template v1.0 (checked and marked 2026-12-17, Q041 B). Template v1.2 checks inputs with MATLAB's own functions instead of DebugTools' checker (much faster, and no library needed for checks), and v1.1 passes the figure and axes handles to every plotting call. Left out of the template migration on purpose: it changes the code of every function.*
-- **Status:** Someday
-- **Goal:** G1
-- **What:** bring each of the 20 functions to function template v1.2: native input checks with their own error IDs, handles on every plotting call, the version line set to v1.2, and tests for the new error IDs.
+- **What:** bring each of the 20 functions to the newest function template (v1.2 today): native input checks with their own error IDs, handles on every plotting call, the version line set, and tests for the new error IDs; then a merge and a release (Sean, 12:53).
 - **Why:** faster calls and no DebugTools needed for input checks; plots that can never land in another figure (two PlotRoad handle bugs came from that, matlab-ivsg-style MUST 11).
 - **How:** one function at a time with its test script, following the Templates repo's fcn_Templates_calculatePathLength.
-- **Then:** a release note under "What may break" if any error message changes.
-- **Next by:** Sean
-- **Next:** Sean decides when (and whether) to schedule it.
-- **Sean's part:** Light: decide when; review the first converted function.
+- **Then:** a release note under "What may break" if any error message changes; merge and release, before card #2's new features.
+- **Next by:** Claude
+- **Next:** Claude checks the newest Templates release, then converts one function and its test as the pattern for Sean to look at.
+- **Sean's part:** Light: review the first converted function; the merge and release.
 - **Duration:** Claude 6 h, Sean 30 min
-- **Can start:** someday
-- **As of:** 2026-12-17 12:41
+- **Can start:** now (next session)
+- **As of:** 2026-12-17 13:04
 - **ID:** W025
 
-### #3 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
+### #2 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
 *VDClass asked (request REQ_VDClass_W097, 2026-12-12) that PlotRoad take over the general part of its new function fcn_VD_plotDriveOnMap: a trace colored by a value with a panel below, a camera that follows a vehicle outline over a satellite map, saved as PNG or GIF, also hidden. The request reports that Sean chose this in VDClass (its Q145 A) and asks PlotRoad to confirm with Sean. Not urgent: VDClass uses its own copy until a PlotRoad release has it.*
-- **Status:** Waiting
+*Sean, 2026-12-17 12:53 (status Waiting to Next): "This may evolve into several functions. The one shared by VDClass is a good one. Other functions that would be nice would be: * an XY to LLA converter for vehicle body lines, so that when we plot a vehicle in geoplots, there's lines on the map that outline the vehicle correctly. This is tricky because LLA is not globally cartesian nor scale-preserving across large translations on Earth, so this conversion is just a local approximation. * A plotting toolset that allows fixed-magnification calls to geoplot using offline stored satellite libraries along a known travel route * A confirmation tool that compares different data sources - OSM, satellite, and field-measured data - to confirm a road centerline, lane location, etc. as shown on the map matches likely location. * A tool to extract image in geoplot of a driving area and use it to background - with correct scaling and position - the XY plot of the same area. And if this works, perhaps even two more subtools: ** use close-ups of the geoplot images to infer lane markings that can be used to place lane-lines correctly in the XY plots. As well, texturize the road surface of a travel road so that cracks/markings/etc. of XYZ road match, visually, the real road. ** use the geoplot images as a low-res overlay atop a low-res mesh of the environment, so that near-road features (hills, mountains) "look" right. (many of these functions will evolve over time, and thus this would be a significant feature addition to the toolset). NOTE: these functions would span multiple Cards, after we sort get the first "drive on a map" functionality added. Each Card would be a new release."*
+- **Status:** Next
 - **Goal:** request from VDClass
 - **What:** a new PlotRoad function (name and inputs PlotRoad's choice) with VDClass's general map drawing, without any VDClass dependency (vehicle sizes, reference line, credit text and units become plain inputs).
 - **Why:** the drawing is general road plotting, which belongs in PlotRoad; VDClass then keeps a short wrapper.
 - **How:** read VDClass's working copy and its test, port the general part as a new fcn_plotRoad_ function with its own test script, keep VDClass's colorbar fix (its bug B012: a colorbar beside geographic axes makes a moving map jump unless its position is fixed); ship it in a release.
-- **Then:** VDClass replaces its function with a call to PlotRoad's after the release; Claude writes Done in the receipt with the release name.
+- **Then:** VDClass replaces its function with a call to PlotRoad's after the release; Claude writes Done in the receipt with the release name. Then Sean's further map tools, each its own card and release (made after this first function lands).
 - **Next by:** Sean
-- **Next:** Sean confirms PlotRoad should take this on, and approves reading `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\repro_W097\` (not on this repo's approved-folder list; Claude has not opened it).
-- **Sean's part:** Light: one confirmation and one folder approval; later a look at the new function's pictures.
+- **Next:** after card #1's release: Sean approves reading `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\repro_W097\` (not on this repo's approved-folder list; Claude has not opened it). Sean's Next status counts as the confirmation that PlotRoad takes this on.
+- **Sean's part:** Light: one folder approval; later a look at the new function's pictures.
 - **Duration:** Claude 4 h, Sean 20 min
-- **Can start:** after Sean's confirmation
-- **Waits on:** Sean's confirmation and the folder approval.
-- **As of:** 2026-12-15 00:48
+- **Can start:** after card #1's release
+- **Waits on:** card #1 (release first, Sean 12:53) and the folder approval.
+- **As of:** 2026-12-17 13:04
 - **ID:** W021
 
-### #4 Demo 7 closes without hanging MATLAB, and the Play button never goes blank
+### #3 Demo 7 closes without hanging MATLAB, and the Play button never goes blank
 *Two on-screen bugs Sean found in T005b and confirmed in T005c (2026-12-17 06:09): B007, demo 7 hangs MATLAB at its end, and B006, the Play button turns blank white after a click (seen in demo 4). One fix each was tried and did not work; neither shows in Claude's hidden runs. Moved to someday so the branch could be merged (D024).*
 - **Status:** Someday
 - **Goal:** G2
 - **What:** find and fix the causes of B007 and B006 (details and what was tried: Bugs, B006 and B007).
 - **Why:** a demo that hangs MATLAB, or a main button that vanishes, is what a new student meets first.
 - **How:** both need a visible MATLAB: with Sean's OK, a run of demo 7 and demo 4 on screen with timing printed (which call blocks; whether the button's CData is still set when it shows white). A quick way round B007 meanwhile: `flagReplayOnMap = false` in demo 7 (the replay in meters), not yet tried on screen.
-- **Then:** the fixes go to Templates too (card #6).
+- **Then:** the fixes go to Templates too (card #5).
 - **Next by:** Sean
 - **Next:** Sean decides when to look at it, and whether Claude may run demos visibly on his screen for it.
 - **Sean's part:** Heavy: on-screen runs and reports.
@@ -84,7 +69,7 @@ Next IDs: Q050 · S001 · W031 · D027 · T006 · B008 · L009 · R001
 - **As of:** 2026-12-17 06:09
 - **ID:** W028
 
-### #5 DebugTools' release check stops warning about dependencies PlotRoad does not have
+### #4 DebugTools' release check stops warning about dependencies PlotRoad does not have
 *The release test (2026-12-17 06:38) warned about dependencies.json: it counted other repos' function prefixes found only in comments and revision histories, and said GPSClass is never called, though PlotRoad uses it through its class `GPS(...)`. A false alarm in DebugTools' check, not a PlotRoad problem. Request REQ_PlotRoad_W030 sent to DebugTools 2026-12-17 12:02 (Sean's Q049 A).*
 - **Status:** Blocked
 - **Goal:** G3
@@ -101,8 +86,8 @@ Next IDs: Q050 · S001 · W031 · D027 · T006 · B008 · L009 · R001
 - **As of:** 2026-12-17 12:05
 - **ID:** W030
 
-### #6 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
-*Sean found problems in the v1.6 demo tools (bugs B004, B005, B006, B007, 2026-12-17); PlotRoad fixed its copies. Requests sent to Templates: REQ_PlotRoad_W026 (04:12, Q045 A: labels, the menu's Close, placement) and REQ_PlotRoad_W027 (05:48: panel tiles, the Play button's redraw); W027 is tracked on this card too.*
+### #5 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
+*Sean found problems in the v1.6 demo tools (bugs B004, B005, B006, B007, 2026-12-17); PlotRoad fixed its copies. Requests sent to Templates: REQ_PlotRoad_W026 (04:12, Q045 A: labels, the menu's Close, placement) and REQ_PlotRoad_W027 (05:48: panel tiles, the Play button's redraw); W027 is tracked on this card too. Sean, 12:53: "Need to send this to Templates agent now, if not already done." Checked 13:04: both requests are in the Templates mailbox (sent), with no receipt yet; no Templates session was open to ring (Sean, 13:02: "Templates is closed"), so its next session start lists them.*
 - **Status:** Blocked
 - **Goal:** G3
 - **What:** Templates makes the same fixes in its demo menu, navigator, tests, demo rules and example demos, in a release.
@@ -118,8 +103,8 @@ Next IDs: Q050 · S001 · W031 · D027 · T006 · B008 · L009 · R001
 - **As of:** 2026-12-17 05:48
 - **ID:** W026
 
-### #7 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
-*PlotRoad's copy of the demo navigator deletes leftover map axes (geoaxes) between steps; the template's own copy deletes only Cartesian axes (Sean's Q033 A). Request REQ_PlotRoad_W024 sent to Templates 2026-12-17 02:16.*
+### #6 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
+*PlotRoad's copy of the demo navigator deletes leftover map axes (geoaxes) between steps; the template's own copy deletes only Cartesian axes (Sean's Q033 A). Request REQ_PlotRoad_W024 sent to Templates 2026-12-17 02:16. Sean, 12:53: "Need to send this to Templates agent now, if not already done." Checked 13:04: in the Templates mailbox, no receipt yet; its next session start lists it.*
 - **Status:** Blocked
 - **Goal:** G3
 - **What:** the Templates repo adds the same two-line change and test to `fcn_Templates_demoPanels`.
@@ -211,6 +196,7 @@ Next IDs: Q050 · S001 · W031 · D027 · T006 · B008 · L009 · R001
 
 ## Done (last two weeks)
 *Finished items, newest first.*
+- 2026-12-17 13:04 W014 (was card #1; Sean 12:53: "This is fast and very minor. Let's just finish it and move on.") plotHeadTailXY and plotHeadTailLL take figNum last, `(data, (plotFormat), (figNum))`; the old order still works (both-form, KIT-D031), so no caller in any repo has to change and no cross-repo search was needed. Callers here (plotTraceXY, plotTraceLL) and the README use the new order. TEST 20004/20006 (XY) and 20005/20007 (LL): both orders draw the same 4 marks; no figNum plots nothing. 6 affected test scripts pass hidden, README check included. On branch claude/2026-12-17-after-merge12, not merged.
 - 2026-12-17 12:37 W022 (was card #1; Sean's DONE EDITING 12:35) The review document lists A14–A21 and B003, each with its fix, test case and commit, and says where A1–A13 stand (all fixed except A3's interface change, W014, and A6's default plot, Q011). Taken from the commit messages of pull requests #5 and #8.
 - 2026-12-17 12:28 W020 (was card #1) The README check runs as a test in Functions: fcn_plotRoad_checkReadme and script_test_fcn_plotRoad_checkReadme, with the README fixes of 09:13 and the animation pause change (W029). Merged by Sean, pull request #12 (origin/main 4bad08c). Goal G2 met.
 - 2026-12-17 12:05 W029 (was card #2; Sean's Q049 A) The three animation test scripts pause only when MATLAB's desktop is open (`pause(0.02*usejava('desktop'))`, 39 lines), on branch claude/2026-12-17-after-release. Hidden, measured with claudeRun_W013_suiteTiming: animateHandlesDataSlide 62.9 to 32.8 s, animateHandlesOnOff 60.8 to 17.1 s, animatePlot 45.6 to 49.2 s (unchanged: its time is drawing frames and saving GIFs, not pauses); the whole suite about 3.9 to 3.0 min; every section passes. Not done: fewer frames in the TEST cases (animatePlot is now the slowest script). On Sean's desktop the pauses still run as before.
