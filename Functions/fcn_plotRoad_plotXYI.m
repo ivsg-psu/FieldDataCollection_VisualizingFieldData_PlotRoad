@@ -1,14 +1,20 @@
-function [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, varargin)
+function [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, plotFormatInput, colorMapStringOrMatrix, figNum, options)
 %fcn_plotRoad_plotXYI    plots XY data with intensiy color mapping
-% 
+%
 % FORMAT:
 %
+%      [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, (plotFormat), (colorMapStringOrMatrix), FigNum=(figNum))
+%
+%      The older form, with figNum as the 4th input, still works and gives
+%      the same result:
 %      [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, (plotFormat), (colorMapStringOrMatrix), (figNum))
+%      It is kept so that existing calls do not break (D029), and will be
+%      removed once no code uses it.
 %
-% INPUTS:  
+% INPUTS:
 %
-%      XYIdata: an [Nx3+] vector data to plot where N is the number
-%      of points, and there are 3 or more columns. Each row of data
+%      XYIdata: an [Nx3] matrix of data to plot, where N is the number of
+%      points. Each row of data
 %      correspond to the [X Y] coordinate of the point to plot in the 1st
 %      and 2nd column, and intensity in the 3rd column. If the intensity is
 %      not scaled between 0 and 1, then it is converted to 0 and 1 via the
@@ -37,9 +43,12 @@ function [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, varargin)
 %      colorMapStringOrMatrix: a string specifying the colormap for the plot, default is
 %      to use the current colormap
 %
-%      figNum: a figure number to plot results. If set to -1, skips any
-%      input checking or debugging, no figures will be generated, and sets
-%      up code to maximize speed.
+%      FigNum (Name=Value option; or figNum as the 4th input, the older
+%      form): a figure number to plot results. If empty ([], the
+%      default), nothing is plotted. If set to -1, skips any input
+%      checking or debugging, no figures will be generated, and sets up
+%      code to maximize speed. Give it in only one of the two forms:
+%      giving both is an error.
 %
 % OUTPUTS:
 %
@@ -49,9 +58,20 @@ function [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, varargin)
 %     indiciesInEachPlot: a cell array for each colormap entry listing
 %     which indicies were plotted in that color
 %
+% ERRORS (each with its own ID, so a test or a caller can tell them apart):
+%
+%      plotRoad:plotXYI:badXYIdata     XYIdata is not an [Nx3] numeric
+%                                      matrix
+%      plotRoad:plotXYI:badPlotFormat  plotFormat is not a format string,
+%                                      an RGB color or a structure
+%      plotRoad:plotXYI:figNumTwice    the figure number was given both as
+%                                      the 4th input and as FigNum=
+%
 % DEPENDENCIES:
 %
 %      fcn_plotRoad_plotXY
+%      fcn_DebugTools_extractPlotFormatFromString (when plotFormat is a
+%      format string)
 %
 % EXAMPLES:
 %
@@ -64,7 +84,7 @@ function [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, varargin)
 % This function was written on 2024_08_12 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
-% IVSG template: function v1.0 (2026-11-29)
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 % 
@@ -91,20 +111,55 @@ function [h_plot, indiciesInEachPlot] = fcn_plotRoad_plotXYI(XYIdata, varargin)
 % - Added the "IVSG template: function v1.0" line, after a check of
 %   % its layout against function template v1.0 (template v1.6 move,
 %   % W012, D021)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025, D028, D029, D030):
+%   % * Inputs are declared in an arguments block; FigNum= is a new
+%   %   Name=Value option, and figNum as the 4th input still works
+%   % * Input checks use MATLAB's own functions, each error with its own
+%   %   ID (plotRoad:plotXYI:...), in place of
+%   %   fcn_DebugTools_checkInputsToFunctions: much faster
+%   % * This function plots only through fcn_plotRoad_plotXY, which gives
+%   %   every plotting call its axes handle
+%   % * No change to what is plotted
+%   % * Header: XYIdata is [Nx3] (the check always required exactly 3
+%   %   columns; the header said 3 or more)
 
 % TO-DO:
-% 
+%
 % 2025_11_04 by Sean Brennan, sbrennan@psu.edu
 
 
+% Declare the inputs. This block only names the inputs and sets their
+% defaults: it has no class, size, or validator checks, so it adds little
+% time to each call. The real input checks are in the gated section below.
+% Only FigNum is a Name=Value option: other options would make old calls
+% with text inputs ambiguous, since MATLAB also accepts a shortened option
+% name; no format string or colormap name is the start of 'FigNum', so
+% FigNum cannot be confused with one (W025).
+arguments
+    XYIdata
+    plotFormatInput = []        % Plot style; [] for the default
+    colorMapStringOrMatrix = [] % Colormap name or matrix; [] for the default
+    figNum = []                 % Older form of FigNum, kept for existing calls
+    options.FigNum = []         % Figure to plot into; [] for no plot, -1 for fast mode
+end
+
+% Use the figure number from whichever form was given
+if ~isempty(options.FigNum)
+    if ~isempty(figNum)
+        error('plotRoad:plotXYI:figNumTwice', ...
+            'Give the figure number either as the 4th input or as FigNum=, not both.');
+    end
+    figNum = options.FigNum;
+end
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number is given
+% as -1, which is not a valid figure number.
 flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -146,61 +201,52 @@ end
 
 if 0==flag_max_speed
     if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
+        % The number of inputs is checked by the arguments block above
 
-        % Check the XYIdata input
-        fcn_DebugTools_checkInputsToFunctions(...
-            XYIdata, '3column_of_mixed');
-
-
+        % Check the XYIdata input: numbers in exactly 3 columns, at least
+        % one row. NaN is allowed. The checks are MATLAB's own, written
+        % out here: much faster than a general checking function, and no
+        % library is needed (function template v1.2)
+        if ~isnumeric(XYIdata) || ~ismatrix(XYIdata) || size(XYIdata,2)~=3 || size(XYIdata,1)<1
+            error('plotRoad:plotXYI:badXYIdata', ...
+                'XYIdata must be an N x 3 numeric matrix of [X Y Intensity] rows, with N of at least 1.');
+        end
     end
 end
 
 % Does user want to specify plotFormat?
 % plotFormat = 'k';
 plotFormat = [];
-if 2 <= nargin
-    input = varargin{1};
-    if ~isempty(input)
-        if ischar(input) && length(input)<=4
-            plotFormat = fcn_DebugTools_extractPlotFormatFromString(input,-1);
-        elseif isnumeric(input)  % Numbers are a color style
-            plotFormat.Color = input;
-        elseif isstruct(input)  % Structures give properties
-            plotFormat = input;
-        else
-            warning('on','backtrace');
-            warning('An unkown input plotFormat is detected - throwing an error.')
-            error('Unknown plotFormat input detected')
-        end
+if ~isempty(plotFormatInput)
+    if ischar(plotFormatInput) && length(plotFormatInput)<=4
+        plotFormat = fcn_DebugTools_extractPlotFormatFromString(plotFormatInput,-1);
+    elseif isnumeric(plotFormatInput)  % Numbers are a color style
+        plotFormat.Color = plotFormatInput;
+    elseif isstruct(plotFormatInput)  % Structures give properties
+        plotFormat = plotFormatInput;
+    else
+        error('plotRoad:plotXYI:badPlotFormat', ...
+            'plotFormat must be a format string of up to 4 characters (such as ''b-''), an RGB color [r g b], or a structure of line properties.');
     end
 end
 
 
 % Does user want to specify colorMapStringOrMatrixToUse?
 colorMapStringOrMatrixToUse = [];
-if (3<=nargin)
-    temp = varargin{2};
-    if ~isempty(temp)
-        colorMapStringOrMatrixToUse = temp;
-        if ischar(colorMapStringOrMatrixToUse) || isstring(colorMapStringOrMatrixToUse)
-            % Look up the colormap by its function name (hot, turbo, ...),
-            % 256 colors. colormap(name) is not used: it opens a figure
-            % even when nothing is plotted (A19).
-            colorMapStringOrMatrixToUse = feval(char(colorMapStringOrMatrixToUse), 256);
-        end
+if ~isempty(colorMapStringOrMatrix)
+    colorMapStringOrMatrixToUse = colorMapStringOrMatrix;
+    if ischar(colorMapStringOrMatrixToUse) || isstring(colorMapStringOrMatrixToUse)
+        % Look up the colormap by its function name (hot, turbo, ...),
+        % 256 colors. colormap(name) is not used: it opens a figure
+        % even when nothing is plotted (A19).
+        colorMapStringOrMatrixToUse = feval(char(colorMapStringOrMatrixToUse), 256);
     end
 end
 
 % Does user want to specify figNum?
 flag_do_plots = 0;
-if (0==flag_max_speed) &&  (MAX_NARGIN<=nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 

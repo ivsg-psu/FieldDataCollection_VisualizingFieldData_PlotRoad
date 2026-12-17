@@ -16,6 +16,14 @@
 %
 % 2026_12_09 - S. Brennan, drafted with Claude
 % - Added TEST case 20004: plotFormat given, figNum left out (bug A16)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10003 (the FigNum=
+%   % form), TEST cases 20005 (both forms give the same plot), 20006
+%   % (both forms at once is an error), 20007 (each bad input gives its own
+%   % error ID), 20008 (an old call with plotFormat 'p' still plots
+%   % pentagrams), and FAST case 80003 (FigNum=-1); the speed comparison
+%   % is now 80004
 
 % TO-DO:
 % 
@@ -80,6 +88,25 @@ title(sprintf('Example %.0d: showing basic plot string',figNum), 'Interpreter','
 
 % Check results
 assert(ishandle(h_plot));
+
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10003;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+time = linspace(0,10,100)';
+XYZdata = [time cos(time) sin(time)];
+
+% Test the function. XYZdata: the [X Y Z] points; 'g.-': green dots
+% joined by lines; FigNum=figNum: the figure to plot into ([] for no plot,
+% -1 for fast mode)
+h_plot = fcn_plotRoad_plotXYZ(XYZdata, 'g.-', FigNum=figNum);
+
+% Check results: a line, in this figure
+assert(ishandle(h_plot));
+assert(isequal(ancestor(h_plot,'figure'), findall(groot,'Type','figure','Number',figNum)));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -192,6 +219,96 @@ assert(isequal(h_plot,0));
 % Make sure no figure opened
 assert(isempty(findall(groot,'Type','figure')));
 
+%% Test case: the FigNum= form and the older 3rd-input form give the same plot
+
+figNum = 20005;
+titleString = sprintf('Test case: the FigNum= form and the 3rd-input form give the same plot');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYZdata = [time sin(time) cos(time)];
+
+% Old form, then new form, each into its own figure
+h_plotOld = fcn_plotRoad_plotXYZ(XYZdata, 'r.-', figNum);
+h_plotNew = fcn_plotRoad_plotXYZ(XYZdata, 'r.-', FigNum=figNum+1);
+
+% Check results: the same data and style, each in the figure asked for.
+% Figures are found by handle, not gcf (in hidden runs gcf can jump)
+assert(isequal(ancestor(h_plotOld,'figure'), findall(groot,'Type','figure','Number',figNum)));
+assert(isequal(ancestor(h_plotNew,'figure'), findall(groot,'Type','figure','Number',figNum+1)));
+assert(isequal(h_plotOld.XData, h_plotNew.XData) && isequal(h_plotOld.YData, h_plotNew.YData) ...
+    && isequal(h_plotOld.ZData, h_plotNew.ZData));
+assert(isequal(h_plotOld.Color, h_plotNew.Color) && strcmp(h_plotOld.Marker, h_plotNew.Marker) ...
+    && strcmp(h_plotOld.LineStyle, h_plotNew.LineStyle));
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20006;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+XYZdata = [0 0 0; 1 1 1];
+errorID = '';
+try
+    fcn_plotRoad_plotXYZ(XYZdata, 'b-', figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:plotXYZ:figNumTwice'));
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20007;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {[1 2; 3 4]},                   'plotRoad:plotXYZ:badXYZdata';     % two columns
+    {[1 2 3 4; 5 6 7 8]},           'plotRoad:plotXYZ:badXYZdata';     % four columns
+    {zeros(0,3)},                   'plotRoad:plotXYZ:badXYZdata';     % no rows
+    {'abc'},                        'plotRoad:plotXYZ:badXYZdata';     % not numbers
+    {[0 0 0; 1 1 1], {'b-'}},       'plotRoad:plotXYZ:badPlotFormat';  % a cell array
+    {[0 0 0; 1 1 1], 'blue-line'},  'plotRoad:plotXYZ:badPlotFormat';  % text longer than 4 characters
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_plotXYZ(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
+%% Test case: an older call with plotFormat 'p' still plots pentagrams
+% MATLAB accepts a shortened Name=Value option name, so if the function
+% had a PlotFormat= option, fcn_plotRoad_plotXYZ(XYZ, 'p', 5) would be
+% read as PlotFormat=5 and nothing would be plotted. This guards that only
+% FigNum= is an option (W025 probe, 2026-12-17).
+
+figNum = 20008;
+titleString = sprintf('Test case: an older call with plotFormat ''p'' still plots pentagrams');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+XYZdata = [0 0 0; 1 1 1; 2 0 1];
+h_plot = fcn_plotRoad_plotXYZ(XYZdata, 'p', figNum);
+
+assert(ishandle(h_plot));
+assert(strcmp(h_plot.Marker, 'pentagram'));
+assert(isequal(ancestor(h_plot,'figure'), findall(groot,'Type','figure','Number',figNum)));
+close all;
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -246,10 +363,25 @@ fcn_plotRoad_plotXYZ(XYZdata, (plotFormat), (-1));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+%% Basic example - NO FIGURE, FigNum=-1
+
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+time = linspace(0,10,100)';
+XYZdata = [time sin(time) cos(time)];
+
+% Test the function
+h_plot = fcn_plotRoad_plotXYZ(XYZdata, 'b-', FigNum=-1);
+
+% Nothing plotted, and no figure opened
+assert(isequal(h_plot,0));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
 
 %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
 
-figNum = 80003;
+figNum = 80004;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum); close(figNum);
 
