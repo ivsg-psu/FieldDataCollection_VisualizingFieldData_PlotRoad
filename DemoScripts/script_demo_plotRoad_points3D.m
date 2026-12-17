@@ -8,24 +8,45 @@
 % this repo's folders on the path), then either choose this demo from its
 % menu, or type:
 %       script_demo_plotRoad_points3D
+% To open it at a chosen panel (as its explanation file may ask), set
+% demoStartPanel first:
+%       demoStartPanel = 4; script_demo_plotRoad_points3D
 %
-% It shows its work in one figure, told in assertion-evidence style: each
-% step's title is one claim, and the figure shows the evidence for it. The
-% subtitle, the data used, stays the same throughout. It prints nothing to
-% the Command Window. The last step waits for a key press or a click in
-% the figure, then closes the figure. Each step is explained, with its
-% picture, in Documents/Documentation_PlotRoad_DemoPoints3D.md.
+% It shows its work as panels in one figure, played by
+% fcn_plotRoad_demoPanels: the text at the top narrates each panel, and
+% the buttons along the bottom go back and forward, pause, and change
+% speed. It prints nothing to the Command Window. It ends when the reader
+% presses Close (or q, or Escape) or closes the figure. Each panel is
+% explained in Documents/Documentation_PlotRoad_DemoExplanation_points3D.md.
 %
 % This script was written on 2026_12_10 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v1.0 (2026-12-06)
+% IVSG template: demo script v2.0 (2026-12-16)
 
 % REVISION HISTORY:
 %
 % 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write (W017, menu demo MD2), from the plotXYZ and plotXYZI
 %   % sections of script_demo_plotRoad
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.0 (template v1.6; PlotRoad W023, D018): the demo is a
+%   % list of panels played by fcn_plotRoad_demoPanels. Results are
+%   % computed first; each panel redraws the scene from scratch up to its
+%   % stage, so the reader can pause, step back and forward;
+%   % demoStartPanel opens it at a chosen panel. The helper functions
+%   % openDemoFigure, narrate, wrap and waitForUser are gone. A setup
+%   % panel shows the base station, the origin of every East, North and
+%   % Up value. The height colormap has 32 colors, not 256, so a panel
+%   % redraws quickly.
+% - Each panel's narration starts with its panel number as the
+%   % navigator counts it ("Panel 1 (goal):", "Panel 4:", "Panel 7
+%   % (summary):"), in place of Goal / Setup / Step k / Summary, which
+%   % did not match "Panel n of N" (Sean, T005; bug B004, D022)
+% - The summary (panel 7) shows panel 5's figure, the height colored,
+%   % since the demo is about the height; the trace number was an aside
+%   % (Sean, T005b, 2026-12-17)
 
 % TO-DO:
 %
@@ -34,22 +55,39 @@
 
 
 %% Settings for this demo
-% Seconds each step stays on screen (at least 2, so each can be read). Set
-% secondsPerStep before running this script to change it for one run.
-if ~exist('secondsPerStep','var')
-    secondsPerStep = 2;
-end
-verticalStretch = 50; % step 3: how many times the Up axis is stretched
+secondsPerStep = 3;   % how long each panel shows while playing
+verticalStretch = 50; % step 2 on: how many times the Up axis is stretched
 
 %% Check that this repo is set up
-if ~exist('fcn_plotRoad_plotXYZ','file') || ~exist('GPS','class')
+% Demo scripts use the repo's functions and the GPS class (GPSClass
+% library), so the path must be set first.
+if ~exist('fcn_plotRoad_plotXYZ','file') || ~exist('fcn_plotRoad_demoPanels','file') || ~exist('GPS','class')
     error('Run script_demo_plotRoad first, from the repo root: it puts this repo''s folders and libraries on the path.');
 end
 
-%% The data: surveyed lane-marking points, from LLA to ENU meters
-% Five traces, each [latitude longitude altitude] in degrees and meters.
-% The GPS class (from the GPSClass library) converts them to meters East,
-% North and Up of the Test Track base station.
+%% The goal, and the panel to start at
+% The menu sets demoMenuChoice just before it runs this script, so the
+% figure carries the option's number. A reader (or an explanation file)
+% may set demoStartPanel to open the demo at that panel.
+if exist('demoMenuChoice','var')
+    demoLabel = sprintf('Demo %s', demoMenuChoice);
+    clear demoMenuChoice
+else
+    demoLabel = 'Demo';
+end
+goalText = sprintf('%s: plot surveyed points in 3D, in meters East, North and Up', demoLabel);
+if exist('demoStartPanel','var')
+    startPanel = demoStartPanel;
+    clear demoStartPanel
+else
+    startPanel = 1;
+end
+
+%% The work: every result the panels show, computed first
+% The data: five traces of surveyed lane-marking points, each row
+% [latitude longitude altitude] in degrees and meters. The GPS class
+% converts them to meters East, North and Up of the Test Track base
+% station.
 dataFile = fullfile(pwd,'Data','ExampleLLAArrays.mat');
 if ~exist(dataFile,'file')
     error('Run this demo from the PlotRoad repo root: the file %s was not found.', dataFile);
@@ -64,81 +102,68 @@ for ith_trace = 1:numTraces
     thisLLA = traceLLA{ith_trace};
     traceENU{ith_trace} = gpsObject.WGSLLA2ENU(thisLLA(:,1), thisLLA(:,2), thisLLA(:,3));
 end
+
+% All the points in one array, and the number of the trace each is in
 allENU = cat(1, traceENU{:});
 traceNumber = repelem((1:numTraces)', cellfun(@(x) size(x,1), traceENU));
 numPoints = size(allENU,1);
 heightRange = [min(allENU(:,3)) max(allENU(:,3))];
 horizontalSpan = max(max(allENU(:,1:2),[],1) - min(allENU(:,1:2),[],1));
 
-%% The figure, named with the menu option
-if exist('demoMenuChoice','var')
-    demoLabel = sprintf('Demo %s', demoMenuChoice);
-    clear demoMenuChoice
-else
-    demoLabel = 'Demo';
-end
-goalText = 'Plotting points in 3D: ';
-setupText = sprintf('Data: %.0f lane-marking points in %.0f traces, surveyed at the Test Track, in meters East, North and Up of the base station', ...
-    numPoints, numTraces);
-axisLabels = {'East [m]', 'North [m]', 'Up [m]'};
-
-demoFigure = fcn_INTERNAL_openDemoFigure('script_demo_plotRoad_points3D', sprintf('%s: plotting points in 3D', demoLabel));
-figNum = demoFigure.Number;
-demoAxes = axes(demoFigure);
-hold(demoAxes,'on');
-grid(demoAxes,'on');
-view(demoAxes, 3);
-dataRange = [min(allENU,[],1); max(allENU,[],1)];
-dataMargin = 0.1*max(diff(dataRange,1,1), [1 1 0.5]);
-limitsENU = dataRange + [-1; 1]*dataMargin;
-
-%% Step 1: the goal
-fcn_INTERNAL_setView(demoAxes, limitsENU, 1);
-fcn_INTERNAL_narrate(demoAxes, [goalText 'surveyed points have a height as well as a position; ' ...
-    'plotRoad draws them in 3D, in meters'], setupText, secondsPerStep, axisLabels);
-
-%% Step 2: one call per trace draws each point at its East, North and Up
-h_traces = gobjects(numTraces,1);
-for ith_trace = 1:numTraces
-    h_traces(ith_trace) = fcn_plotRoad_plotXYZ(traceENU{ith_trace}, 'k.-', figNum);
-end
-fcn_INTERNAL_setView(demoAxes, limitsENU, 1);
-fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['fcn_plotRoad_plotXYZ(XYZ, ''k.-'', figNum) draws each ' ...
-    'point at its East, North and Up position: here, %.0f traces, one call each'], numTraces)], setupText, secondsPerStep, axisLabels);
-
-%% Step 3: stretching the Up axis shows the height change
-fcn_INTERNAL_setView(demoAxes, limitsENU, verticalStretch);
-fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['the height changes by %.1f m across %.0f m, too little ' ...
-    'to see at equal scale; stretching Up %.0f times shows it'], diff(heightRange), horizontalSpan, verticalStretch)], ...
-    setupText, secondsPerStep, axisLabels);
-
-%% Step 4: a fourth column, intensity, colors each point: here, its height
-set(h_traces, 'Visible', 'off');
-clear pointFormat
-pointFormat.Marker = '.';
-pointFormat.MarkerSize = 20;
-pointFormat.LineStyle = 'none';
-heightColorMap = turbo(256);
-h_height = fcn_plotRoad_plotXYZI([allENU allENU(:,3)], pointFormat, heightColorMap, figNum);
-fcn_INTERNAL_setView(demoAxes, limitsENU, verticalStretch);
-fcn_INTERNAL_showColorScale(demoAxes, heightColorMap, allENU(:,3), 'Up [m]');
-fcn_INTERNAL_narrate(demoAxes, [goalText 'fcn_plotRoad_plotXYZI([X Y Z I], format, colormap, figNum) ' ...
-    'adds a color per point: here, I is the height, so color repeats what the Up axis shows'], setupText, secondsPerStep, axisLabels);
-
-%% Step 5: the intensity can be any value: here, which trace each point is in
-set(h_height(isgraphics(h_height)), 'Visible', 'off');
+% The colormaps: one for the height, one color per trace for the trace
+% number. fcn_plotRoad_plotXYZI makes one plot per color used, so the
+% height map has 32 colors, not 256: each panel is redrawn from scratch.
+heightColorMap = turbo(32);
 traceColorMap = lines(numTraces);
-h_traceColors = fcn_plotRoad_plotXYZI([allENU traceNumber], pointFormat, traceColorMap, figNum);
-fcn_INTERNAL_setView(demoAxes, limitsENU, verticalStretch);
-fcn_INTERNAL_showColorScale(demoAxes, traceColorMap, traceNumber, 'Trace number');
-fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['I can be any value, not only the height: here, the ' ...
-    'number of the trace each point is in, with %.0f colors, one per trace'], numTraces)], setupText, secondsPerStep, axisLabels);
 
-%% Step 6: the summary, then wait for the user
-fcn_INTERNAL_narrate(demoAxes, [goalText 'plotXYZ draws East, North and Up; plotXYZI adds a color per ' ...
-    'point from any value; stretch the Up axis to see small height changes'], ...
-    'Press any key or click in this figure to end the demo and close the figure.', 0, axisLabels);
-fcn_INTERNAL_waitForUser(demoFigure);
+% Limits fixed, 10% larger than the data, so every panel has the same
+% view. East and North include the base station. Up does not: the points
+% are about 20 m above the base station, and with it in the box the 3 m
+% of height change would be lost in empty space. So the base station is
+% drawn on the floor of the box, and its legend entry says how far below
+% the lowest point it really is.
+dataRange = [min([allENU; 0 0 heightRange(1)],[],1); max([allENU; 0 0 heightRange(2)],[],1)];
+dataMargin = 0.1*max(diff(dataRange,1,1), [1 1 0.5]);
+
+% What the drawing function needs, in one structure
+sceneData.TraceENU = traceENU;
+sceneData.AllENU = allENU;
+sceneData.TraceNumber = traceNumber;
+sceneData.HeightColorMap = heightColorMap;
+sceneData.TraceColorMap = traceColorMap;
+sceneData.VerticalStretch = verticalStretch;
+sceneData.LimitsENU = dataRange + [-1; 1]*dataMargin;
+sceneData.BaseLabel = sprintf('The base station (0, 0), drawn on the floor: it is %.1f m below the lowest point', heightRange(1));
+
+%% The panels: one per step of the story
+% Each panel's drawing function draws the whole scene up to that panel
+% (its "stage"), from scratch, so any panel can be shown again.
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+panels = [ ...
+    fcn_INTERNAL_makePanel({'Panel 1 (goal): surveyed points have a height as well as a position; plotRoad draws them in 3D, in meters, one call per data set'}, ...
+    1, secondsPerStep, drawStage(1)); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 2 (setup): %.0f lane-marking points in %.0f traces, surveyed at the Test Track in latitude, longitude and altitude,', numPoints, numTraces); ...
+    sprintf('converted by the GPS class to meters East, North and Up of the base station (+, drawn on the floor of the box: it is %.0f m below the points).', heightRange(1))}, ...
+    1, secondsPerStep, drawStage(2)); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 3: fcn_plotRoad_plotXYZ(XYZ, ''k.-'', figNum) draws each point at its East, North and Up position: here, %.0f traces, one call each.', numTraces); ...
+    'At equal scale (1 m up drawn as long as 1 m across) the traces look flat.'}, ...
+    1, secondsPerStep, drawStage(3)); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 4: the height changes by %.1f m across %.0f m, too little to see at equal scale;', diff(heightRange), horizontalSpan); ...
+    sprintf('stretching the Up axis %.0f times (the axes'' DataAspectRatio) shows the rise and fall. Only the axes change.', verticalStretch)}, ...
+    1, secondsPerStep, drawStage(4)); ...
+    fcn_INTERNAL_makePanel({'Panel 5: fcn_plotRoad_plotXYZI([X Y Z I], format, colormap, figNum) adds a color per point, from a fourth column, I:'; ...
+    'here I is the height, so the color repeats what the Up axis shows (a check that the colors are right).'}, ...
+    1, secondsPerStep, drawStage(5)); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 6: I can be any value, not only the height: here, the number of the trace each point is in,'); ...
+    sprintf('with a colormap of %.0f colors, one per trace, so the surveyed pieces can be told apart.', numTraces)}, ...
+    1, secondsPerStep, drawStage(6)); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 7 (summary): plotXYZ draws East, North and Up; stretching the Up axis shows the %.1f m of height change; plotXYZI colors each point by its height.', diff(heightRange)); ...
+    'Notice: the color is any fourth column (panel 6 used the trace number); each call returns its plot handles, so the plot can be changed later (set(h, ...)).'; ...
+    ['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+    1, secondsPerStep, drawStage(5))];
+
+%% Play the panels
+fcn_plotRoad_demoPanels(panels, Goal=goalText, FigureTag='script_demo_plotRoad_points3D', StartPanel=startPanel);
 
 
 %% Functions follow
@@ -153,10 +178,87 @@ fcn_INTERNAL_waitForUser(demoFigure);
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+%% fcn_INTERNAL_makePanel
+function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)
+% One panel, with the fields fcn_plotRoad_demoPanels reads
+panel.Lines = lines;
+panel.Nsteps = numSteps;
+panel.Seconds = secondsPerStep;
+panel.DrawFcn = drawFunction;
+end % Ends fcn_INTERNAL_makePanel
+
+%% fcn_INTERNAL_drawScene
+function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, ~)
+% Draws the scene up to a stage into cleared axes: 1 the goal (empty 3D
+% axes), 2 the base station, 3 the traces in black (plotXYZ), 4 the same
+% with the Up axis stretched, 5 the points colored by height (plotXYZI),
+% 6 the points colored by trace number (plotXYZI).
+stepLines = {};
+demoFigure = ancestor(demoAxes, 'figure');
+% The plotRoad functions take a figure number and draw into that figure's
+% current axes, so the demo's axes are made current first
+set(demoFigure, 'CurrentAxes', demoAxes);
+figNum = demoFigure.Number;
+
+legendHandles = [];
+if stage >= 2
+    % The base station: the ENU origin, drawn on the floor of the box
+    % (it is below the box; see the limits in the work section)
+    h_base = plot3(demoAxes, 0, 0, sceneData.LimitsENU(1,3), 'k+', 'MarkerSize', 14, 'LineWidth', 2, 'DisplayName', sceneData.BaseLabel);
+    legendHandles = h_base;
+end
+if stage >= 3 && stage <= 4
+    % One call per trace, black dots joined by lines
+    h_traces = gobjects(numel(sceneData.TraceENU),1);
+    for ith_trace = 1:numel(sceneData.TraceENU)
+        h_traces(ith_trace) = fcn_plotRoad_plotXYZ(sceneData.TraceENU{ith_trace}, 'k.-', figNum);
+    end
+    set(h_traces(1), 'DisplayName', 'fcn\_plotRoad\_plotXYZ(XYZ, ''k.-'', figNum), one call per trace');
+    legendHandles = [legendHandles h_traces(1)];
+end
+if stage >= 5
+    % Each point colored by a fourth column: the height, or the trace number
+    pointFormat = struct('Marker', '.', 'MarkerSize', 20, 'LineStyle', 'none');
+    if stage == 5
+        fcn_plotRoad_plotXYZI([sceneData.AllENU sceneData.AllENU(:,3)], pointFormat, sceneData.HeightColorMap, figNum);
+        fcn_INTERNAL_showColorScale(demoAxes, sceneData.HeightColorMap, sceneData.AllENU(:,3), 'Up [m]', []);
+    else
+        fcn_plotRoad_plotXYZI([sceneData.AllENU sceneData.TraceNumber], pointFormat, sceneData.TraceColorMap, figNum);
+        numTraces = size(sceneData.TraceColorMap,1);
+        fcn_INTERNAL_showColorScale(demoAxes, sceneData.TraceColorMap, sceneData.TraceNumber, 'Trace number', 1:numTraces);
+    end
+else
+    % A hidden color bar holds its place, so the plot box keeps the same
+    % size in every panel and does not jump when the colors appear
+    colorBar = colorbar(demoAxes);
+    set(colorBar, 'Visible', 'off');
+end
+
+% The same view and labels in every panel (the plotRoad functions set
+% "axis equal", their own title and labels, and the view each time they
+% plot). From step 2 on, the Up axis is stretched.
+if stage >= 4
+    stretch = sceneData.VerticalStretch;
+else
+    stretch = 1;
+end
+grid(demoAxes, 'on');
+set(demoAxes, 'XLim', sceneData.LimitsENU(:,1)', 'YLim', sceneData.LimitsENU(:,2)', 'ZLim', sceneData.LimitsENU(:,3)');
+set(demoAxes, 'DataAspectRatio', [1 1 1/stretch]);
+view(demoAxes, [-35 30]);
+xlabel(demoAxes, 'East [m]');
+ylabel(demoAxes, 'North [m]');
+zlabel(demoAxes, 'Up [m]');
+if ~isempty(legendHandles)
+    legend(demoAxes, legendHandles); % fcn_plotRoad_demoPanels places it under the plot, centered
+end
+end % Ends fcn_INTERNAL_drawScene
+
 %% fcn_INTERNAL_baseStation
 function [baseLatitude, baseLongitude, baseAltitude] = fcn_INTERNAL_baseStation()
-% The Test Track base station (the ENU origin): the values the demo sets in
-% its MATLABFLAG_PLOTROAD_REFERENCE_... flags, or the library's defaults
+% The Test Track base station (the ENU origin): the values the main demo
+% sets in its MATLABFLAG_PLOTROAD_REFERENCE_... flags, or the library's
+% defaults
 baseLatitude = str2double(getenv('MATLABFLAG_PLOTROAD_REFERENCE_LATITUDE'));
 baseLongitude = str2double(getenv('MATLABFLAG_PLOTROAD_REFERENCE_LONGITUDE'));
 baseAltitude = str2double(getenv('MATLABFLAG_PLOTROAD_REFERENCE_ALTITUDE'));
@@ -167,93 +269,20 @@ if any(isnan([baseLatitude baseLongitude baseAltitude]))
 end
 end % Ends fcn_INTERNAL_baseStation
 
-%% fcn_INTERNAL_setView
-function fcn_INTERNAL_setView(demoAxes, limitsENU, verticalStretch)
-% The same view in every step. plotXYZ sets "axis equal" each time it
-% plots, so the limits and the vertical stretch are put back afterward.
-set(demoAxes, 'XLim', limitsENU(:,1)', 'YLim', limitsENU(:,2)', 'ZLim', limitsENU(:,3)');
-set(demoAxes, 'DataAspectRatio', [1 1 1/verticalStretch]);
-view(demoAxes, [-35 30]);
-end % Ends fcn_INTERNAL_setView
-
-%% fcn_INTERNAL_openDemoFigure
-function demoFigure = fcn_INTERNAL_openDemoFigure(figureTag, figureName)
-% One figure per demo: reuse this demo's figure if it is still open
-% (copied as is from the Templates repo's demo scripts)
-demoFigure = findobj(groot, 'Type', 'figure', 'Tag', figureTag);
-if isempty(demoFigure)
-    demoFigure = figure('Tag', figureTag);
-else
-    demoFigure = demoFigure(1);
-    clf(demoFigure);
-    if strcmp(demoFigure.Visible, 'on')
-        figure(demoFigure); % bring it to the front
-    end
-end
-set(demoFigure, 'Name', figureName, 'NumberTitle', 'off');
-end % Ends fcn_INTERNAL_openDemoFigure
-
-%% fcn_INTERNAL_narrate
-function fcn_INTERNAL_narrate(demoAxes, assertionText, subtitleText, secondsToShow, axisLabels)
-% The step's claim (the assertion) is the title; the subtitle stays the
-% same. The plotRoad functions set their own title and axis labels each
-% time they plot, so this puts them back after every step. Then a pause,
-% so the step can be read before the next one changes the figure.
-title(demoAxes, fcn_INTERNAL_wrap(assertionText, 90), 'Interpreter', 'none');
-subtitle(demoAxes, subtitleText, 'Interpreter', 'none');
-xlabel(demoAxes, axisLabels{1});
-ylabel(demoAxes, axisLabels{2});
-zlabel(demoAxes, axisLabels{3});
-drawnow;
-pause(secondsToShow);
-end % Ends fcn_INTERNAL_narrate
-
-%% fcn_INTERNAL_wrap
-function wrappedLines = fcn_INTERNAL_wrap(longText, maxCharacters)
-% Splits text into lines of at most maxCharacters, at spaces
-words = strsplit(longText, ' ');
-wrappedLines = words(1);
-for ith_word = 2:numel(words)
-    candidate = [wrappedLines{end} ' ' words{ith_word}];
-    if length(candidate) <= maxCharacters
-        wrappedLines{end} = candidate;
-    else
-        wrappedLines{end+1} = words{ith_word}; %#ok<AGROW>
-    end
-end
-end % Ends fcn_INTERNAL_wrap
-
 %% fcn_INTERNAL_showColorScale
-function fcn_INTERNAL_showColorScale(demoAxes, colorMapMatrix, intensityValues, labelText)
+function fcn_INTERNAL_showColorScale(demoAxes, colorMapMatrix, intensityValues, labelText, tickValues)
 % A color bar that matches the colors the plotRoad I-functions used, from
 % the smallest intensity to the largest. They round each point to the
 % NEAREST color, so the first and last colors cover half-width bands: the
 % bar shows them half as wide, by listing every middle color twice.
+% tickValues, if not empty, sets the bar's tick marks (the trace numbers).
 numColors = size(colorMapMatrix,1);
 bandIndices = [1, repelem(2:numColors-1, 2), numColors];
 set(demoAxes, 'Colormap', colorMapMatrix(bandIndices,:));
 clim(demoAxes, [min(intensityValues) max(intensityValues)]);
 colorBar = colorbar(demoAxes);
 colorBar.Label.String = labelText;
+if ~isempty(tickValues)
+    colorBar.Ticks = tickValues;
+end
 end % Ends fcn_INTERNAL_showColorScale
-
-%% fcn_INTERNAL_waitForUser
-function fcn_INTERNAL_waitForUser(demoFigure)
-% Keeps the result on screen until a key press in the figure or a click,
-% then closes the figure (B002, Q016 A). Closing the figure also ends the
-% wait. With no one to press a key (matlab -batch, or a hidden figure),
-% waits 5 s instead and leaves the figure open, so a test can check it.
-if batchStartupOptionUsed || strcmp(demoFigure.Visible, 'off')
-    pause(5);
-    return
-end
-set(groot, 'CurrentFigure', demoFigure); % waitforbuttonpress watches this figure
-try
-    waitforbuttonpress;
-catch
-    % The figure was closed: that also ends the demo
-end
-if ishghandle(demoFigure)
-    close(demoFigure);
-end
-end % Ends fcn_INTERNAL_waitForUser

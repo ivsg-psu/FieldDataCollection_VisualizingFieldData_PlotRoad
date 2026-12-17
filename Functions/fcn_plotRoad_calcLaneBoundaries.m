@@ -47,6 +47,8 @@ function [leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoun
 % This function was written on 2024_08_16 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 % 
 % 2024_08_16 S. Brennan
@@ -65,6 +67,11 @@ function [leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoun
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Header: DEPENDENCIES no longer lists fcn_geometry_calcOrthogonalVector
 %   (not called since 2025_07_15); it lists the input checker (W011, H2)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 

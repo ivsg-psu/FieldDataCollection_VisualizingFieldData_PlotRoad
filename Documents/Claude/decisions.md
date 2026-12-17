@@ -99,3 +99,57 @@ Affects: W017, Documentation_PlotRoad_DemoTestTrackDrive.md.
 ## D016 · 2026-12-10 approx. 17:15 ET · Sean Brennan
 At 17:02: "For the demo maps, I'm wondering whether or not we want to show via another panel or even two the ability to relocate on different named zoom to regions. For example, having a bunch of subplots that show those different zoom in locations. by region name. ... Maybe we should prototype that image before committing to it." After Claude's prototype picture (Project_PlotRoad\scratch\W017_regionsPrototype.jpg), Q024 "A: tour, then the grid (Recommended)": menu demo 3's step 5 tours all 8 named regions of fcn_plotRoad_zoomToRegion on the one map (1 s each), and a new step 6 shows an overview with the 8 regions numbered beside one zoomed panel per region.  ← Q024
 Affects: W017, DemoScripts/script_demo_plotRoad_maps.m, Documentation_PlotRoad_DemoMaps.md, script_demo_plotRoad.m (menu line).
+
+## D017 · 2026-12-15 approx. 01:44 ET (answer time not read from a clock; recorded 01:45) · Sean Brennan
+- Q029 "A: Plain git (Recommended)": Claude runs git in PlotRoad with plain `git` (Git for Windows, on the PATH), as the kit's skill git-workflow §4 says since 2026-12-15; GitHub Desktop's own git.exe only where plain `git` is missing. **Supersedes D007.** GitHub Desktop still shows every branch and commit, so this does not go around it (the concern behind L002).  ← Q029, supersedes D007
+- Q028 "A: template-migration (Rec.)": the card edits of 2026-12-15 (W012's Next by, card W022, Q026, Q027) are the first commit on claude/2026-12-15-template-migration; the template migration (W012) follows on the same branch, one pull request.  ← Q028
+Why: recommended options; the skill and CLAUDE.md disagreed, and Sean chose the skill.
+Affects: CLAUDE.md (Conventions, Gotchas), CLAUDE.local.md (GitHub Desktop git line, now unused), every git command; W012.
+
+## D018 · 2026-12-17 approx. 01:52 ET (answers not timed; recorded 01:56) · Sean Brennan
+At 01:49: "Let's set up work tonight to fix demos, to run unattended. Please see the updated tool for demos for both the demo level implementation (play/pause/step/next panel) and for the demo menu itself. Let's shift over to this format as our first goal."
+- Q030: the tool is in the Templates repo, `C:\Users\snb10\Desktop\GitHubRepos\IVSG\Errata\MATLAB\Templates` (template v1.6, release Templates_2026_12_16; read-only, approved for every session by the kit's folder-access skill).  ← Q030
+- Q031 "A: Menu + all 7 demos": tonight's unattended run moves the menu and all seven demos to panel demos, with explanation files and pictures; T-steps for Sean in the morning.  ← Q031
+- Q032 "A: New #1, W012 next": the move is card #1 (W023); the template migration (W012) moves to #2, same branch.  ← Q032
+- Q033 "A: Fix copy + request": PlotRoad's copy of the navigator also clears map axes (geoaxes) tagged as tiles; the change is noted in its header and sent to Templates as a change request.  ← Q033
+- Q034 "A: Template names": each guide is renamed (git mv) to `Documentation_PlotRoad_DemoExplanation_<topic>.md` and rewritten in the template's form (panel table, one last-panel picture). **Supersedes the guide-naming part of D012.**  ← Q034
+- Q035 "A: Go": Claude runs the plan unattended; a demo the spike shows a problem with is stopped and recorded, not patched around.  ← Q035
+Why: recommended options throughout.
+Affects: W023, W012, T002, W017; DemoScripts/, script_demo_plotRoad.m, Functions/ (three new demo functions), Documents/ (guides), Images/.
+
+## D019 · 2026-12-17 02:52 ET · Sean Brennan
+- Q036 "A: Remove them": the 44 old step pictures of the menu demos (`Images/script_demo_plotRoad_<topic>_step<n>.png/.jpg`), unused since the panel demos' explanation files show one last-panel picture each, are removed with `git rm` in the same pull request.  ← Q036
+Why: recommended option; a search found no file that uses them.
+Affects: W023, Images/.
+
+## D020 · 2026-12-17 03:00 ET (answers at about 03:01; recorded 03:02) · Sean Brennan
+At 03:00: "Main points are fine. We may refine them later, but let's move on as they are clear now. New demo format looks fine. (Card #1)"
+- Q037: "Main points" means card #2 (T004), "...said whether each panel's point is plain": each panel's point is plain; may be refined later.  ← Q037
+- Q038 "A: Yes, T004 passed": Sean watched the panel demos on screen. T004 passes; W023 (card #1, the move to panel demos) and W017 (card #4, the demo-menu task) close. The choices Claude made unattended, listed under "Review now" in each explanation file (32-color maps, the hidden color bar, points3D's base station on the floor, zooms keeping the view's shape, the animation's frame count, the replay on the map, the maps grid's size, the grey traces legend), stand as built.  ← Q038
+Affects: W023, T004, W017; the seven Documents/Documentation_PlotRoad_DemoExplanation_<topic>.md.
+
+## D021 · 2026-12-17 approx. 03:16 ET (answers not timed; recorded 03:17) · Sean Brennan
+At 03:13 "Start W012 here", then, on Claude's survey and change list:
+- Q039 "A: Approve all": the template migration's change list CL1–CL12 as posted at 3:14 AM (bootstrap v1.6 block; dependencies.json with GPSClass; demo header with the release line and a new how-to paragraph; released history moved to the README; the switched-off data clean-up block removed; the v1.6 release-check block; both debug flags spelled out; settings sections; 21 test plot checks to the test script v1.2 form; Images/README_IMAGES.md; README dependencies and release notes; revision entries), then the full suite and one owner run.  ← Q039
+- Q040 "A: v1.6 (current)": PlotRoad moves to template v1.6 (Templates_2026_12_16), not v1.4; card W012 and goal G3 say v1.6.  ← Q040
+- Q041 "B: Add v1.0 lines": Claude checks each of the 20 older functions against function template v1.0 and adds "IVSG template: function v1.0 (2026-11-29)" where it holds; the move to function v1.2 (native input checks) is a later item.  ← Q041
+Also (03:13): Sean, not an agent, ran script_demo_plotRoad while testing the demo menu, and that run updated Installer/fcn_DebugTools_autoInstallRepos.m (Claude had guessed wrongly that an agent did).
+Affects: W012, G3, script_demo_plotRoad.m, dependencies.json, README.md, Images/README_IMAGES.md, three test scripts, the 20 older functions.
+
+## D022 · 2026-12-17 approx. 04:04 ET (answers not timed; recorded 04:05) · Sean Brennan
+At 03:43 "T005 failed"; at 03:51, with two screenshots: "It is in panel 6 of 7 of demo 2 The title is referring to step 4, which doesn't agree with the panel number. ... Suggests also avoiding the word step perhaps and use panel. Because the word of step is already reserved to step through the image ... Let's just use panels in the title so that there is direct correspondence between the navigation of the figure and the titling of the figure." (bug B004)
+- Q044 "A: Panel n (goal) ...": every panel's narration line starts with its panel number as the navigator counts it: "Panel 1 (goal):", "Panel 2 (setup):", "Panel n:", "Panel N (summary):". "Step" is used only for steps within a panel.  ← Q044
+- Q045 "A: Yes, send request": the same rule goes to the Templates repo as a change request (REQ_PlotRoad_W026).  ← Q045
+Affects: B004, T005, W026; the seven DemoScripts, their explanation files.
+
+## D023 · 2026-12-17 approx. 05:00 ET (answers not timed; recorded 05:48) · Sean Brennan
+T005b notes, 04:57: "The end of demo 2 would work much better as a summary by showing the elevation rather than trace number plot ... the main point of the plot is really the results of panel 5, and these should reappear in the summary of panel 7." "In Demo 3, the rings that show up in panel 5 should only be in panel 5". "In Demo 4, the play button becomes white if I click it" (bug B006). "In Demo 7, panel 7, the choice of colors is horrible. Suggest a dark blue that becomes increasingly grey, representing a signal whose strength is fading with distance ... I like how the road point colors match the signals' colors, so keep that." "The entire demo screen seems to lock at the end of Demo 7" (bug B007).
+- Q046 "A: Not sure; seen in 4": Claude adds a forced redraw of the Play button after each icon change (a guess at a repaint glitch); Sean watches for it in the retest.  ← Q046
+- Q047 "C: One map, reused": the navigator keeps a 'demoPanels_panelTile' between a panel's steps, so demo 7's replay makes its satellite map once and redraws only the dots.  ← Q047
+Affects: B006, B007, T005b; script_demo_plotRoad_points3D, _maps, _testTrackDrive; fcn_plotRoad_demoPanels and its test.
+
+## D024 · 2026-12-17 06:09 ET · Sean Brennan
+T005c, 06:09: "Demo 7 is still hanging up, and white button still not fixed. Suggest we move to someday item so we can wrap up."
+- Bugs B006 (the Play button turns blank white) and B007 (demo 7 hangs MATLAB at its end) stay open as a someday item (W028), with what was tried; the branch is merged without their fix. The rest of T005c was not reported as failing, so the owner test is closed as passed for the template migration.
+Why: the same fixes failed twice on screen; Claude cannot see either bug in a hidden run.
+Affects: B006, B007, W028, T005, W012 (ready to merge).

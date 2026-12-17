@@ -66,6 +66,8 @@ function fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydat
 % This function was written on 2024_08_19 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 % 
 % 2024_08_19 - Sean Brennan
@@ -85,6 +87,11 @@ function fcn_plotRoad_animateHandlesDataSlide(timeIndex, handleList, Xdata, Ydat
 % - Header: Xdata, Ydata are [Kx1] columns (the code slides rows, so only
 %   one column works; the check already said so) (A12); no output; name
 %   typo in the first line
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 

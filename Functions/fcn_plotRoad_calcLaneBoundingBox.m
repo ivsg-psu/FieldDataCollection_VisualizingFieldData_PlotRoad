@@ -41,6 +41,8 @@ function boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundar
 % This function was written on 2024_08_16 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 % 
 % 2024_08_16 S. Brennan
@@ -56,6 +58,11 @@ function boundingBoxPolyshape = fcn_plotRoad_calcLaneBoundingBox(leftLaneBoundar
 % - Input-count check now needs both boundaries: narginchk(2,...) (A2)
 % - Header: output is named boundingBoxPolyshape, as in the code; the
 %   dependency list names the functions actually called (H1)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 

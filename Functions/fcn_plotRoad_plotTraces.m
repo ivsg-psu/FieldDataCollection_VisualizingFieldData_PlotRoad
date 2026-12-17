@@ -67,6 +67,8 @@ function [LLA_trace, ENU_trace, STH_trace]  = fcn_plotRoad_plotTraces(...
 % This function was written on 2024_03_23 by V. Wagh
 % Questions or comments? vbw5054@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 % 
 % 2024_03_23 by V. Wagh
@@ -118,6 +120,11 @@ function [LLA_trace, ENU_trace, STH_trace]  = fcn_plotRoad_plotTraces(...
 %   %   % normal mode, not only in fast mode; one figure-number block
 %   %   % instead of two; fast mode tests nargin==3, not 12 (A7, A8)
 %   % * Comments: [1 0 1] is magenta (H8); function name case (H9)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 

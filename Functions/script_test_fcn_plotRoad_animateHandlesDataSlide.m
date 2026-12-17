@@ -22,6 +22,12 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Added FAST cases 80001 (empty figNum) and 80002 (-1 moves the handles
 %   exactly as normal mode does); neither opens a figure (W009, X1)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Each case keeps its figure's handle, and "Make sure plot opened up"
+%   % looks for axes (or map axes) in that figure, as the test script v1.2
+%   % of the IVSG template does, in place of checking gcf, which in hidden
+%   % runs can jump to an earlier figure (template v1.6 move, W012)
 
 % TO-DO:
 % 
@@ -56,7 +62,7 @@ fprintf(1,'Figure: 1XXXX: DEMO cases\n');
 figNum = 10001; 
 titleString = sprintf('DEMO case: Showing animation of simple points in XY');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 time = linspace(0,15,100)';
@@ -86,14 +92,14 @@ for timeIndex = 1:400
 end
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% DEMO case: Do an animation of line segments in XY
 
 figNum = 10002; 
 titleString = sprintf('DEMO case: Do an animation of line segments in XY');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 Npoints = 200;
@@ -133,7 +139,7 @@ for timeIndex = 1:406
 end
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -159,7 +165,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 figNum = 20001;
 titleString = sprintf('Test case: Points in XY with trail');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 Npoints = 200;
@@ -199,14 +205,14 @@ for timeIndex = 1:406
 end
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% Test case: geoplot XY with trail
 
 figNum = 20002;
 titleString = sprintf('Test case: geoplot XY with trail');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Fill in some dummy data (East curve from scenario 1_1)
@@ -291,7 +297,7 @@ for timeIndex = 1:40
 end
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 
 %% Test case: Plotting when input data contains NaNs
@@ -299,7 +305,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 20003;
 titleString = sprintf('Test case: Plotting when input data contains NaNs');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 Npoints = 200;
@@ -339,7 +345,7 @@ for timeIndex = 1:406
 end
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% Test case: animation stays in the handles' own figure
 % Bug A13 (review of 2026-12-08): with no figNum the function used gcf, and
@@ -349,7 +355,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 20004;
 titleString = sprintf('Test case: animation stays in the handles'' own figure');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 Npoints = 50;
@@ -401,7 +407,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 Npoints = 50;
@@ -432,7 +438,7 @@ close(figNum);
 
 figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 % Fill in data
 Npoints = 50;

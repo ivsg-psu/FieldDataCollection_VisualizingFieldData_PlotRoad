@@ -54,6 +54,8 @@ function h_plot = fcn_plotRoad_plotTraceXY(XYdata, varargin)
 % This function was written on 2023_08_14 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 % 
 % 2023_08_14 by Sean Brennan, sbrennan@psu.edu
@@ -72,6 +74,11 @@ function h_plot = fcn_plotRoad_plotTraceXY(XYdata, varargin)
 %   stop with an error at figure(-1) (B003)
 % - The default color's comment says magenta, which [1 0 1] is (was
 %   "cyan"; W011, as H8)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 

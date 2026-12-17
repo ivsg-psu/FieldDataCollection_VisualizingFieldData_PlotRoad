@@ -12,6 +12,12 @@
 % - Changed variable naming for consistency
 %    % * figNum to figNum
 %    % * zoom_level to zoomLevel
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Each case keeps its figure's handle, and "Make sure plot opened up"
+%   % looks for axes (or map axes) in that figure, as the test script v1.2
+%   % of the IVSG template does, in place of checking gcf, which in hidden
+%   % runs can jump to an earlier figure (template v1.6 move, W012)
 
 % TO-DO:
 % 
@@ -44,7 +50,7 @@ fprintf(1,'Figure: 1XXXX: DEMO cases\n');
 figNum = 10001; 
 titleString = sprintf('DEMO case: Zoom into BRIDGE region by using default settings');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Creates the plot with the focus on the test track, satellite view
@@ -61,14 +67,14 @@ title(sprintf('%s', titleString), 'Interpreter','none');
 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% DEMO case: Zoom into PENDULUM region by using default settings
 
 figNum = 10002; 
 titleString = sprintf('DEMO case: Zoom into PENDULUM region by using default settings');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Creates the plot with the focus on the test track, satellite view
@@ -85,7 +91,7 @@ title(sprintf('%s', titleString), 'Interpreter','none');
 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 
 %% DEMO case: Zoom into VEHICLE DURABILITY COURSE region 
@@ -93,7 +99,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 10003; 
 titleString = sprintf('DEMO case: Zoom into VEHICLE DURABILITY COURSE region');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Creates the plot with the focus on the test track, satellite view
@@ -110,7 +116,7 @@ title(sprintf('%s', titleString), 'Interpreter','none');
 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 
 %% DEMO case: Zoom into NOMINAL SITE region 
@@ -118,7 +124,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 10004; 
 titleString = sprintf('DEMO case: Zoom into NOMINAL SITE region');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Creates the plot with the focus on the test track, satellite view
@@ -135,14 +141,14 @@ title(sprintf('%s', titleString), 'Interpreter','none');
 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% DEMO case: Zoom into VEGETATION SITE ONE region 
 
 figNum = 10005; 
 titleString = sprintf('DEMO case: Zoom into VEGETATION SITE ONE region ');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Creates the plot with the focus on the test track, satellite view
@@ -159,14 +165,14 @@ title(sprintf('%s', titleString), 'Interpreter','none');
 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% DEMO case: Zoom into VEGETATION SITE TWO region
 
 figNum = 10006; 
 titleString = sprintf('DEMO case: Zoom into VEGETATION SITE TWO region');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Creates the plot with the focus on the test track, satellite view
@@ -183,14 +189,14 @@ title(sprintf('%s', titleString), 'Interpreter','none');
 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% DEMO case: Zoom into CRASH TEST COURSE region 
 
 figNum = 10007; 
 titleString = sprintf('DEMO case: Zoom into CRASH TEST COURSE region');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Creates the plot with the focus on the test track, satellite view
@@ -207,14 +213,14 @@ title(sprintf('%s', titleString), 'Interpreter','none');
 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% DEMO case: Zoom into VEHICLE HANDLING AREA region 
 
 figNum = 10008; 
 titleString = sprintf('DEMO case: Zoom into VEHICLE HANDLING AREA region');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Creates the plot with the focus on the test track, satellite view
@@ -231,7 +237,7 @@ title(sprintf('%s', titleString), 'Interpreter','none');
 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -257,7 +263,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 figNum = 20001;
 titleString = sprintf('Test case: Zoom into PENDULUM region by adjusting the zoom level (19) (Default = 21)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Fill in data
@@ -302,14 +308,14 @@ fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, (zoomLevel), (figNum))
 title(sprintf('%s', titleString), 'Interpreter','none');
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 %% Test case: zoomScenario and zoomRegion are not case senstive
 
 figNum = 20002;
 titleString = sprintf('Test case: zoomScenario and zoomRegion are not case senstive');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Fill in data
@@ -354,7 +360,7 @@ fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, (zoomLevel), (figNum))
 title(sprintf('%s', titleString), 'Interpreter','none');
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 
 %% Test case: zoomScenario and zoomRegion can have any number of spaces
@@ -362,7 +368,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 figNum = 20003;
 titleString = sprintf('Test case: zoomScenario and zoomRegion can have any number of spaces');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+figHandle = figure(figNum); clf(figHandle);
 
 
 % Fill in data
@@ -407,7 +413,7 @@ fcn_plotRoad_zoomToRegion(zoomScenario, zoomRegion, (zoomLevel), (figNum))
 title(sprintf('%s', titleString), 'Interpreter','none');
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
 
 
 %% Fast Mode Tests

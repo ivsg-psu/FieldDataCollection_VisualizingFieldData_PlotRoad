@@ -85,6 +85,8 @@ function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_
 % This function was written on 2023_09_04 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 % 
 % 2023_09_04 - Sean Brennan
@@ -101,6 +103,11 @@ function h_animatedPlot = fcn_plotRoad_animatePlot(plotTypeString, timeIndex, h_
 % - Header: the 3rd input and the output are named h_animatedPlot, as in
 %   the code (was handleList); DEPENDENCIES lists every function called
 %   (W011, H3)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 

@@ -8,19 +8,21 @@
 % this repo's folders on the path), then either choose this demo from its
 % menu, or type:
 %       script_demo_plotRoad_pointsXY
+% To open it at a chosen panel (as its explanation file may ask), set
+% demoStartPanel first:
+%       demoStartPanel = 4; script_demo_plotRoad_pointsXY
 %
-% It shows its work in one figure, told in assertion-evidence style: each
-% step's title is one claim, in a full sentence, and the figure shows the
-% evidence for it. The subtitle, the data used, stays the same throughout.
-% It prints nothing to the Command Window. The last step waits for a key
-% press or a click in the figure, then closes the figure (or for the
-% figure to be closed). Each step is explained, with its picture, in
-% Documents/Documentation_PlotRoad_DemoPointsXY.md.
+% It shows its work as panels in one figure, played by
+% fcn_plotRoad_demoPanels: the text at the top narrates each panel, and
+% the buttons along the bottom go back and forward, pause, and change
+% speed. It prints nothing to the Command Window. It ends when the reader
+% presses Close (or q, or Escape) or closes the figure. Each panel is
+% explained in Documents/Documentation_PlotRoad_DemoExplanation_pointsXY.md.
 %
 % This script was written on 2026_12_10 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v1.0 (2026-12-06)
+% IVSG template: demo script v2.0 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -30,6 +32,19 @@
 %   % assertion-evidence style of VDClass's demos
 %   % * A key press or a click at the end closes the figure (B002, Sean's
 %   %   % Q016 A, 2026-12-10); with no one at the keyboard it stays open
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.0 (template v1.6; PlotRoad W023, D018): the demo is a
+%   % list of panels played by fcn_plotRoad_demoPanels. Results are
+%   % computed first; each panel redraws the scene from scratch up to its
+%   % stage, so the reader can pause, step back and forward;
+%   % demoStartPanel opens it at a chosen panel. The helper functions
+%   % openDemoFigure, narrate, wrap and waitForUser are gone. A setup
+%   % panel shows the base station, the origin of every XY value.
+% - Each panel's narration starts with its panel number as the
+%   % navigator counts it ("Panel 1 (goal):", "Panel 4:", "Panel 7
+%   % (summary):"), in place of Goal / Setup / Step k / Summary, which
+%   % did not match "Panel n of N" (Sean, T005; bug B004, D022)
 
 % TO-DO:
 %
@@ -39,22 +54,37 @@
 
 
 %% Settings for this demo
-% Seconds each step stays on screen (at least 2, so each can be read). Set
-% secondsPerStep before running this script to change it for one run.
-if ~exist('secondsPerStep','var')
-    secondsPerStep = 2;
-end
-numberOfBands = 5; % colors kept by fcn_plotRoad_reduceColorMap in step 5
+secondsPerStep = 3;  % how long each panel shows while playing
+numberOfBands = 5;   % colors kept by fcn_plotRoad_reduceColorMap
 
 %% Check that this repo is set up
 % Demo scripts use the repo's functions, so the path must be set first.
-if ~exist('fcn_plotRoad_plotXY','file')
+if ~exist('fcn_plotRoad_plotXY','file') || ~exist('fcn_plotRoad_demoPanels','file')
     error('Run script_demo_plotRoad first, from the repo root: it puts this repo''s folders on the path.');
 end
 
-%% The data: the Test Track centerline, in meters East and North
-% ENU coordinates: meters East (X) and North (Y) of the Test Track base
-% station. Rows of NaN, if any, separate pieces of the line.
+%% The goal, and the panel to start at
+% The menu sets demoMenuChoice just before it runs this script, so the
+% figure carries the option's number. A reader (or an explanation file)
+% may set demoStartPanel to open the demo at that panel.
+if exist('demoMenuChoice','var')
+    demoLabel = sprintf('Demo %s', demoMenuChoice);
+    clear demoMenuChoice
+else
+    demoLabel = 'Demo';
+end
+goalText = sprintf('%s: plot road data in meters, one call per data set', demoLabel);
+if exist('demoStartPanel','var')
+    startPanel = demoStartPanel;
+    clear demoStartPanel
+else
+    startPanel = 1;
+end
+
+%% The work: every result the panels show, computed first
+% The data: the Test Track centerline, in ENU coordinates: meters East (X)
+% and North (Y) of the Test Track base station. Rows of NaN, if any,
+% separate pieces of the line.
 centerlineFile = fullfile(pwd,'Data','Centerline_OriginalTrackLane_InnerMarkerClusterCenterOfDoubleYellow.mat');
 if ~exist(centerlineFile,'file')
     error('Run this demo from the PlotRoad repo root: the file %s was not found.', centerlineFile);
@@ -63,92 +93,60 @@ loadedData = load(centerlineFile,'XY_data');
 centerlineXY = loadedData.XY_data(:,1:2);
 numPoints = sum(all(~isnan(centerlineXY),2));
 
-% The intensity used in steps 4 and 5: each point's distance from the base
-% station, which is the ENU origin (computed here, not measured)
+% The intensity: each point's distance from the base station, which is the
+% ENU origin (computed here, not measured)
 distanceFromBase = sqrt(sum(centerlineXY.^2,2));
 
-%% The figure, named with the menu option
-% The menu sets demoMenuChoice just before it runs this script, so the
-% figure carries the option's number.
-if exist('demoMenuChoice','var')
-    demoLabel = sprintf('Demo %s', demoMenuChoice);
-    clear demoMenuChoice
-else
-    demoLabel = 'Demo';
-end
-goalText = 'Plotting XY points: ';
-setupText = sprintf('Data: the Test Track centerline, %.0f points, in meters East and North of the base station', numPoints);
-
-demoFigure = fcn_INTERNAL_openDemoFigure('script_demo_plotRoad_pointsXY', sprintf('%s: plotting XY points', demoLabel));
-% The plotRoad functions take a figure number, and draw into its axes
-figNum = demoFigure.Number;
-demoAxes = axes(demoFigure);
-hold(demoAxes,'on');
-grid(demoAxes,'on');
-axis(demoAxes,'equal');
-% Limits fixed from the data, 10% larger, so every step has the same view
-dataRange = [min(centerlineXY,[],1); max(centerlineXY,[],1)];
-dataMargin = 0.1*diff(dataRange,1,1);
-xlim(demoAxes, dataRange(:,1)' + [-1 1]*dataMargin(1));
-ylim(demoAxes, dataRange(:,2)' + [-1 1]*dataMargin(2));
-
-%% Step 1: the goal
-fcn_INTERNAL_narrate(demoAxes, [goalText 'plotRoad draws road data, in meters, ' ...
-    'with one call per data set'], setupText, secondsPerStep);
-
-%% Step 2: one call draws every point
-% The second input is the format, here a string, as in plot()
-h_points = fcn_plotRoad_plotXY(centerlineXY, 'k.', figNum);
-set(h_points, 'DisplayName', 'fcn\_plotRoad\_plotXY(XY, ''k.'', figNum)');
-legend(demoAxes, h_points, 'Location', 'northwest');
-fcn_INTERNAL_narrate(demoAxes, [goalText 'one call, fcn_plotRoad_plotXY(XY, ''k.'', figNum), ' ...
-    'draws every point of the centerline'], setupText, secondsPerStep);
-
-%% Step 3: the format can be a structure of any line property
-% Here, a thick green line over the first quarter of the points
-clear plotFormat
-plotFormat.Color = [0 0.7 0];
-plotFormat.LineStyle = '-';
-plotFormat.LineWidth = 4;
-plotFormat.Marker = 'none';
-firstQuarter = 1:round(size(centerlineXY,1)/4);
-h_stretch = fcn_plotRoad_plotXY(centerlineXY(firstQuarter,:), plotFormat, figNum);
-set(h_stretch, 'DisplayName', 'the same call with a structure: Color, LineStyle, LineWidth, Marker');
-legend(demoAxes, [h_points h_stretch], 'Location', 'northwest');
-fcn_INTERNAL_narrate(demoAxes, [goalText 'the format can also be a color [R G B], or a ' ...
-    'structure of any line property: here, a thick green line on one stretch'], setupText, secondsPerStep);
-
-%% Step 4: a third column, intensity, colors each point
-% fcn_plotRoad_plotXYI takes [X Y I]: each point is colored by I, scaled
-% from its smallest value (first color) to its largest (last color)
-set([h_points h_stretch], 'Visible', 'off');
-legend(demoAxes, 'off');
-clear pointFormat
-pointFormat.Marker = '.';
-pointFormat.MarkerSize = 10;
-pointFormat.LineStyle = 'none';
-fullColorMap = turbo(256);
-h_intensity = fcn_plotRoad_plotXYI([centerlineXY distanceFromBase], pointFormat, fullColorMap, figNum);
-fcn_INTERNAL_showColorScale(demoAxes, fullColorMap, distanceFromBase);
-fcn_INTERNAL_narrate(demoAxes, [goalText 'fcn_plotRoad_plotXYI([X Y I], format, colormap, figNum) ' ...
-    'colors each point by a third column: here, its distance from the base station'], setupText, secondsPerStep);
-
-%% Step 5: fewer colors make bands that can be read at a glance
-% fcn_plotRoad_reduceColorMap keeps a few evenly spaced colors of a
-% colormap (the last input, -1, means: no plot of its own, fast mode)
+% The colormaps: a full one, and the same with only a few colors kept
+% (the last input, -1, means: no plot of its own, fast mode). plotXYI
+% makes one plot per color, so the full map has 32 colors, not 256: each
+% panel is redrawn from scratch, and 256 colors took about 7 s to draw
+% (measured 2026-12-17, hidden), 32 about 1 s.
+fullColorMap = turbo(32);
 reducedColorMap = fcn_plotRoad_reduceColorMap(fullColorMap, numberOfBands, -1);
-validHandles = h_intensity(~isnan(h_intensity));
-set(validHandles, 'Visible', 'off');
-h_bands = fcn_plotRoad_plotXYI([centerlineXY distanceFromBase], pointFormat, reducedColorMap, figNum);
-fcn_INTERNAL_showColorScale(demoAxes, reducedColorMap, distanceFromBase);
-fcn_INTERNAL_narrate(demoAxes, [goalText sprintf(['fcn_plotRoad_reduceColorMap(colormap, %.0f) keeps %.0f ' ...
-    'colors, so each band of distance can be read at a glance'], numberOfBands, numberOfBands)], setupText, secondsPerStep);
 
-%% Step 6: the summary, then wait for the user
-fcn_INTERNAL_narrate(demoAxes, [goalText 'plotXY sets the format, plotXYI adds a color per point, ' ...
-    'and reduceColorMap sets how many colors; each returns its plot handles, to change later'], ...
-    'Press any key or click in this figure to end the demo and close the figure.', 0);
-fcn_INTERNAL_waitForUser(demoFigure);
+% Limits fixed from the data and the base station, 10% larger, so every
+% panel has the same view
+dataRange = [min([centerlineXY; 0 0],[],1); max([centerlineXY; 0 0],[],1)];
+dataMargin = 0.1*diff(dataRange,1,1);
+
+% What the drawing function needs, in one structure
+sceneData.CenterlineXY = centerlineXY;
+sceneData.DistanceFromBase = distanceFromBase;
+sceneData.FullColorMap = fullColorMap;
+sceneData.ReducedColorMap = reducedColorMap;
+sceneData.XLimits = dataRange(:,1)' + [-1 1]*dataMargin(1);
+sceneData.YLimits = dataRange(:,2)' + [-1 1]*dataMargin(2);
+
+%% The panels: one per step of the story
+% Each panel's drawing function draws the whole scene up to that panel
+% (its "stage"), from scratch, so any panel can be shown again.
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+panels = [ ...
+    fcn_INTERNAL_makePanel({'Panel 1 (goal): draw road data, in meters, with one plotRoad call per data set, and color it by a value'}, ...
+    1, secondsPerStep, drawStage(1)); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 2 (setup): the Test Track centerline, %.0f points, in meters East (X) and North (Y) of the base station (+).', numPoints); ...
+    'The base station is the origin of every XY value in PlotRoad.'}, ...
+    1, secondsPerStep, drawStage(2)); ...
+    fcn_INTERNAL_makePanel({'Panel 3: one call, fcn_plotRoad_plotXY(XY, ''k.'', figNum), draws every point of the centerline.'; ...
+    'The second input is the format, a string as in plot().'}, ...
+    1, secondsPerStep, drawStage(3)); ...
+    fcn_INTERNAL_makePanel({'Panel 4: the format can also be a color [R G B], or a structure of any line property:'; ...
+    'here Color, LineStyle, LineWidth and Marker make a thick green line on the first quarter of the points.'}, ...
+    1, secondsPerStep, drawStage(4)); ...
+    fcn_INTERNAL_makePanel({'Panel 5: fcn_plotRoad_plotXYI([X Y I], format, colormap, figNum) colors each point by a third column, I:'; ...
+    'here, its distance from the base station, from the first color (nearest) to the last (farthest).'}, ...
+    1, secondsPerStep, drawStage(5)); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 6: fcn_plotRoad_reduceColorMap(colormap, %.0f) keeps %.0f evenly spaced colors,', numberOfBands, numberOfBands); ...
+    'so each band of distance can be read at a glance.'}, ...
+    1, secondsPerStep, drawStage(6)); ...
+    fcn_INTERNAL_makePanel({'Panel 7 (summary): plotXY sets the format, plotXYI adds a color per point, and reduceColorMap sets how many colors.'; ...
+    'Notice: each call returns its plot handles, so the plot can be changed later (set(h, ...)).'; ...
+    ['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+    1, secondsPerStep, drawStage(6))];
+
+%% Play the panels
+fcn_plotRoad_demoPanels(panels, Goal=goalText, FigureTag='script_demo_plotRoad_pointsXY', StartPanel=startPanel);
 
 
 %% Functions follow
@@ -163,51 +161,77 @@ fcn_INTERNAL_waitForUser(demoFigure);
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% fcn_INTERNAL_openDemoFigure
-function demoFigure = fcn_INTERNAL_openDemoFigure(figureTag, figureName)
-% One figure per demo: reuse this demo's figure if it is still open
-% (copied as is from the Templates repo's demo scripts)
-demoFigure = findobj(groot, 'Type', 'figure', 'Tag', figureTag);
-if isempty(demoFigure)
-    demoFigure = figure('Tag', figureTag);
-else
-    demoFigure = demoFigure(1);
-    clf(demoFigure);
-    if strcmp(demoFigure.Visible, 'on')
-        figure(demoFigure); % bring it to the front
-    end
-end
-set(demoFigure, 'Name', figureName, 'NumberTitle', 'off');
-end % Ends fcn_INTERNAL_openDemoFigure
+%% fcn_INTERNAL_makePanel
+function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)
+% One panel, with the fields fcn_plotRoad_demoPanels reads
+panel.Lines = lines;
+panel.Nsteps = numSteps;
+panel.Seconds = secondsPerStep;
+panel.DrawFcn = drawFunction;
+end % Ends fcn_INTERNAL_makePanel
 
-%% fcn_INTERNAL_narrate
-function fcn_INTERNAL_narrate(demoAxes, assertionText, subtitleText, secondsToShow)
-% The step's claim (the assertion) is the title; the subtitle stays the
-% same. The plotRoad functions set their own title and axis labels each
-% time they plot, so this puts all three back after every step. Then a
-% pause, so the step can be read before the next one changes the figure.
-title(demoAxes, fcn_INTERNAL_wrap(assertionText, 90), 'Interpreter', 'none');
-subtitle(demoAxes, subtitleText, 'Interpreter', 'none');
+%% fcn_INTERNAL_drawScene
+function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, ~)
+% Draws the scene up to a stage into cleared axes: 1 the goal (empty
+% axes), 2 the base station, 3 the points (plotXY), 4 a stretch with a
+% structure format, 5 the points colored by distance (plotXYI), 6 the same
+% with fewer colors (reduceColorMap).
+stepLines = {};
+demoFigure = ancestor(demoAxes, 'figure');
+% The plotRoad functions take a figure number and draw into that figure's
+% current axes, so the demo's axes are made current first
+set(demoFigure, 'CurrentAxes', demoAxes);
+figNum = demoFigure.Number;
+
+legendHandles = [];
+if stage >= 2
+    % The base station: the ENU origin
+    h_base = plot(demoAxes, 0, 0, 'k+', 'MarkerSize', 14, 'LineWidth', 2, 'DisplayName', 'The base station (0, 0)');
+    legendHandles = h_base;
+end
+if stage >= 3 && stage <= 4
+    % Every point, black dots: the format is a string, as in plot()
+    h_points = fcn_plotRoad_plotXY(sceneData.CenterlineXY, 'k.', figNum);
+    set(h_points, 'DisplayName', 'fcn\_plotRoad\_plotXY(XY, ''k.'', figNum)');
+    legendHandles = [legendHandles h_points];
+end
+if stage == 4
+    % A thick green line over the first quarter: the format is a structure
+    plotFormat = struct('Color', [0 0.7 0], 'LineStyle', '-', 'LineWidth', 4, 'Marker', 'none');
+    firstQuarter = 1:round(size(sceneData.CenterlineXY,1)/4);
+    h_stretch = fcn_plotRoad_plotXY(sceneData.CenterlineXY(firstQuarter,:), plotFormat, figNum);
+    set(h_stretch, 'DisplayName', 'the same call with a structure: Color, LineStyle, LineWidth, Marker');
+    legendHandles = [legendHandles h_stretch];
+end
+if stage >= 5
+    % Each point colored by its distance from the base station
+    pointFormat = struct('Marker', '.', 'MarkerSize', 10, 'LineStyle', 'none');
+    if stage == 5
+        colorMapMatrix = sceneData.FullColorMap;
+    else
+        colorMapMatrix = sceneData.ReducedColorMap;
+    end
+    fcn_plotRoad_plotXYI([sceneData.CenterlineXY sceneData.DistanceFromBase], pointFormat, colorMapMatrix, figNum);
+    fcn_INTERNAL_showColorScale(demoAxes, colorMapMatrix, sceneData.DistanceFromBase);
+else
+    % A hidden color bar holds its place, so the plot box keeps the same
+    % size in every panel and does not jump when the colors appear
+    colorBar = colorbar(demoAxes);
+    set(colorBar, 'Visible', 'off');
+end
+
+% The same view and labels in every panel (the plotRoad functions set
+% their own title and labels each time they plot)
+grid(demoAxes, 'on');
+axis(demoAxes, 'equal');
+xlim(demoAxes, sceneData.XLimits);
+ylim(demoAxes, sceneData.YLimits);
 xlabel(demoAxes, 'East of the base station [m]');
 ylabel(demoAxes, 'North of the base station [m]');
-drawnow;
-pause(secondsToShow);
-end % Ends fcn_INTERNAL_narrate
-
-%% fcn_INTERNAL_wrap
-function wrappedLines = fcn_INTERNAL_wrap(longText, maxCharacters)
-% Splits text into lines of at most maxCharacters, at spaces
-words = strsplit(longText, ' ');
-wrappedLines = words(1);
-for ith_word = 2:numel(words)
-    candidate = [wrappedLines{end} ' ' words{ith_word}];
-    if length(candidate) <= maxCharacters
-        wrappedLines{end} = candidate;
-    else
-        wrappedLines{end+1} = words{ith_word}; %#ok<AGROW>
-    end
+if ~isempty(legendHandles)
+    legend(demoAxes, legendHandles); % fcn_plotRoad_demoPanels places it under the plot, centered
 end
-end % Ends fcn_INTERNAL_wrap
+end % Ends fcn_INTERNAL_drawScene
 
 %% fcn_INTERNAL_showColorScale
 function fcn_INTERNAL_showColorScale(demoAxes, colorMapMatrix, intensityValues)
@@ -222,26 +246,3 @@ clim(demoAxes, [min(intensityValues) max(intensityValues)]);
 colorBar = colorbar(demoAxes);
 colorBar.Label.String = 'Distance from the base station [m]';
 end % Ends fcn_INTERNAL_showColorScale
-
-%% fcn_INTERNAL_waitForUser
-function fcn_INTERNAL_waitForUser(demoFigure)
-% Keeps the result on screen until a key press in the figure or a click,
-% then closes the figure (B002, Sean's Q016 A, 2026-12-10: the Templates
-% version left it open, which read as the key press not working). Closing
-% the figure also ends the wait. With no one to press a key (matlab
-% -batch, or a hidden figure), waits 5 s instead and leaves the figure
-% open, so a test can check it.
-if batchStartupOptionUsed || strcmp(demoFigure.Visible, 'off')
-    pause(5);
-    return
-end
-set(groot, 'CurrentFigure', demoFigure); % waitforbuttonpress watches this figure
-try
-    waitforbuttonpress;
-catch
-    % The figure was closed: that also ends the demo
-end
-if ishghandle(demoFigure)
-    close(demoFigure);
-end
-end % Ends fcn_INTERNAL_waitForUser

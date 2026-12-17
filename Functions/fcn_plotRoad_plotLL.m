@@ -49,6 +49,8 @@ function h_geoplot = fcn_plotRoad_plotLL(varargin)
 % This function was written on 2024_08_13 by S. Brennan
 % Questions or comments? snb10@psu.edu
 
+% IVSG template: function v1.0 (2026-11-29)
+
 % REVISION HISTORY:
 % 
 % 2024_08_13 by S. Brennan
@@ -70,6 +72,11 @@ function h_geoplot = fcn_plotRoad_plotLL(varargin)
 % - Fast mode (figNum = -1) plots nothing and opens no figure; before, it
 %   cleared figNum and opened a new figure to plot in (A9)
 % - set(...,'MapCenter') names the map axes instead of gca (MUST 11, M1)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the "IVSG template: function v1.0" line, after a check of
+%   % its layout against function template v1.0 (template v1.6 move,
+%   % W012, D021)
 
 % TO-DO:
 % 

@@ -120,7 +120,7 @@ This repository was created to better visualize and plot the location and time d
 
 3. Run the main script in the root of the folder, script_demo_plotRoad.m. The first time it runs, it downloads the latest release of each required library from GitHub, unzips each into its own folder under ./Utilities, and adds those folders to the MATLAB path. An internet connection is needed for this first run. On later runs, or if the computer is offline, the libraries already in ./Utilities are used. To force a fresh install, delete the Utilities folder and run script_demo_plotRoad again.
 
-4. Confirm it works! If the code works, script_demo_plotRoad runs without errors and then shows a menu of demos in the Command Window. Type a demo's number and press Enter to watch it, one step at a time; type q to leave the menu. See <a href="#usage">Usage</a>.
+4. Confirm it works! If the code works, script_demo_plotRoad runs without errors and then opens a menu of demos in its own figure. Click a demo (or type its number) to watch it; each demo plays in one figure, with buttons to pause, step back and forward, and change speed. Close (or q) leaves the menu. See <a href="#usage">Usage</a>.
 
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
 
@@ -136,7 +136,7 @@ The following are the top level directories within the repository:
  <li>/Functions folder: Contains all functions and their test scripts.</li>
  <li>/DemoScripts folder: The demos that script_demo_plotRoad's menu runs, one script per topic. Each can also be run on its own.</li>
  <li>/Images folder: Images that are pertinent to the functions or any   documentations are stored in this folder.</li>
- <li>/Documents folder: One step-by-step guide per demo, with a picture of each step (Documentation_PlotRoad_Demo&lt;Name&gt;.md), and other documents.</li>
+ <li>/Documents folder: One explanation per demo, panel by panel, with a picture of its last panel (Documentation_PlotRoad_DemoExplanation_&lt;topic&gt;.md), and other documents.</li>
  <li>/Installer folder: The installer function that script_demo_plotRoad uses to download and install the dependencies. It is a copy of fcn_DebugTools_autoInstallRepos from DebugTools.</li>
  <li>/LargeData folder: Data files too large for GitHub. Not part of the repo (it is in .gitignore).</li>
  <li>/Utilities folder: Created by the installer on the first run of script_demo_plotRoad. Holds the dependencies, one folder per library, named by library and release date. Not part of the repo (it is in .gitignore).</li>
@@ -148,7 +148,7 @@ The following are the top level directories within the repository:
 
 ### Dependencies
 
-The following libraries are downloaded and installed automatically by script_demo_plotRoad (see <a href="#installation">Installation</a>):
+PlotRoad lists the libraries it uses directly in dependencies.json, at the repo root (one entry per library: its Name, its GitHub URL, and the Subfolders to put on the path; each library lists its own dependencies the same way, and the installer installs those too). DebugTools is installed first by the installer itself and is not listed. The following libraries are downloaded and installed automatically by script_demo_plotRoad (see <a href="#installation">Installation</a>):
 
 * [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions.
 
@@ -611,7 +611,7 @@ given scenario (e.g., Test Track)
 <!-- USAGE EXAMPLES -->
 ### Usage
 
-The quickest way to see what the library does is the demo menu: run script_demo_plotRoad, then pick a demo by its number. Each demo shows a few functions working together on Test Track data, one step at a time, and ends by printing the command that runs it outside the menu. Each demo is explained step by step, with a picture of each step, in the Documents folder (Documentation_PlotRoad_Demo&lt;Name&gt;.md).
+The quickest way to see what the library does is the demo menu: run script_demo_plotRoad, then click a demo in the menu figure (or type its number). Each demo shows a few functions working together on Test Track data as a short series of panels in one figure: it plays by itself, and the buttons along the bottom (or the arrow keys and space bar) pause it, step back and forward, jump between panels and change the speed. The menu prints the command that runs each demo outside the menu. Each demo is explained panel by panel in the Documents folder (Documentation_PlotRoad_DemoExplanation_&lt;topic&gt;.md); to open a demo at a given panel, set demoStartPanel first, for example `demoStartPanel = 3; script_demo_plotRoad_traces`.
 
 Each of the functions has an associated test script, using the convention
 
@@ -639,15 +639,124 @@ Releases are listed newest first. Each release is installed from GitHub.
 
 ### Next release (in progress, since 2026_11_29)
 
-* A demo menu: script_demo_plotRoad ends with a menu of seven demos (points, 3D points, maps, traces, lanes, animation, a Test Track drive), each in the new DemoScripts folder and explained step by step in the Documents folder. The old example sections of script_demo_plotRoad moved into these demos.
+* A demo menu: script_demo_plotRoad ends with a menu of seven demos (points, 3D points, maps, traces, lanes, animation, a Test Track drive), each in the new DemoScripts folder and explained panel by panel in the Documents folder. The old example sections of script_demo_plotRoad moved into these demos. The menu is a figure, and each demo plays as panels with play, pause, step, panel and speed buttons (fcn_plotRoad_demoMenu, fcn_plotRoad_demoPanels and fcn_plotRoad_demoIcon, from the IVSG template v1.6).
 * Fixed: fast mode (figNum = -1) now skips plotting in every function; before, some functions still plotted, opened a figure, or stopped with an error (plotTraceXY, plotTraceLL, plotHeadTailXY, plotHeadTailLL, plotLL, plotTraces).
 * Fixed: functions no longer open a figure when nothing is plotted, and no longer draw into whichever figure happens to be current.
 * Fixed: animateHandlesOnOff's input check rejected line-segment data ([MxN] matrices, as its header describes); plotTraces gives a clear error for an unknown coordinate type, and accepts lower case ("enu").
 * This README now documents plotHeadTailXY and plotHeadTailLL, and its FORMAT lines match the function headers.
-* script_demo_plotRoad uses the IVSG template's settings layout: settings are in "EDIT HERE" sections, and the install code is the verbatim "IVSG BOOTSTRAP" block (v1.2), which adds an offline fallback, the MATLAB release check (R2025b), and a list of dependencies before installing.
+* script_demo_plotRoad uses the IVSG template's settings layout: settings are in "EDIT HERE" sections, and the install code is the verbatim "IVSG BOOTSTRAP" block, which adds an offline fallback, the MATLAB release check (R2025b), and a list of dependencies before installing.
+* IVSG template v1.6 (bootstrap v1.6): the libraries PlotRoad needs are listed in dependencies.json at the repo root (see <a href="#dependencies">Dependencies</a>); the demo script's header names the template release it follows; Images/README_IMAGES.md says what the Images folder holds.
 * Dependencies: GPSClass only. PathClass and BreakDataIntoLaps were removed, since no PlotRoad function, test, or demo calls them.
 * Removed the deprecated functions (Functions/DEPRECATED), the old release checklists, and the STL example from this README.
 * Planned (not in this release): rename the short name plotRoad to PlotRoad, and Name=Value optional inputs for all functions.
+
+### Releases up to PlotRoad_v2026_02_23
+
+The revision history of script_demo_plotRoad for these releases, moved here from the script on 2026_12_17 (template v1.6: the script keeps one line per release). The releases are the tags PlotRoad_v2024_08_14 to PlotRoad_v2026_02_23; "(new release)" marks where one was made.
+
+```
+% 2023_06_01 by Sean Brennan, sbrennan@psu.edu and a co-author
+% - First write of code using LoadWZ code as starter
+%
+% 2023_08_10 by Sean Brennan, sbrennan@psu.edu
+% - Changed name to PlotRoad to allow more flexibility for non-track plots
+%
+% 2023_09_04 by Sean Brennan, sbrennan@psu.edu
+% - Added animatePlot function
+%
+% 2024_09_26 by Sean Brennan, sbrennan@psu.edu
+% - Updated function fcn_INTERNAL_clearUtilitiesFromPathAndFolders
+%
+% 2025_07_15 by Sean Brennan, sbrennan@psu.edu
+% - Deprecated fcn_plotRoad_extractFormatFromString to move this function
+%    % to fcn_DebugTools_extractPlotFormatFromString
+% - Updated dependencies to DebugTools_v2025_07_15
+% - Updated dependencies to PathClass_v2025_07_06
+% - Updated dependencies to BreakDataIntoLaps_v2025_07_05
+% - Removed call to geometry library
+% - Cleaned some broken test scripts that were failing due to undeclared
+%    % variables
+%
+% 2025_10_31 - Aneesh Batchu
+% - Wrote the function "fcn_plotRoad_zoomToRegion" and the script
+% - Checked the verification list
+%
+% 2025_11_02 - Aneesh Batchu
+% - Checked the verification list to release the repo
+% - Updated all the scripts, functions and demo script to the latest format
+% - Ran the fucntion that runs all the scripts to check for errors.
+%
+% 2025_11_03 by Sean Brennan, sbrennan@psu.edu
+% - added LargeData to .gitIgnore
+% - deleted global variable commented out sections for FINDEDGE repo
+% - Move fcn_plotRoad_breakArrayByNans out of this library, into Debug
+%    % * Deprecated fcn_plotRoad_breakArrayByNans
+% - updated DebugTools_v2025_11_04c
+% - updated PathClass_v2025_08_03
+% - updated script_test_all_functions with latest version
+%    % * from DebugTools
+% - updated fcn_plotRoad_zoomToRegion with minor edits
+% - removed incorrect _PLOTCV2X_ global variable in:
+%    % * fcn_plotRoad_calcLaneBoundaries
+%    % * fcn_plotRoad_calcLaneBoundingBox
+% - removed incorrect _PlotTestTrack_ global variable in:
+%    % * fcn_plotRoad_calcRectangleXYZ
+%
+% 2025_11_05 - Aneesh Batchu
+% - Functions can handle NaN values in the inputs
+% - Ran the script_test_all_fucntions.m
+%
+% 2025_11_06 - Aneesh Batchu
+% - Modified debug options in functions to handle NaNs in the inputs
+% - Added test cases with NaNs in the input data
+% - Re-checked the verification list
+%
+% 2025_11_06 - Aneesh Batchu
+% - Re-checked the verification list for new release
+% - Added updated script_test_all_functions
+% (new release)
+%
+% 2025_11_13 by Sean Brennan, sbrennan@psu.edu
+% - set up auto-loading of dependencies using new DebugTools features
+% - updated script_test_all_functions
+% - updated header flags for clearing path, to do fast checking without
+%   % skipping
+% - updated checklist
+% - fixed minor bug in circle plotting in LLA
+% - encountered a weird bug where gps library has everything transposed
+%   % * hard-coded fixes but seems something is wrong with the GPS
+%   %   % conversions
+% (new release)
+%
+% 2026_02_02 by Sean Brennan, sbrennan@psu.edu
+% - Updated revision history to standard form (release ready) in all files
+% - Deleted script_test_all_functions and replace with function call in
+%   % this main script
+%
+% 2026_02_03 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_plotRoad_plotLLCircle
+%   % * Fixed bug where rows/cols of LLA data are swapped
+%
+% 2026_02_22 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_plotRoad_plotLLCircle
+%   % * Fixed bug where rows/cols of LLA data are swapped
+%
+% 2026_02_22 by Sean Brennan, sbrennan@psu.edu, sbrennan@psu.edu
+% - In script_test_fcn_plotRoad_plotTraces
+%   % * Added output argument testing
+%   % * Fixed incorrect input call sizes (STH)
+%   % * Fixed assertions to agree even with NaN values
+%
+% (new release)
+%
+% 2026_02_23 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_plotRoad_plotTraces
+%   % * Fixed bug where NaN separated values are not passed out correctly
+% - In script_test_fcn_plotRoad_plotTraces
+%   % * Added test cases for NaN separated values
+%
+% (new release)
+```
 
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
 

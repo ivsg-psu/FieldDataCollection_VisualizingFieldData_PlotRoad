@@ -41,7 +41,7 @@ MATLAB functions (`fcn_plotRoad_...`) that plot and animate road and vehicle dat
 ## Conventions for this repo
 - Units and coordinates: ENU in meters, with the origin at the Test Track base station (set by the `MATLABFLAG_PLOTROAD_REFERENCE_...` flags); LL in degrees.
 - Short name is `plotRoad` (lower-case p); renaming it to `PlotRoad` is deferred (SD010 on the kit's someday list).
-- Git commands run with GitHub Desktop's own git.exe (the newest `app-*` folder; path in `CLAUDE.local.md`), never the git on Claude's shell path: Sean works in GitHub Desktop, and nothing goes around it (D007, L002).
+- Git commands run with plain `git` (Git for Windows), as skill git-workflow §4 says; GitHub Desktop shows the same branches and commits, so this does not go around it (D017, which supersedes D007; L002).
 - Every message that asks Sean for a commit or a merge shows the whole message in ONE copy/paste box in the chat. That includes a reminder or a repeat of an earlier request, and any message after a change to the branch. Never only a pointer to an earlier message or to the `PASTE_THIS` file (Sean, 2026-12-10 14:11: "Please set up a project rule to echo merge messages into copy-paste text boxes in the chat."; L004). The kit's rule (global `CLAUDE.md`, Git) covers the first request; this rule adds every later one.
 - Before asking Sean for a merge, `git status` shows no open changes. A change that should not be committed is copied to `Project_PlotRoad\scratch\`, and Sean discards it in GitHub Desktop (Sean, 2026-12-10 14:14: "Whenever doing merges, Sean prefers that there be no changes open. It's too easy to make a mistake with uncommitted changes."; L005).
 - Each menu demo in `DemoScripts/` has its own `Documents/Documentation_PlotRoad_Demo<Name>.md`, explaining it step by step with a picture of each step from the demo's own run (in `Images/`). Demos under review live in the repo on a `claude/` branch, as the template lays them out, never only in scratch (D012).
@@ -59,4 +59,3 @@ MATLAB functions (`fcn_plotRoad_...`) that plot and animate road and vehicle dat
 
 ## Gotchas
 - Commits made by Claude never show in GitHub Desktop's Changes tab; every merge request says where to see them: the pull request's "Files changed" tab, or GitHub Desktop's History tab (L001, D006).
-- GitHub Desktop's git.exe moves to a new `app-<version>` folder with each update; before git work, Claude checks for the newest one, and if it changed, drafts the permission rules again in `Project_PlotRoad\scratch\` (D007).
