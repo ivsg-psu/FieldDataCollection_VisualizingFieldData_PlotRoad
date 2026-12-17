@@ -185,3 +185,9 @@ Affects: W025, the 20 older functions.
 Q052 "A: Yes, convert the rest": fcn_plotRoad_plotXY (commit b1020ea) is the pattern; the other 19 functions are converted the same way (arguments block, old positional inputs kept, FigNum= the one new option, native checks with error IDs, handles on plotting calls), each with its test.  ← Q052
 Why: Sean reviewed the pattern.
 Affects: W025, the 19 remaining functions and their tests.
+
+## D031 · 2026-12-17 approx. 15:50 ET (answers not timed; recorded 16:07) · Sean Brennan
+- Q053 "A: Record exception": fcn_plotRoad_plotTraces keeps its 8 positional inputs with no FigNum= option (it takes three figure numbers); the MUST 3 exception is one row in Documents/Claude/style_exceptions.md.  ← Q053
+- Q054 "A: Plot nothing": fcn_plotRoad_plotLL(LLdata) with data and no figure number plots nothing and opens no figure, as the other PlotRoad functions do (bug B008); fixed on the MRG5 branch before the merge.  ← Q054, B008
+Why: options as offered.
+Affects: fcn_plotRoad_plotTraces, fcn_plotRoad_plotLL and its test, style_exceptions.md, release notes PlotRoad_v2026_12_17b.

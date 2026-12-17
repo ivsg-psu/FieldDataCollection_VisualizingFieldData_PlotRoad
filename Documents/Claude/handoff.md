@@ -3,7 +3,7 @@ Was doing: card #1 W025, done: all 20 older functions on function template v1.2 
 Files touched (uncommitted): none after this commit.
 Running now: nothing (no MATLAB, no background jobs, no agents, no scheduled tasks).
 Next step: Sean merges MRG5, then makes release PlotRoad_2026_12_17b with Claude's notes; then card #2 W021 (VDClass map function; needs Sean's folder approval for Project_VDClass\scratch\repro_W097).
-Open questions: Q053 (plotTraces exception), Q054 (B008, plotLL with data and no figure number), Q011, Q025, Q027 (in the work queue).
+Open questions: Q011, Q025, Q027 (in the work queue). Q053 A (plotTraces MUST 3 exception, style_exceptions.md) and Q054 A (B008 fixed: plotLL with data and no figure number plots nothing) answered, D031, 16:09.
 Waiting on the user: MRG5 merge and the release.
 Slips this session: gh CLI used outside the git rules (logged in CLAUDE.local.md, 13:51); a time written before reading the clock (15:20 for 15:08, corrected).
 Update 15:46: W025 done. Old error IDs changed (release note, What may break): fcn_plotRoad_plotLL:badLLdata, fcn_plotRoad_plotTraces:unknownCoordinateType, fcn_plotRoad_animateHandlesOnOff:badXYdata; too few inputs now MATLAB:minrhs.

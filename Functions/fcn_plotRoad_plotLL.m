@@ -37,9 +37,9 @@ function h_geoplot = fcn_plotRoad_plotLL(LLdata, plotFormat, figNum, options)
 %      as empty ([]), a new figure is opened and set up as a new map. If
 %      set to -1, skips any input checking or debugging, no figures will
 %      be generated, and sets up code to maximize speed. Give it in only
-%      one of the two forms: giving both is an error. Note: when LLdata
-%      is given and no figure number is given at all, the call stops with
-%      MATLAB's figure error (as before; give a figure number).
+%      one of the two forms: giving both is an error. When LLdata is
+%      given and no figure number is given at all, nothing is plotted and
+%      no figure is opened.
 %
 % OUTPUTS:
 %
@@ -112,6 +112,8 @@ function h_geoplot = fcn_plotRoad_plotLL(LLdata, plotFormat, figNum, options)
 %   % * Every plotting call is given the figure or map axes handle (was
 %   %   gca and calls with no handle)
 %   % * No change to what is plotted
+% - LLdata with no figure number plots nothing and opens no figure; before,
+%   % it called figure([]) and stopped with an error (bug B008, Q054 A)
 
 % TO-DO:
 %
@@ -268,6 +270,13 @@ end
 if flag_make_new_plot && isempty(figNum)
     % create new figure with next default index
     figNum = figure;
+end
+
+% Data given with no figure number: plot nothing and open no figure, as
+% the other PlotRoad functions do (bug B008, Q054 A). Before, this called
+% figure([]) and stopped with an error.
+if isempty(figNum)
+    flag_do_plots = 0;
 end
 
 

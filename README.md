@@ -745,6 +745,7 @@ Every PlotRoad function now follows the IVSG function template v1.2: faster inpu
 * `animateHandlesDataSlide` draws its trailing points in the axes that hold the animated lines; before, they could go into another figure.
 * Function headers now give the column counts their checks have always required (for example `plotXYZ` takes [Nx3], `plotLLI` [Nx3], `plotLLCircle` a [1x3] center).
 * `zoomToRegion`'s error for an unknown scenario now names the scenario, not the region.
+* `plotLL` called with data and no figure number, `fcn_plotRoad_plotLL(LLdata)`, plots nothing and opens no figure, as the other functions do; before, it stopped with an error.
 
 **How to update**
 
@@ -758,7 +759,7 @@ Every PlotRoad function now follows the IVSG function template v1.2: faster inpu
   * `fcn_plotRoad_animateHandlesOnOff:badXYdata` is now `plotRoad:animateHandlesOnOff:badXYdata`
 * Calling a function with too few inputs now gives MATLAB's `MATLAB:minrhs` error instead of `MATLAB:narginchk:notEnoughInputs`.
 * Some errors that came from MATLAB deep inside a function (a failed `assert`, a plotting error) now come at the start, with an ID: bad data to `plotTraceXY`, `plotTraceLL`, `animateHandlesOnOff` and `animateHandlesDataSlide`.
-* Known, not yet fixed: `fcn_plotRoad_plotLL(LLdata)` with data and no figure number stops with an error, as before; demo 7 can keep MATLAB busy at its end; the demo window's Play button can turn blank white after a click.
+* Known, not yet fixed: demo 7 can keep MATLAB busy at its end; the demo window's Play button can turn blank white after a click.
 
 ### PlotRoad_v2026_12_17
 

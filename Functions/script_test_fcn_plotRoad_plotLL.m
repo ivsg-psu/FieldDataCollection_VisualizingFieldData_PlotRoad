@@ -28,6 +28,8 @@
 %   % (FigNum=-1)
 % - TEST case 20007 checks the new error ID plotRoad:plotLL:badLLdata
 %   % (was fcn_plotRoad_plotLL:badLLdata)
+% - Added TEST case 20012: LLdata with no figure number plots nothing,
+%   % with no error (bug B008, Q054 A)
 
 % TO-DO:
 % 
@@ -471,6 +473,28 @@ for ith_case = 1:size(badCases,1)
     assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
 end
 close all;
+
+%% Test case: data with no figure number plots nothing, with no error
+% Bug B008 (found 2026-12-17): with LLdata given and no figure number, the
+% function called figure([]) and stopped with an error. Sean, Q054 A: it
+% plots nothing, as the other PlotRoad functions do with no figure number.
+
+figNum = 20012;
+titleString = sprintf('Test case: data with no figure number plots nothing, with no error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+close all;
+
+LLdata = [40.8642 -77.8311; 40.8643 -77.8312];
+
+% LLdata alone, then LLdata with a plotFormat
+h_geoplot = fcn_plotRoad_plotLL(LLdata);
+assert(isequal(h_geoplot,0));
+h_geoplot = fcn_plotRoad_plotLL(LLdata, 'r.-');
+assert(isequal(h_geoplot,0));
+
+% No figure opened
+assert(isempty(findall(groot,'Type','figure')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
