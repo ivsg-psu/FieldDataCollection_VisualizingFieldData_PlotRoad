@@ -18,6 +18,13 @@
 % - Test case 20001 no longer saves its data over Data/SampleCV2XData.mat
 %   on every run; it checks that the committed copy holds the same values
 %   (W016)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10002 (the FigNum=
+%   % form), TEST cases 20003 (both forms give the same result), 20004
+%   % (both forms at once is an error), 20005 (each bad input gives its own
+%   % error ID), and FAST case 80003 (FigNum=-1); the speed comparison is
+%   % now 80004
 
 % TO-DO:
 % 
@@ -75,6 +82,26 @@ assert(length(leftLaneBoundary_XY(:,1)) == length(XYdata(:,1)))
 
 % Check that a figure was created
 assert(ishandle(figNum));
+
+%% DEMO case: Giving the figure number as FigNum=
+
+figNum = 10002;
+titleString = sprintf('DEMO case: Giving the figure number as FigNum=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Create data: a curved lane centerline
+xData = linspace(0,20,50)';
+XYdata = [xData 0.05*xData.^2];
+
+% Test the function. XYdata: the [X Y] points of the lane center; [2 -1]:
+% 2 m to the left and 1 m to the right; FigNum=figNum: the figure to plot
+% into ([] for no plot, -1 for fast mode)
+[leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoundaries(XYdata, [2 -1], FigNum=figNum);
+
+% Check results: one boundary point per center point, and the figure made
+assert(isequal(size(leftLaneBoundary_XY), size(XYdata)) && isequal(size(rightLaneBoundary_XY), size(XYdata)));
+assert(~isempty(findall(groot,'Type','figure','Number',figNum)));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1319,6 +1346,77 @@ assert(length(leftLaneBoundary_XY(:,1)) == length(XYdata(:,1)))
 % Check that a figure was created
 assert(ishandle(figNum));
 
+%% Test case: the FigNum= form and the older 3rd-input form give the same result
+
+figNum = 20003;
+titleString = sprintf('Test case: the FigNum= form and the 3rd-input form give the same result');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+figure(figNum+1); close(figNum+1);
+
+xData = linspace(-2,20,100)';
+XYdata = [xData 2*xData+4];
+
+% Old form, then new form, each into its own figure
+[leftOld, rightOld] = fcn_plotRoad_calcLaneBoundaries(XYdata, 1.5, figNum);
+[leftNew, rightNew] = fcn_plotRoad_calcLaneBoundaries(XYdata, 1.5, FigNum=figNum+1);
+
+% Same boundaries; each figure made, found by handle (not gcf), with the
+% same number of lines
+assert(isequal(leftOld, leftNew) && isequal(rightOld, rightNew));
+figOld = findall(groot,'Type','figure','Number',figNum);
+figNew = findall(groot,'Type','figure','Number',figNum+1);
+assert(~isempty(figOld) && ~isempty(figNew));
+assert(numel(findall(figOld,'Type','line')) == numel(findall(figNew,'Type','line')));
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20004;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+XYdata = [0 0; 1 1; 2 2];
+errorID = '';
+try
+    fcn_plotRoad_calcLaneBoundaries(XYdata, [], figNum, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:calcLaneBoundaries:figNumTwice'));
+
+% Nothing was plotted
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20005;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {(1:5)'},             'plotRoad:calcLaneBoundaries:badXYdata'; % one column
+    {[1 2 3; 4 5 6]},     'plotRoad:calcLaneBoundaries:badXYdata'; % three columns
+    {zeros(0,2)},         'plotRoad:calcLaneBoundaries:badXYdata'; % no rows
+    {'ab'},               'plotRoad:calcLaneBoundaries:badXYdata'; % not numbers
+    {{[0 0; 1 1]}},       'plotRoad:calcLaneBoundaries:badXYdata'; % a cell array
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        % After {:}, the option is given as 'FigNum', value: MATLAB does not
+        % allow FigNum=value there
+        fcn_plotRoad_calcLaneBoundaries(badCases{ith_case,1}{:}, [], 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1397,9 +1495,26 @@ assert(length(leftLaneBoundary_XY(:,1)) == length(XYdata(:,1)))
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
-%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+%% Basic example - NO FIGURE, FigNum=-1
 
 figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+xData = linspace(-2,20,100)';
+XYdata = [xData 2*xData+4];
+
+% Test the function
+[leftLaneBoundary_XY, rightLaneBoundary_XY] = fcn_plotRoad_calcLaneBoundaries(XYdata, [], FigNum=-1);
+
+% Same result as the normal mode, and no figure opened
+[leftNormal, rightNormal] = fcn_plotRoad_calcLaneBoundaries(XYdata);
+assert(isequal(leftLaneBoundary_XY, leftNormal) && isequal(rightLaneBoundary_XY, rightNormal));
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Compare speeds of pre-calculation versus post-calculation versus a fast variant
+
+figNum = 80004;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum); close(figNum);
 

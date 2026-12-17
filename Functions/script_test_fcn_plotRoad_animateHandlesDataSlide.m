@@ -33,6 +33,14 @@
 % - The animation pauses wait only when MATLAB's desktop is open, so
 %   % someone can watch: pause(0.02*usejava('desktop')). Hidden runs
 %   % (matlab -batch, the release check run hidden) skip them (W029)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Function template v1.2 (W025): added DEMO case 10003 (the FigNum=
+%   % form), TEST cases 20006 (both forms move the handles the same way),
+%   % 20007 (both forms at once is an error), 20008 (each bad input gives
+%   % its own error ID), 20009 (the after-points go into the handles' own
+%   % axes, not the current ones), and FAST case 80003 (FigNum=-1).
+%   % (Figure 20005 is the "other figure" of TEST case 20004.)
 
 % TO-DO:
 % 
@@ -145,6 +153,36 @@ end
 
 % Make sure plot opened up
 assert(~isempty(findobj(figHandle,'Type','axes','-or','Type','geoaxes')));
+
+%% DEMO case: Giving fast mode as FigNum=-1
+
+figNum = 10003;
+titleString = sprintf('DEMO case: Giving fast mode as FigNum=-1');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+% Fill in data
+time = linspace(0,15,100)';
+ydata = cos(time);
+
+% Fill in 4 plot handles, one point each, to slide the data through
+h_plots = zeros(4,1);
+for ith_plot = 1:4
+    h_plots(ith_plot) = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([1 0 0]*ith_plot/4), (figNum));
+end
+
+% Animate. timeIndex: the step of the animation; h_plots: the handles the
+% data slides through; time, ydata: the [Kx1] X and Y data; [0.7 0.7 0.7]:
+% the color of the points left behind; FigNum=-1: fast mode (no input
+% checks), the usual choice inside an animation loop
+for timeIndex = 1:100
+    fcn_plotRoad_animateHandlesDataSlide(timeIndex, h_plots, time, ydata, [0.7 0.7 0.7], FigNum=-1);
+    pause(0.02*usejava('desktop'));
+end
+
+% The last handle starts with the newest point
+lastHandleX = get(h_plots(end),'XData');
+assert(lastHandleX(1)==time(100));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -387,6 +425,125 @@ end
 assert(isempty(findobj(otherFigure,'Type','axes')));
 close all;
 
+%% Test case: the FigNum= form and the older 6th-input form move the handles the same way
+
+figNum = 20006;
+titleString = sprintf('Test case: the FigNum= form and the 6th-input form move the handles the same way');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+time = linspace(0,15,50)';
+ydata = sin(time);
+
+% Two identical sets of 3 handles: one animated with the old form, one
+% with the new
+h_old = zeros(3,1);
+h_new = zeros(3,1);
+for ith_plot = 1:3
+    h_old(ith_plot) = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([0 0 1]), (figNum));
+    h_new(ith_plot) = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([0 0 1]), (figNum));
+end
+
+for timeIndex = 1:10
+    fcn_plotRoad_animateHandlesDataSlide(timeIndex, h_old, time, ydata, [], -1);
+    fcn_plotRoad_animateHandlesDataSlide(timeIndex, h_new, time, ydata, [], FigNum=-1);
+    assert(isequaln(get(h_old,'XData'), get(h_new,'XData')));
+    assert(isequaln(get(h_old,'YData'), get(h_new,'YData')));
+end
+close all;
+
+%% Test case: giving the figure number in both forms at once is an error
+
+figNum = 20007;
+titleString = sprintf('Test case: giving the figure number in both forms at once is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+time = linspace(0,15,50)';
+ydata = sin(time);
+h_plots = zeros(2,1);
+for ith_plot = 1:2
+    h_plots(ith_plot) = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([0 0 1]), (figNum));
+end
+
+errorID = '';
+try
+    fcn_plotRoad_animateHandlesDataSlide(1, h_plots, time, ydata, [], -1, FigNum=-1);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'plotRoad:animateHandlesDataSlide:figNumTwice'));
+close all;
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20008;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+time = linspace(0,15,50)';
+ydata = sin(time);
+h_plots = zeros(2,1);
+for ith_plot = 1:2
+    h_plots(ith_plot) = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([0 0 1]), (figNum));
+end
+
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {[1 2], h_plots, time, ydata},          'plotRoad:animateHandlesDataSlide:badTimeIndex';  % two numbers
+    {NaN, h_plots, time, ydata},            'plotRoad:animateHandlesDataSlide:badTimeIndex';  % NaN
+    {1, h_plots', time, ydata},             'plotRoad:animateHandlesDataSlide:badHandleList'; % a row, not a column
+    {1, [h_plots; NaN], time, ydata},       'plotRoad:animateHandlesDataSlide:badHandleList'; % a NaN
+    {1, {h_plots}, time, ydata},            'plotRoad:animateHandlesDataSlide:badHandleList'; % a cell array
+    {1, h_plots, [time time], ydata},       'plotRoad:animateHandlesDataSlide:badXdata';      % two columns
+    {1, h_plots, 'abc', ydata},             'plotRoad:animateHandlesDataSlide:badXdata';      % not numbers
+    {1, h_plots, time, [ydata ydata]},      'plotRoad:animateHandlesDataSlide:badYdata';      % two columns
+    {1, h_plots, time, ydata(1:end-1)},     'plotRoad:animateHandlesDataSlide:badYdata';      % shorter than Xdata
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        fcn_plotRoad_animateHandlesDataSlide(badCases{ith_case,1}{:});
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
+%% Test case: the after-points go into the handles' own axes
+% Before function template v1.2, the points left behind (afterPlotColor)
+% of XY handles were plotted into the current axes, which could be in
+% another figure (MUST 11).
+
+figNum = 20009;
+titleString = sprintf('Test case: the after-points go into the handles'' own axes');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+time = linspace(0,15,50)';
+ydata = sin(time);
+h_plots = zeros(3,1);
+for ith_plot = 1:3
+    h_plots(ith_plot) = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([0 0 1]), (figNum));
+end
+NlinesBefore = numel(findall(figHandle,'Type','line'));
+
+% Make another figure, with its own axes, the current one
+otherFigure = figure(figNum+1); clf(otherFigure);
+axes('Parent',otherFigure);
+
+% Animate long enough for points to pass through all 3 handles
+for timeIndex = 1:8
+    fcn_plotRoad_animateHandlesDataSlide(timeIndex, h_plots, time, ydata, [0.5 0.5 0.5]);
+end
+
+% The after-points went into the handles' figure, none into the other one
+assert(numel(findall(figHandle,'Type','line')) > NlinesBefore);
+assert(isempty(findall(otherFigure,'Type','line')));
+close all;
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -471,6 +628,33 @@ assert(numel(findall(groot,'Type','figure'))==Nfigures);
 assert(isequal(get(h_fast,'XData'), get(h_normal,'XData')));
 assert(isequal(get(h_fast,'YData'), get(h_normal,'YData')));
 assert(isequal(get(h_fast,'Color'), get(h_normal,'Color')));
+close(figNum);
+
+%% Basic example - FigNum=-1 moves the handles exactly as normal mode does
+
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figHandle = figure(figNum); clf(figHandle);
+
+time = linspace(0,15,50)';
+ydata = sin(time);
+h_normal = zeros(3,1);
+h_fast = zeros(3,1);
+for ith_plot = 1:3
+    h_normal(ith_plot) = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([0 0 1]), (figNum));
+    h_fast(ith_plot)   = fcn_plotRoad_plotXY([time(ith_plot) ydata(ith_plot)], ([0 0 1]), (figNum));
+end
+Nfigures = numel(findall(groot,'Type','figure'));
+
+for timeIndex = 1:10
+    fcn_plotRoad_animateHandlesDataSlide(timeIndex, h_normal, time, ydata, [0.5 0.5 0.5]);
+    fcn_plotRoad_animateHandlesDataSlide(timeIndex, h_fast,   time, ydata, [0.5 0.5 0.5], FigNum=-1);
+end
+
+% No figure opened, and fast mode gave the same data
+assert(numel(findall(groot,'Type','figure'))==Nfigures);
+assert(isequal(get(h_fast,'XData'), get(h_normal,'XData')));
+assert(isequal(get(h_fast,'YData'), get(h_normal,'YData')));
 close(figNum);
 
 %% testing speed of function
