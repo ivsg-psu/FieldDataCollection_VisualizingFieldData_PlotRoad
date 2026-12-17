@@ -17,24 +17,23 @@ Next IDs: Q058 · S001 · W031 · D033 · T006 · B009 · L009 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-17 16:23. Order is Sean's (12:41, card sorter; D026); statuses and comments are Sean's (12:53, card editor; D027). Cards W014 and W025 are done (W025 released as PlotRoad_v2026_12_17b); the rest moved up one number. No receipts yet from DebugTools or Templates (checked 16:23).*
+*As of: 2026-12-17 18:25. Card #1's folder approval is given (Q055 A), so it can start on Sean's go. Order is Sean's (12:41, card sorter; D026); statuses and comments are Sean's (12:53, card editor; D027). Cards W014 and W025 are done (W025 released as PlotRoad_v2026_12_17b); the rest moved up one number. No receipts yet from DebugTools or Templates (checked 16:23).*
 
 ### #1 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
 *VDClass asked (request REQ_VDClass_W097, 2026-12-12) that PlotRoad take over the general part of its new function fcn_VD_plotDriveOnMap: a trace colored by a value with a panel below, a camera that follows a vehicle outline over a satellite map, saved as PNG or GIF, also hidden. The request reports that Sean chose this in VDClass (its Q145 A) and asks PlotRoad to confirm with Sean. Not urgent: VDClass uses its own copy until a PlotRoad release has it.*
 *Sean, 2026-12-17 12:53 (status Waiting to Next): "This may evolve into several functions. The one shared by VDClass is a good one. Other functions that would be nice would be: * an XY to LLA converter for vehicle body lines, so that when we plot a vehicle in geoplots, there's lines on the map that outline the vehicle correctly. This is tricky because LLA is not globally cartesian nor scale-preserving across large translations on Earth, so this conversion is just a local approximation. * A plotting toolset that allows fixed-magnification calls to geoplot using offline stored satellite libraries along a known travel route * A confirmation tool that compares different data sources - OSM, satellite, and field-measured data - to confirm a road centerline, lane location, etc. as shown on the map matches likely location. * A tool to extract image in geoplot of a driving area and use it to background - with correct scaling and position - the XY plot of the same area. And if this works, perhaps even two more subtools: ** use close-ups of the geoplot images to infer lane markings that can be used to place lane-lines correctly in the XY plots. As well, texturize the road surface of a travel road so that cracks/markings/etc. of XYZ road match, visually, the real road. ** use the geoplot images as a low-res overlay atop a low-res mesh of the environment, so that near-road features (hills, mountains) "look" right. (many of these functions will evolve over time, and thus this would be a significant feature addition to the toolset). NOTE: these functions would span multiple Cards, after we sort get the first "drive on a map" functionality added. Each Card would be a new release."*
-- **Status:** Waiting
+- **Status:** Now
 - **Goal:** request from VDClass
 - **What:** a new PlotRoad function (name and inputs PlotRoad's choice) with VDClass's general map drawing, without any VDClass dependency (vehicle sizes, reference line, credit text and units become plain inputs).
 - **Why:** the drawing is general road plotting, which belongs in PlotRoad; VDClass then keeps a short wrapper.
 - **How:** read VDClass's working copy and its test, port the general part as a new fcn_plotRoad_ function with its own test script, keep VDClass's colorbar fix (its bug B012: a colorbar beside geographic axes makes a moving map jump unless its position is fixed); ship it in a release.
 - **Then:** VDClass replaces its function with a call to PlotRoad's after the release; Claude writes Done in the receipt with the release name. Then Sean's further map tools, each its own card and release (made after this first function lands).
-- **Next by:** Sean
-- **Next:** Sean approves reading `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\repro_W097\` (not on this repo's approved-folder list; Claude has not opened it). Sean's 12:53 status change counts as the confirmation that PlotRoad takes this on. The new function follows function template v1.2, as the rest of PlotRoad now does (FigNum= option, native input checks with error IDs, handles on every plot call).
-- **Sean's part:** Light: one folder approval; later a look at the new function's pictures.
+- **Next by:** Claude
+- **Next:** when Sean says go: read the two files in `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\repro_W097\` (approved read only, Sean's Q055 A, 2026-12-17 17:20, in CLAUDE.local.md) and write the plan for the new function. An agent read them on 2026-12-17 for the OSM placement study: the function is plotting only, takes plain arrays, and has natural seams (trace colored by value, panel, following camera, vehicle outline through GPSClass, GIF writer); that report was not kept, so read the files again. Sean's 12:53 status change counts as the confirmation that PlotRoad takes this on. The new function follows function template v1.2 (FigNum= option, native input checks with error IDs, handles on every plot call). Related: the study `Documents/Documentation_PlotRoad_OSMPlacementStudy_2026-12-17.md`, section 5, lists the general plotting pieces an OSM repo would need from PlotRoad and how Sean's 12:53 list maps onto them.
+- **Sean's part:** Light: a go; later a look at the new function's pictures.
 - **Duration:** Claude 4 h, Sean 20 min
-- **Can start:** after Sean's folder approval (the release it waited for, PlotRoad_v2026_12_17b, is out)
-- **Waits on:** Sean's approval to read the VDClass folder above.
-- **As of:** 2026-12-17 16:23
+- **Can start:** now
+- **As of:** 2026-12-17 18:25
 - **ID:** W021
 
 ### #2 Demo 7 closes without hanging MATLAB, and the Play button never goes blank
