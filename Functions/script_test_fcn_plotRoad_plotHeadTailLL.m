@@ -12,6 +12,10 @@
 % 
 % 2025_11_06 - Aneesh Batchu
 % - Added a test case with NaNs in the input data
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20005: figNum last (new order) draws the same 4 marks as figNum
+%   % second (old order); TEST 20007: no figNum plots nothing (W014)
 
 % TO-DO:
 % 
@@ -311,6 +315,64 @@ title(sprintf('Example %.0d: showing use of simple formatting string',figNum), '
 
 % Check results
 assert(ishandle(h_geoplot));
+
+%% Test case: figNum last (new order) draws the same marks as figNum second (old order)
+
+figNum = 20005;
+titleString = sprintf('Test case: figNum last (new order) draws the same marks as figNum second (old order)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+LLdata = [
+    40.86426763900005 -77.83108116099999 0
+    40.86432365200005 -77.83098509099995 0
+    40.86435301300003 -77.83093857199998 0
+    40.86439877000004 -77.83087253399998 0
+    40.86444684500003 -77.83080882499996 0
+    40.86449883100005 -77.83075077399997 0];
+plotFormat = 'y.-';
+
+% The call in the new order, as every other PlotRoad function takes it:
+fcn_plotRoad_plotHeadTailLL(LLdata, plotFormat, figNum);
+title(sprintf('Example %.0d: figNum last',figNum), 'Interpreter','none');
+
+% For automatic testing only: the old order, figNum second, into a second
+% figure, must draw the same number of marks
+numberNewOrder = numel(findobj(figHandle,'Type','line'));
+oldOrderFigNum = 20006;
+oldOrderFigHandle = figure(oldOrderFigNum); clf(oldOrderFigHandle);
+fcn_plotRoad_plotHeadTailLL(LLdata, oldOrderFigNum, plotFormat);
+numberOldOrder = numel(findobj(oldOrderFigHandle,'Type','line'));
+close(oldOrderFigHandle);
+
+% Check results: 4 marks (head point, tail point, head line, tail line)
+assert(isequal(numberNewOrder, 4), 'new order drew %.0f marks, expected 4', numberNewOrder);
+assert(isequal(numberOldOrder, numberNewOrder), 'old order drew %.0f marks, new order %.0f', numberOldOrder, numberNewOrder);
+
+% Make sure plot opened up: this case's figure has map axes in it
+assert(~isempty(findobj(figHandle,'Type','geoaxes')));
+
+%% Test case: Only LLdata, or only plotFormat, plots nothing
+
+figNum = 20007;
+titleString = sprintf('Test case: Only LLdata, or only plotFormat, plots nothing');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+LLdata = [
+    40.86426763900005 -77.83108116099999 0
+    40.86432365200005 -77.83098509099995 0
+    40.86435301300003 -77.83093857199998 0];
+
+% For automatic testing only: no figure number means no plot, so no new
+% figure may open
+figuresBefore = numel(findall(groot,'Type','figure'));
+fcn_plotRoad_plotHeadTailLL(LLdata);
+fcn_plotRoad_plotHeadTailLL(LLdata, 'y.-');
+figuresAfter = numel(findall(groot,'Type','figure'));
+
+% Check results
+assert(isequal(figuresAfter, figuresBefore), 'a figure opened with no figNum');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

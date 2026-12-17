@@ -1,6 +1,6 @@
 # Design: PlotRoad review for release form, 2026-12-08
 
-**Status:** DESIGN (review findings, nothing fixed yet), 2026-12-08, Claude for Sean Brennan.
+**Status:** DESIGN (review findings), 2026-12-08, Claude for Sean Brennan. **Updated 2026-12-17:** every argument bug A1–A21 is fixed, each with a test case that failed before its fix, except two parts left open on purpose: A3's "make figNum optional and last" and A6's default plot into figure 678532 (see the note under section 3). Bugs found after the review, A14–A21 and B003, were added to section 3.
 
 ## Review now
 
@@ -62,6 +62,22 @@ Good news first: every function has its test script beside it; every function's 
 | A11 | `fcn_plotRoad_animateHandlesOnOff.m:157-165` | `figNum` is in FORMAT and INPUTS but never read (code commented out). | The 6th input is ignored silently. | Read it, or remove it from FORMAT and INPUTS. |
 | A12 | `fcn_plotRoad_animateHandlesDataSlide.m:147-153` vs header | Same as A10: header describes `[KxN]` matrices; check demands one column (`1column_of_mixed`). | As A10. *(to confirm by test)* | As A10. |
 | A13 | `fcn_plotRoad_animateHandlesDataSlide.m:178-180` | `figNum = gcf` when none given. | `gcf` opens a new, visible figure if none exists (MUST 11 spirit; pops a window in hidden runs). | Use the figure of `handleList(1)` (`ancestor(h,'figure')`). |
+
+**Found after the review** (added 2026-12-17; each was found while fixing A1–A13, shown failing by a test case first, then fixed):
+
+| ID | File | What was wrong | Effect | Fix, test and commit |
+|---|---|---|---|---|
+| A14 | `fcn_plotRoad_plotXY.m` | `figNum` was read from the 3rd input even when that input was `plotFormat`. | A call with `plotFormat` but no `figNum` stopped with "Argument must be a Figure object or a positive integer". | `figNum` read only when given. TEST 20004. Pull request #5 (ebef08e). |
+| A15 | `fcn_plotRoad_plotXYI.m` | `colorMap` and `figNum` were read whether given or not. | A call with only the data stopped with "Index exceeds array bounds"; without `figNum`, the colorMap was used as the figure number. | Each read only when given. TEST 20007. Pull request #5 (ebef08e). |
+| A16 | `fcn_plotRoad_plotXYZ.m` | As A14. | As A14. | As A14. TEST 20004. Pull request #5 (ebef08e). |
+| A17 | `fcn_plotRoad_plotXYZI.m` | As A15. | As A15. | As A15. TEST 20009. Pull request #5 (ebef08e). |
+| A18 | `fcn_plotRoad_plotXY.m` | A `try/catch` around the `XYdata` check replaced the check's message. | Bad data gave "Not enough input arguments" instead of the real reason. | `try/catch` removed. TEST 20005. Commit 7a833f1, in pull request #5. |
+| A19 | `fcn_plotRoad_plotXYI.m`, `plotXYZI`, `plotLLI`, `plotLLCircle` | A colormap given by name was looked up with `colormap(name)`. | A figure opened even when nothing was plotted. | Colormaps looked up by their function (256 colors). TEST 20008 (plotXYI), 20010 (plotXYZI), 20006 (plotLLI), 20007 (plotLLCircle). Commits 7a833f1 and 1d2da6d, in pull request #5. |
+| A20 | `fcn_plotRoad_plotXYI.m`, `plotXYZI`, `plotLLI`, `plotLLCircle` | The default color came from `gca`/`gcf`; a `plotFormat` with neither Color nor colorMap stopped with "Unrecognized ... colors". | A figure opened even when nothing was plotted; that `plotFormat` failed. | Default color from the target figure's axes, else MATLAB's first default color. Same tests and commits as A19. |
+| A21 | `fcn_plotRoad_plotLLI.m`, `plotLLCircle` | With no `plotFormat`, plotting into a figure that already held a plot used `flag_make_new_plot` before setting it. | The second plot stopped with "Unrecognized function or variable 'flag_make_new_plot'". | Variable set on every path. TEST 20005 (plotLLI), 20006 (plotLLCircle). Commit 1d2da6d, in pull request #5. |
+| B003 | `fcn_plotRoad_plotTraceXY.m`, `plotTraceLL` | Fast mode (`figNum = -1`) still reached `figure(-1)`. | Every fast-mode call stopped with an error. | Fast mode plots nothing and opens no figure, as `plotXY` and `plotLL` do. FAST 80002. Commit 5bf174f, in pull request #8 (9d64856). |
+
+**Where A1–A13 stand** (2026-12-17): all fixed in pull request #5 (ebef08e), each with a test case that failed first, except two parts left open on purpose: **A3's** longer-term change (make `figNum` optional and last in `plotHeadTailXY/LL`) changes callers in other repos and waits on Sean (work-queue W014); **A6's** default plot into figure 678532 when no figure number is given is kept for now (work-queue Q011, recommended A, not yet answered). A6's fast-mode part is fixed.
 
 **Header and FORMAT mismatches** (no behaviour change; fix while editing):
 
@@ -154,6 +170,7 @@ Key: **Q###** from Claude, options lettered, recommended first. (Answers in pare
 ## Change log
 
 - 2026-12-08 3:47 PM, Sean: "as a first task, please scan all the codes in PlotRoad. Assess compliance with template, look for bugs in argument listings, missing test cases, and out-of-date or incorrect README items. Please suggest improvements." Claude wrote this review the same afternoon (read-only; no code run).
+- 2026-12-17 12:36 PM, Claude (work-queue W022; Sean's DONE EDITING at 12:35 PM): added A14–A21 and B003, found after the review, to section 3, each with its fix, test case and commit, from the commit messages of pull requests #5 and #8; noted where A1–A13 stand, and the Status line. No other section changed.
 
 ## Sources
 
