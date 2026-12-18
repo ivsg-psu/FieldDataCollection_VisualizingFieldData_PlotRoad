@@ -28,6 +28,10 @@
 % - The new Axes= option (W021, Q062 B): TEST case 20011 (plots into the
 %   % map axes given and no other; FigNum with Axes; the error IDs badAxes
 %   % and axesNotInFigure)
+% - The new IntensityRange= and IntensityLabel= options (W021, piece
+%   % P4): DEMO case 10005 (speeds on a fixed scale with a colorbar) and
+%   % TEST case 20012 (colors in the data's units, end colors outside the
+%   % range, the colorbar's scale, the error IDs)
 
 % TO-DO:
 % 
@@ -206,6 +210,30 @@ LLIdata = [40.8643 -77.8311 0; 40.8644 -77.8309 0.5; 40.8645 -77.8307 1];
 good_indicies = ~isnan(h_plot);
 assert(all(ishandle(h_plot(good_indicies))));
 assert(isequal(ancestor(h_plot(find(good_indicies,1)),'figure'), findall(groot,'Type','figure','Number',figNum)));
+
+%% DEMO case: speeds colored red (slow) to green (fast) on a fixed 0 to 40 mph scale, with a colorbar
+
+figNum = 10005;
+titleString = sprintf('DEMO case: speeds colored on a fixed 0 to 40 mph scale, with a colorbar');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% A short drive: [Latitude Longitude Speed in mph], speeding up from 5 to 30
+LLIdata = [40.8643+(0:19)'*2E-5, -77.8311+(0:19)'*2E-5, linspace(5,30,20)'];
+
+% LLIdata: the points with the speed in the 3rd column; '.': dots;
+% fcn_plotRoad_colorRamp("redYellowGreen", NColors=16): 16 colors, red to
+% green; FigNum=figNum: the figure; IntensityRange=[0 40]: the speeds of
+% the first and last color, so other plots can share this scale;
+% IntensityLabel: adds a colorbar with this label
+fcn_plotRoad_plotLLI(LLIdata, '.', fcn_plotRoad_colorRamp("redYellowGreen", NColors=16), FigNum=figNum, ...
+    IntensityRange=[0 40], IntensityLabel='Speed (mph)');
+
+% Check results: a colorbar from 0 to 40 mph, with its label
+colorBar = findall(findall(groot,'Type','figure','Number',figNum),'Type','colorbar');
+assert(isscalar(colorBar));
+assert(isequal(colorBar.Limits, [0 40]));
+assert(strcmp(colorBar.Label.String, 'Speed (mph)'));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -598,6 +626,48 @@ badCases = {
     {LLIdata, 'b.', [], 'Axes', plainAxes},                    'plotRoad:plotLLI:badAxes';          % not map axes
     {LLIdata, 'b.', [], 'Axes', [leftMap rightMap]},           'plotRoad:plotLLI:badAxes';          % two axes
     {LLIdata, 'b.', [], 'FigNum', figNum+1, 'Axes', leftMap},  'plotRoad:plotLLI:axesNotInFigure';  % another figure
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        fcn_plotRoad_plotLLI(badCases{ith_case,1}{:});
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
+%% Test case: IntensityRange sets the colors in the data's units; values outside take the end colors
+
+figNum = 20012;
+titleString = sprintf('Test case: IntensityRange sets the colors; values outside it take the end colors');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+fourColors = [1 0 0; 1 1 0; 0 1 0; 0 0 1];   % red, yellow, green, blue
+% Intensities -5, 10, 20 and 99 on the scale [10 20]: -5 and 10 are the
+% first color, 20 and 99 the last
+LLIdata = [40.8643 -77.8311 -5; 40.8644 -77.8310 10; 40.8645 -77.8309 20; 40.8646 -77.8308 99];
+[h_plot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, '.', fourColors, FigNum=figNum, IntensityRange=[10 20]);
+assert(isequal(sort(indiciesInEachPlot{1}), [1;2]));
+assert(isequal(sort(indiciesInEachPlot{4}), [3;4]));
+assert(isequal(get(h_plot(1),'Color'), [1 0 0]) && isequal(get(h_plot(4),'Color'), [0 0 1]));
+
+% No label: no colorbar
+assert(isempty(findall(findall(groot,'Type','figure','Number',figNum),'Type','colorbar')));
+
+% A label with no range: the colorbar shows the data's own range
+fcn_plotRoad_plotLLI(LLIdata, '.', fourColors, FigNum=figNum, IntensityLabel="Value");
+colorBar = findall(findall(groot,'Type','figure','Number',figNum),'Type','colorbar');
+assert(isequal(colorBar.Limits, [-5 99]));
+
+% Bad options: each with its own error ID
+badCases = {
+    {LLIdata, '.', [], 'FigNum', figNum, 'IntensityRange', [20 10]},     'plotRoad:plotLLI:badIntensityRange';  % high below low
+    {LLIdata, '.', [], 'FigNum', figNum, 'IntensityRange', 5},           'plotRoad:plotLLI:badIntensityRange';  % one number
+    {LLIdata, '.', [], 'FigNum', figNum, 'IntensityRange', [0 Inf]},     'plotRoad:plotLLI:badIntensityRange';  % not finite
+    {LLIdata, '.', [], 'FigNum', figNum, 'IntensityLabel', 7},           'plotRoad:plotLLI:badIntensityLabel';  % not text
     };
 for ith_case = 1:size(badCases,1)
     errorID = '';

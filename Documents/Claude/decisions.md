@@ -216,3 +216,10 @@ Affects: W021, design file sections 3, 5, 6; plotLL and plotLLI (new Axes= optio
 Q064 "Options A, B, and C exposed as optional inputs, with A as default": the object-to-map helper (P3) takes an optional input for its zoomed-out behaviour: marker (default, below a caller-set pixel size), hide, or nothing.  ← Q064
 Why: Sean's choice; all three kept as options.
 Affects: W021, design file section 9.3, the P3 helper and its test.
+
+## D036 · 2026-12-18 approx. 00:55 ET (recorded 00:56) · Sean Brennan
+Asked before Sean stepped away for the night (00:54: "I'm planning to step away from the computer for the rest of the night").
+- Q065 "A: Yes, separate branch": after release A, Claude writes the card #2 fix the background check proposed (demo 7's replay draws once then moves handles; a guard so a click cannot start a second redraw; drawing moved out of the button's callback) on its own claude/ branch, with hidden tests; Sean checks B006 and B007 on screen.  ← Q065
+- Q066 "A: Go on to B": after release A's tests pass, Claude starts release B on the same branch; Sean reviews both in the morning.  ← Q066
+Why: options as offered.
+Affects: W021 (releases A and B), card #2 (B006, B007).
