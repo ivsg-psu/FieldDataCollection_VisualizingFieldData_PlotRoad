@@ -30,6 +30,11 @@
 %   % (was fcn_plotRoad_plotLL:badLLdata)
 % - Added TEST case 20012: LLdata with no figure number plots nothing,
 %   % with no error (bug B008, Q054 A)
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The new Axes= option (W021, Q062 B): DEMO case 10005 (two maps in one
+%   % figure) and TEST case 20013 (adding to a map, FigNum with Axes, and
+%   % the error IDs badAxes and axesNotInFigure)
 
 % TO-DO:
 % 
@@ -130,6 +135,36 @@ h_geoplot = fcn_plotRoad_plotLL(LLdata, 'r.-', FigNum=figNum);
 % Check results: a line, in this figure
 assert(ishandle(h_geoplot));
 assert(isequal(ancestor(h_geoplot,'figure'), findall(groot,'Type','figure','Number',figNum)));
+
+%% DEMO case: two maps side by side in one figure, with Axes=
+
+figNum = 10005;
+titleString = sprintf('DEMO case: two maps side by side in one figure, with Axes=');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+LLdata = [
+    40.86426763900005, -77.83108116099999
+    40.86432365200005, -77.83098509099995
+    40.86435301300003, -77.83093857199998
+    40.86439877000004, -77.83087253399998];
+
+% The figure and its two map axes, made first
+figHandle = figure(figNum);
+leftMap = geoaxes('Parent', figHandle, 'Position', [0.05 0.1 0.42 0.8]);
+rightMap = geoaxes('Parent', figHandle, 'Position', [0.55 0.1 0.42 0.8]);
+
+figuresBefore = numel(findall(groot,'Type','figure'));   % (for automatic testing only)
+
+% LLdata: the [Latitude Longitude] points; 'r.-' and 'b.-': the plot
+% styles; Axes=leftMap / Axes=rightMap: the map axes to plot into (no
+% figure number needed)
+h_left = fcn_plotRoad_plotLL(LLdata, 'r.-', Axes=leftMap);
+h_right = fcn_plotRoad_plotLL(LLdata, 'b.-', Axes=rightMap);
+
+% Check results: each line in its own map, and no other figure opened
+assert(isequal(h_left.Parent, leftMap) && isequal(h_right.Parent, rightMap));
+assert(isequal(numel(findall(groot,'Type','figure')), figuresBefore));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -495,6 +530,51 @@ assert(isequal(h_geoplot,0));
 
 % No figure opened
 assert(isempty(findall(groot,'Type','figure')));
+
+%% Test case: Axes= adds to a map; with FigNum it must be the same figure; bad Axes give their own error IDs
+
+figNum = 20013;
+titleString = sprintf('Test case: Axes= adds to a map, matches FigNum, and bad Axes give their own error IDs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum); figure(figNum+1); close(figNum+1);
+close all;
+
+LLdata = [40.8642 -77.8311; 40.8643 -77.8312; 40.8645 -77.8314];
+figHandle = figure(figNum);
+mapAxes = geoaxes('Parent', figHandle);
+
+% An empty map is set up, then a second call adds to it (two lines)
+fcn_plotRoad_plotLL(LLdata, 'r.-', Axes=mapAxes);
+fcn_plotRoad_plotLL(LLdata+0.0001, 'b.-', Axes=mapAxes);
+assert(numel(findall(mapAxes,'Type','line'))==2);
+
+% The same figure's number with Axes is fine; FigNum=-1 still plots
+% nothing
+h_same = fcn_plotRoad_plotLL(LLdata, 'g', FigNum=figNum, Axes=mapAxes);
+assert(isequal(h_same.Parent, mapAxes));
+h_fast = fcn_plotRoad_plotLL(LLdata, 'g', FigNum=-1, Axes=mapAxes);
+assert(isequal(h_fast,0));
+assert(numel(findall(mapAxes,'Type','line'))==3);
+
+% Bad Axes: each with its own error ID
+otherFigure = figure(figNum+1);
+plainAxes = axes('Parent', otherFigure);
+badCases = {
+    {LLdata, 'r', 'Axes', plainAxes},                   'plotRoad:plotLL:badAxes';          % not map axes
+    {LLdata, 'r', 'Axes', [mapAxes mapAxes]},           'plotRoad:plotLL:badAxes';          % two axes
+    {LLdata, 'r', 'Axes', 5},                           'plotRoad:plotLL:badAxes';          % a number
+    {LLdata, 'r', 'FigNum', figNum+1, 'Axes', mapAxes}, 'plotRoad:plotLL:axesNotInFigure';  % another figure
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        fcn_plotRoad_plotLL(badCases{ith_case,1}{:});
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

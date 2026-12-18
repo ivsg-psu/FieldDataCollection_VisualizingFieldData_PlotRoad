@@ -51,6 +51,13 @@ function [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, plotFor
 %      maximize speed. Give it in only one of the two forms: giving both
 %      is an error.
 %
+%      Axes (Name=Value option): map axes (geoaxes) to plot into, for a
+%      figure that holds more than one map or a map beside other plots.
+%      Giving Axes asks for a plot, so FigNum may be left out; if given,
+%      it must be the number of the figure that holds the axes (-1 still
+%      means fast mode: nothing is plotted). No figure is brought to the
+%      front.
+%
 % OUTPUTS:
 %
 %      h_geoplot: the handle to the plotting results, with one handle per
@@ -67,6 +74,11 @@ function [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, plotFor
 %                                      an RGB color or a structure
 %      plotRoad:plotLLI:figNumTwice    the figure number was given both as
 %                                      the 4th input and as FigNum=
+%      plotRoad:plotLLI:badAxes        Axes is not one set of map axes
+%                                      (geoaxes)
+%      plotRoad:plotLLI:axesNotInFigure  Axes and a figure number were
+%                                      both given, and the axes are in
+%                                      another figure
 %
 % DEPENDENCIES:
 %
@@ -128,6 +140,12 @@ function [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, plotFor
 %   % * Header: LLIdata is [Nx3], as the check has always required (it
 %   %   said 3 or more columns)
 %   % * No change to what is plotted
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - New Name=Value option Axes: plots into the map axes given, through
+%   % fcn_plotRoad_plotLL's own Axes option, so one figure can hold
+%   % several maps (W021, Q062 B, D034). Every existing call works as
+%   % before
 
 % TO-DO:
 %
@@ -140,14 +158,19 @@ function [h_geoplot, indiciesInEachPlot] = fcn_plotRoad_plotLLI(LLIdata, plotFor
 % Only FigNum is a Name=Value option: other options would make some older
 % calls ambiguous, since MATLAB also accepts a shortened option name; no
 % format string or colormap name starts with 'fi', so FigNum cannot be
-% confused with one (W025 probe).
+% confused with one (W025 probe). Axes is safe for the same reason: no
+% format string, and no colormap name, is a shortened form of "Axes" ("a",
+% "ax", "axe"); "autumn" is not.
 arguments
     LLIdata
     plotFormat = []         % Plot style; [] for the default
     colorMap = []           % Colormap name or matrix; [] for the default
     figNum = []             % Older form of FigNum, kept for existing calls
     options.FigNum = []     % Figure to plot into; [] for no plot, -1 for fast mode
+    options.Axes = []       % Map axes to plot into; [] to use the figure's
 end
+axesTarget = options.Axes;
+flag_use_axes = ~isempty(axesTarget);
 
 % Use the figure number from whichever form was given
 if ~isempty(options.FigNum)
@@ -215,6 +238,20 @@ if 0==flag_max_speed
             error('plotRoad:plotLLI:badLLIdata', ...
                 'LLIdata must be an N x 3 numeric matrix [Latitude Longitude Intensity], with N of at least 1.');
         end
+
+        % Check the Axes input: one set of map axes, still open, and in
+        % the figure named by the figure number if one was given too
+        if flag_use_axes
+            if ~isscalar(axesTarget) || ~isgraphics(axesTarget) || ~isa(axesTarget,'matlab.graphics.axis.GeographicAxes')
+                error('plotRoad:plotLLI:badAxes', ...
+                    'Axes must be one set of open map axes (made by geoaxes).');
+            end
+            axesFigure = ancestor(axesTarget,'figure');
+            if ~isempty(figNum) && ~isequal(figNum, axesFigure.Number) && ~isequal(figNum, axesFigure)
+                error('plotRoad:plotLLI:axesNotInFigure', ...
+                    'The Axes given are not in the figure given as the figure number.');
+            end
+        end
     end
 end
 
@@ -251,7 +288,7 @@ end
 
 % Does user want to specify figNum?
 flag_do_plots = 0;
-if (0==flag_max_speed) && ~isempty(figNum)
+if (0==flag_max_speed) && (~isempty(figNum) || flag_use_axes)
     flag_do_plots = 1;
 end
 
@@ -293,12 +330,15 @@ if isempty(colorMapToUse)
         % and the old code stopped when the figure already had a plot (A21)
         colors = get(groot,'DefaultAxesColorOrder');
         index  = 1;
-        if 1==flag_do_plots && ishghandle(figNum)
+        existingAxes = [];
+        if 1==flag_do_plots && flag_use_axes
+            existingAxes = axesTarget;
+        elseif 1==flag_do_plots && ishghandle(figNum)
             existingAxes = get(figNum,'CurrentAxes');
-            if ~isempty(existingAxes) && isprop(existingAxes,'ColorOrderIndex')
-                colors = get(existingAxes,'ColorOrder');
-                index  = get(existingAxes,'ColorOrderIndex');
-            end
+        end
+        if ~isempty(existingAxes) && isprop(existingAxes,'ColorOrderIndex')
+            colors = get(existingAxes,'ColorOrder');
+            index  = get(existingAxes,'ColorOrderIndex');
         end
         colorToScale = colors(index,:);
     end
@@ -375,7 +415,12 @@ if flag_do_plots
             Y_data_selected = Lon_data(plotting_indicies,:);
 
             % Do the plotting
-            h_geoplot(ith_color,1)  = fcn_plotRoad_plotLL([X_data_selected Y_data_selected], (tempPlotFormat), (figNum));
+            if flag_use_axes
+                % Into the map axes given (no figure is brought to the front)
+                h_geoplot(ith_color,1)  = fcn_plotRoad_plotLL([X_data_selected Y_data_selected], (tempPlotFormat), Axes=axesTarget);
+            else
+                h_geoplot(ith_color,1)  = fcn_plotRoad_plotLL([X_data_selected Y_data_selected], (tempPlotFormat), (figNum));
+            end
 
             % Save the indicies
             indiciesInEachPlot{ith_color} = indicies_data(plotting_indicies,:);

@@ -23,6 +23,11 @@
 %   % 20007 and 20008), 20009 (both forms at once is an error), 20010
 %   % (each bad input gives its own error ID), and FAST case 80004
 %   % (FigNum=-1)
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The new Axes= option (W021, Q062 B): TEST case 20011 (plots into the
+%   % map axes given and no other; FigNum with Axes; the error IDs badAxes
+%   % and axesNotInFigure)
 
 % TO-DO:
 % 
@@ -549,6 +554,55 @@ for ith_case = 1:size(badCases,1)
         % After {:}, the option is given as 'FigNum', value: MATLAB does not
         % allow FigNum=value there
         fcn_plotRoad_plotLLI(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+close all;
+
+%% Test case: Axes= plots into the map axes given, beside a second map; bad Axes give their own error IDs
+
+figNum = 20011;
+titleString = sprintf('Test case: Axes= plots into the map axes given; bad Axes give their own error IDs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum); figure(figNum+1); close(figNum+1);
+close all;
+
+% Points along a short line, intensity rising from 0 to 1
+LLIdata = [40.8643+(0:9)'*1E-5 -77.8311+(0:9)'*1E-5 linspace(0,1,10)'];
+
+% Two map axes in one figure; the intensity plot goes in the right one only
+figHandle = figure(figNum);
+leftMap = geoaxes('Parent', figHandle, 'Position', [0.05 0.1 0.42 0.8]);
+rightMap = geoaxes('Parent', figHandle, 'Position', [0.55 0.1 0.42 0.8]);
+figuresBefore = numel(findall(groot,'Type','figure'));
+h_geoplot = fcn_plotRoad_plotLLI(LLIdata, 'b.', [], Axes=rightMap);
+plotted = h_geoplot(~isnan(double(h_geoplot)));
+assert(~isempty(plotted));
+assert(numel(findall(rightMap,'Type','line'))==numel(plotted));
+assert(isempty(findall(leftMap,'Type','line')));
+assert(numel(findall(groot,'Type','figure'))==figuresBefore);   % no figure opened
+
+% With the matching figure number too: same; FigNum=-1: nothing plotted
+fcn_plotRoad_plotLLI(LLIdata, 'r.', [], FigNum=figNum, Axes=leftMap);
+assert(~isempty(findall(leftMap,'Type','line')));
+linesBefore = numel(findall(leftMap,'Type','line'));
+fcn_plotRoad_plotLLI(LLIdata, 'r.', [], FigNum=-1, Axes=leftMap);
+assert(numel(findall(leftMap,'Type','line'))==linesBefore);
+
+% Bad Axes: each with its own error ID
+otherFigure = figure(figNum+1);
+plainAxes = axes('Parent', otherFigure);
+badCases = {
+    {LLIdata, 'b.', [], 'Axes', plainAxes},                    'plotRoad:plotLLI:badAxes';          % not map axes
+    {LLIdata, 'b.', [], 'Axes', [leftMap rightMap]},           'plotRoad:plotLLI:badAxes';          % two axes
+    {LLIdata, 'b.', [], 'FigNum', figNum+1, 'Axes', leftMap},  'plotRoad:plotLLI:axesNotInFigure';  % another figure
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        fcn_plotRoad_plotLLI(badCases{ith_case,1}{:});
     catch thisError
         errorID = thisError.identifier;
     end

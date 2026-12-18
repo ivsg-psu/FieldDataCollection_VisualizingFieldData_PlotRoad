@@ -101,7 +101,7 @@ Sean is right; the first estimate was too high. Read in `fcn_plotRoad_plotLLI` (
 2. **N handles, not one.** To grow a trace frame by frame, VDClass changes one `geoscatter`'s data with one `set` call. With plotLLI, every frame has to re-sort the points into N handles. That re-sorting is what `animatePlot('plotLLI', 0, …)` does in demo 7, and the card #2 check suspects it in demo 7's hang.
 3. **No axes target** (fixed by Q062 B).
 
-So P4 adds options to `plotLLI`: a `ValueRange=` (the values at the two ends of the colours), a `Colorbar=` label, and an `Axes=`. It also returns enough to update the trace in one call. About 1–2 h with tests. It may also help card #2: if demo 7 moves to the one-call update, the per-frame re-sort is gone. That fix belongs to card #2, not to this card.
+So P4 adds options to `plotLLI`: an `IntensityRange=` (the values at the two ends of the colours), an `IntensityLabel=` (the colorbar's label), and an `Axes=` (done, 2026-12-18). The names start with "I", not "V" or "C", for a reason found while adding `Axes=`. MATLAB accepts a shortened option name, so an old call such as `plotLLI(data, 'v', …)`, with `'v'` the triangle marker, would be read as the option `ValueRange`. The same happens with `'c'` (cyan) and `Colorbar`. No format string starts with "i" or "a". It also returns enough to update the trace in one call. About 1–2 h with tests. It may also help card #2: if demo 7 moves to the one-call update, the per-frame re-sort is gone. That fix belongs to card #2, not to this card.
 
 ## 6. Plan
 
