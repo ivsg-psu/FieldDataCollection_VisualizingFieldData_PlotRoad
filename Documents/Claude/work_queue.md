@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q067 · S001 · W031 · D037 · T006 · B009 · L009 · R001
+Next IDs: Q067 · S001 · W031 · D037 · T007 · B009 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals

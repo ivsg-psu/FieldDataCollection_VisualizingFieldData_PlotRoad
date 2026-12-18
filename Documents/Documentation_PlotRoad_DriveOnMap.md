@@ -6,9 +6,9 @@
 
 ## Review now
 
-- Section 8: what P2's handoff copy should look like (a text to give the other repo's session).
-- Section 9: the object-to-map helper (P3) and how it handles zooming out; open question Q064.
-- Section 5.5: why P4 is small after all.
+- Section 10: what was built overnight (releases A and B), with pictures. Every piece passed its own test script in a hidden MATLAB; the look is Sean's to judge.
+- Section 7: the VDClass → PlotRoad option table, updated to the names as built.
+- Section 8: what P2's handoff copy should look like (a text to give the other repo's session). P2 is the only piece not built.
 
 ## 1. What was read, and what was not
 
@@ -119,17 +119,26 @@ Outside PlotRoad, next steps:
 
 | VDClass option | PlotRoad input | Note |
 |---|---|---|
-| `drive` (Time, X, Y, Phi, U, SteeringAngles) | drive structure (Time, X, Y, Yaw, Value, SteeringAngle) | The wrapper renames and converts |
+*Updated 2026-12-18 to the names as built in `fcn_plotRoad_plotDriveOnMap`.*
+
+| VDClass option | PlotRoad input | Note |
+|---|---|---|
+| `drive` (Time, X, Y, Phi, U, SteeringAngles) | `drive` structure: `Time`, `X`, `Y`, `Yaw`, optional `Value`, `SteeringAngle`, `Station` | The wrapper renames `Phi` to `Yaw`, sets `Value = U/0.44704` (mph), `SteeringAngle = SteeringAngles(:,1)` |
 | `referenceLLA` | `referenceLLA` | Same |
-| `View` | separate functions in release A; `View=` in release B's drive function | Q061 |
-| `ColorScheme` | `ColorRamp=` (name or N x 3 matrix) | One or several |
-| `Basemap`, `RouteLatLon`, `Places`, `WindowSize`, `FrameStep`, `FrameDelay`, `TileWait`, `ShowTime`, `TitleString`, `GifFile`, `PngFile`, `Animate`, `PlaySpeed`, `SteeringDrawGain`, `WindowName`, `Visible`, `FigNum` | same names | General already |
-| `SpeedPlan` | `ReferenceCurves=` (names plus [x y]) and the drive's `Station` | Speed-plan meaning stays in VDClass |
-| `SpeedLimits` | one more reference curve, dashed | — |
-| `StationStep` | `DistanceMarkStep=` | — |
-| `VehicleParameters` | `VehicleSize=` [a b trackWidth tireRadius frontOverhang rearOverhang] | The wrapper fills it from `fcn_VD_brushModelParameters`; overhangs no longer guessed inside |
-| (credit text, inside) | `CreditText=` | — |
-| (mph, colorbar label, inside) | `ValueLabel=`, `ValueRange=` | — |
+| `View` "speed", "follow", "all" | `View` "route" (with `ShowPanel=true`), "follow", "all" | "speed" becomes "route" plus the panel |
+| `ColorScheme` "redgreen", "blue" (one or several) | `ColorRamp` "redYellowGreen", "blue" (one or several), or a matrix | — |
+| `Basemap`, `RouteLatLon`, `Places`, `WindowSize`, `FrameStep`, `FrameDelay`, `TileWait`, `ShowTime`, `TitleString`, `GifFile`, `PngFile`, `Animate`, `PlaySpeed`, `SteeringDrawGain`, `FigNum` | same names | — |
+| `Visible` | (none) | A figure number draws visibly; no figure number and a file draws hidden (D033) |
+| `WindowName` | (none) | The wrapper sets the figure's `Name` after the call |
+| `SpeedPlan` (Path, Station, Speed, CorneringSpeed) | `ReferenceCurves` (Name, X, Y, Style) and `drive.Station` | The wrapper computes the drive's distance along the plan (or a path library does, Q063) and passes the plan and cornering limit as curves |
+| `SpeedLimits` | one more reference curve, `Style '--'` | A single limit: one Y value, drawn across the panel |
+| `StationStep` | `DistanceMarkStep` | Marks are placed along the drive itself, not along the plan's path |
+| `VehicleParameters` | `VehicleSize` structure: `A`, `B`, `TrackWidth`, `TireRadius`, optional `FrontOverhang`, `RearOverhang`, `BodyWidth` | The wrapper fills it from `fcn_VD_brushModelParameters` |
+| (credit text, inside) | `CreditText` | — |
+| (mph, colorbar label, inside) | `ValueLabel`, `ValueRange` | — |
+| (output) `DriveStation` | (none) | The wrapper has it already, since it computes it |
+
+**Changed in VDClass since the 12:10 AM read:** when PlotRoad's code was written, VDClass's own copy had gained an `AxesMode` layout and axes tags. Those are not in this table. VDClass's session should compare them before it writes the wrapper.
 
 Every VDClass option has a home, so the split loses nothing. This is the check named as the weakest point in the chat at 12:01 AM.
 
@@ -160,7 +169,61 @@ A map is zoomed over a far larger range than an ordinary XY plot. Three helpers 
 
 Sean, Q064 (00:40, D035): "Options A, B, and C exposed as optional inputs, with A as default". So the default is the marker (1), hide and leave are options, and simplifying (helper 1) is a separate step.
 
+## 10. What was built (2026-12-18, overnight)
+
+All on branch `claude/2026-12-17-after-merge14`. Each function has its own test script; each was run in a hidden MATLAB (R2025b) and passed. The callers of `plotLL` and `plotLLI` were run too (`animatePlot`, `plotHeadTailLL`, `plotLLCircle`, `plotTraceLL`), and all passed.
+
+| Piece | Where | Test |
+|---|---|---|
+| P5 colour ramps | new `fcn_plotRoad_colorRamp` ("redYellowGreen", "blue"; `Flip=`, `NColors=`) | passed, 2.7 s |
+| P13b GIF writer | new `fcn_plotRoad_writeGifFrame` (colours fixed by frame 1; hidden figures) | passed, 7.3 s |
+| Q062 B | `Axes=` in `fcn_plotRoad_plotLL` and `fcn_plotRoad_plotLLI` | passed, with the 4 callers |
+| P4 | `IntensityRange=`, `IntensityLabel=` in `fcn_plotRoad_plotLLI` | passed |
+| P3 | new `fcn_plotRoad_calcObjectLL` and `fcn_plotRoad_plotObjectLL` (section 9) | passed, 2.2 s and 6.6 s |
+| P6, P7, P11, P13c, P14, P15 (release A) | new `fcn_plotRoad_plotDriveOnMap`, views "route" and "follow" | passed |
+| P8, P10, P12, P13a (release B) | the same function: the panel, distance marks, View "all", `Animate=` | passed, 22.8 s |
+| P2 | not built: waits for the other repo's copy (section 8) | — |
+
+**The drive-level function.** `fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, ...)`. The drive is a structure: `Time`, `X`, `Y`, `Yaw`, and optional `Value`, `SteeringAngle` and `Station` (Q059, both). The basic pieces (`calcObjectLL`, `plotLLI`) take arrays. The vehicle is placed with `calcObjectLL` about its own position, so it is exact anywhere. It follows `Yaw`, so a drifting car shows: TEST case 20002 checks a car moving north while facing east. VDClass's B012 test (the follow map and colorbar stay still) is kept as BUG case 90001 and passes: 0 pixels of the colorbar change between frames.
+
+The three views in one figure (`View="all"`, still picture at t = 7 s):
+
+![The route map with distance marks, the camera following the car drawn to scale over satellite imagery, and speed against distance with a speed limit](../Images/fcn_plotRoad_plotDriveOnMap_all.png)
+
+The follow camera as a GIF, front wheels drawn at 4 times their angle:
+
+![The camera following the car; the colorbar and the map's place stay still](../Images/fcn_plotRoad_plotDriveOnMap_follow.gif)
+
+`plotObjectLL`: the same car outline zoomed in, and zoomed out to the town, where it becomes a marker:
+
+![A car's outline to scale, and as a marker when zoomed out](../Images/fcn_plotRoad_plotObjectLL_zoom.png)
+
+**Not checked (each needs a screen):**
+- live play (`Animate=true`) in a visible window: the hidden test plays 20 frames without waiting;
+- a mouse-wheel zoom firing `plotObjectLL`'s swap;
+- that closing the window during play stops cleanly: the code checks the figure each frame, but no test closes it mid-play.
+
+A flaw in the object picture above, not in the function: the left map's latitude labels are cut at the edge, because the review script placed the axes too far left.
+
 ## Tests for the user
+
+**T006.** The drive-on-map functions on screen (look and pace). Setup, in MATLAB from the repo root after running `script_demo_plotRoad` once:
+
+    close all; clear functions; clc
+    script_test_fcn_plotRoad_plotDriveOnMap
+
+Then, for live play:
+
+    times = (0:0.05:10)'; speeds = hypot(2, 3*times+5);
+    drive = struct('Time', times, 'X', 2*times, 'Y', 1.5*times.^2 + 5*times, 'Yaw', atan2(3*times+5, 2), 'Value', speeds/0.44704, 'SteeringAngle', 0.05*sin(2*times), 'Station', cumtrapz(times, speeds));
+    carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31);
+    fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, ColorRamp=["redYellowGreen" "blue"], FigNum=1);
+
+- (A) Figures 10001–10003: the layout, the colours and the distance labels read well.
+- (B) The live play is smooth, and the camera map does not jump.
+- (C) Closing figure 1 during play stops it, with no error.
+
+
 
 (none yet: they come with release A's pictures)
 
