@@ -197,3 +197,22 @@ Affects: fcn_plotRoad_plotTraces, fcn_plotRoad_plotLL and its test, style_except
 - Q055 "A: Approve, read only" (17:20) and Q056 "A: Yes, I'll give the path" (17:24): read-only folder approvals for the study; their one home is the Approved folders list in CLAUDE.local.md.  ← Q055, Q056
 Why: option as offered (Q057 A was the study's recommendation; B, MATLAB only, would own a text parser at state scale).
 Affects: Documents/Documentation_PlotRoad_OSMPlacementStudy_2026-12-17.md (sections 1, 4, 8); no PlotRoad code. The OSM repo itself is not PlotRoad's to create.
+
+## D033 · 2026-12-18 00:07 and 00:34 ET · Sean Brennan
+- Q059 (both): "Can we do both? The reason: the drive structure can show the car drifting, spinning, steering, etc. whereas the plain array basically makes a car act like an icon". Primitives take arrays; the drive-level function takes a structure with general field names (design file section 5.1).  ← Q059
+- Q060 "(A)": with FigNum empty and a GIF or PNG asked for, draw in a hidden figure, write the files, close it. Rule, agreed 00:34 ("Yes, totally agree."): a function with a file output (GifFile=, PngFile=) draws in a hidden figure of its own when FigNum is empty and closes it at the end; every other function keeps "empty FigNum, no plot".  ← Q060
+Why: options as offered; the rule answers Sean's question whether to adopt Q060 A elsewhere.
+Affects: W021's new functions and their headers; release notes.
+
+## D034 · 2026-12-18 00:34 ET · Sean Brennan
+- Q061 "(A), then (B) if time permits tonight": release A first (section 6 of Documents/Documentation_PlotRoad_DriveOnMap.md), then release B.  ← Q061
+- Q062 "(B)": Axes= is added to fcn_plotRoad_plotLL and fcn_plotRoad_plotLLI too, in this card.  ← Q062
+- Q063 "(A) - there are other libraries we have that already do this (Path, for example)": PlotRoad takes distance along a path as an input.  ← Q063
+- P2 (vehicle outline in XY): "this exact item is already completed in another repo. And it's simply a matter of standardizing the format so that it can be ingested here." Sean arranges a handoff copy with that repo's session; PlotRoad builds only the ingestion.
+Why: Sean's review of the design file, 00:34.
+Affects: W021, design file sections 3, 5, 6; plotLL and plotLLI (new Axes= option, both-form kept, D030/Q051).
+
+## D035 · 2026-12-18 approx. 00:40 ET (recorded 00:41) · Sean Brennan
+Q064 "Options A, B, and C exposed as optional inputs, with A as default": the object-to-map helper (P3) takes an optional input for its zoomed-out behaviour: marker (default, below a caller-set pixel size), hide, or nothing.  ← Q064
+Why: Sean's choice; all three kept as options.
+Affects: W021, design file section 9.3, the P3 helper and its test.
