@@ -13,6 +13,12 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %                     turned by the steering) with a colored trail behind
 %                     it. The map's place and the colorbar stay still from
 %                     frame to frame.
+%   View = "all"    : both maps side by side, and a panel under them of the
+%                     value against distance (or time); the vehicle moves
+%                     through all three together.
+%
+% The route view can have the same panel under it (ShowPanel=true). The
+% drive can also be played live in the figure (Animate=true).
 %
 % The vehicle's X and Y (m, east and north) are turned into latitude and
 % longitude about referenceLLA. The map tiles come over the internet;
@@ -27,7 +33,8 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %          (VehicleSize=...), (SteeringDrawGain=...), (WindowSize=...), ...
 %          (FrameStep=...), (FrameDelay=...), (TileWait=...), (ShowTime=...), ...
 %          (TitleString=...), (CreditText=...), (GifFile=...), (PngFile=...), ...
-%          (FigNum=...))
+%          (ShowPanel=...), (ReferenceCurves=...), (DistanceMarkStep=...), ...
+%          (Animate=...), (PlaySpeed=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -42,16 +49,22 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %                          example speed in mph). Left out: one color.
 %          SteeringAngle : N x 1, rad, the front road-wheel angle, for the
 %                          follow view's wheels. Left out: 0.
+%          Station       : N x 1, m, distance along the route (for example
+%                          from a path library). Given: the panel's x
+%                          axis is distance, and distance marks can be
+%                          drawn. Left out: the panel's x axis is time.
 %
 %      referenceLLA: [latitude longitude] or [latitude longitude altitude]
 %      of the point X = 0, Y = 0, degrees.
 %
 %      (OPTIONAL INPUTS, Name=Value)
 %
-%      View: "route" (default) or "follow".
+%      View: "route" (default), "follow" or "all".
 %
 %      ColorRamp: a ramp name for fcn_plotRoad_colorRamp ("redYellowGreen",
-%      the default; "blue") or an M x 3 colormap.
+%      the default; "blue") or an M x 3 colormap. Several names, such as
+%      ["redYellowGreen" "blue"]: Animate plays the drive once in each, and
+%      the last stays; GifFile and PngFile use the first.
 %
 %      ValueRange: [low high] of drive.Value for the first and last color.
 %      Default []: 0 to the data's top, rounded up to a multiple of 10.
@@ -104,6 +117,29 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %
 %      PngFile: "" (default: no PNG) or the PNG file for the still picture.
 %
+%      ShowPanel: true to draw the panel under the route view. Default
+%      false ("all" always has it; "follow" never).
+%
+%      ReferenceCurves: [] (default) or a structure array of curves drawn
+%      on the panel behind the drive's value, for example a plan or a
+%      limit: Name (legend text), X (distance or time, as the panel's x
+%      axis), Y (in the value's units), and optional Style (a line style,
+%      default '-'), Color (default grey). A curve with one Y value is drawn
+%      as a level line across the panel.
+%
+%      DistanceMarkStep: meters between distance marks along the drive on
+%      the route map (light dots with "120 m" labels, light on dark maps
+%      and dark on light ones), matched by the panel's x ticks. Default []:
+%      a round step giving 5 to 10 marks. 0: none. Needs drive.Station.
+%
+%      Animate: true plays the drive in the figure FigNum, by the clock
+%      (frames are dropped, not slowed, on a slow computer), then leaves
+%      the still picture. Closing the figure stops it. A hidden figure
+%      plays 20 frames without waiting (tests). Default false.
+%
+%      PlaySpeed: how many times faster than real time Animate plays.
+%      Default 4.
+%
 %      FigNum: the figure to draw in; it is left open, showing the still
 %      picture. A figure already open keeps its place and size. If empty
 %      ([], the default): with GifFile or PngFile, a hidden figure of its
@@ -119,6 +155,8 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %          FrameTimes  : F x 1 times drawn into the GIF, s ([] if none)
 %          FrameCount  : F
 %          GifFile, PngFile : the files written ("" if none)
+%          Closed      : true if the figure was closed during Animate
+%                        (then no file is written)
 %
 % ERRORS (each with its own ID, so a test or a caller can tell them apart):
 %
@@ -129,11 +167,17 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %                                              one value per time
 %      plotRoad:plotDriveOnMap:badReference    referenceLLA is not [lat lon]
 %                                              or [lat lon alt]
-%      plotRoad:plotDriveOnMap:badView         View is not "route" or
-%                                              "follow"
-%      plotRoad:plotDriveOnMap:badVehicleSize  the follow view has no
-%                                              VehicleSize with A, B,
+%      plotRoad:plotDriveOnMap:badView         View is not "route",
+%                                              "follow" or "all"
+%      plotRoad:plotDriveOnMap:badVehicleSize  the follow or all view has
+%                                              no VehicleSize with A, B,
 %                                              TrackWidth, TireRadius
+%      plotRoad:plotDriveOnMap:badReferenceCurves  ReferenceCurves is not a
+%                                              structure array with Name,
+%                                              X and Y
+%      plotRoad:plotDriveOnMap:noStation       DistanceMarkStep was given
+%                                              (not 0) but drive has no
+%                                              Station
 %      plotRoad:plotDriveOnMap:badValueRange   ValueRange is not [low high]
 %                                              with high above low
 %
@@ -172,12 +216,19 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %   %   B012 (the follow view's map and colorbar jumped from frame to
 %   %   frame). The vehicle is placed with fcn_plotRoad_calcObjectLL, about
 %   %   its own position each frame
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_plotRoad_plotDriveOnMap
+%   % * Release B of W021 (Sean, Q066 A): the panel under the map (value
+%   %   against distance or time, ReferenceCurves; piece P8), distance
+%   %   marks matched by the panel's ticks, their color picked from the
+%   %   map (DistanceMarkStep; P10), View "all" (both maps and the panel
+%   %   in one figure; P12), and live play (Animate, PlaySpeed, several
+%   %   ColorRamps; P13a)
 
 % TO-DO:
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu
-% - Release B: the panel under the map (value against distance or time),
-%   the "all" view, and live play in the figure
 % - The vehicle's outline from the other repo's handoff copy (piece P2),
 %   in place of the box and wheels built here from VehicleSize
 
@@ -206,6 +257,11 @@ arguments
     options.CreditText = ""
     options.GifFile = ""
     options.PngFile = ""
+    options.ShowPanel = false
+    options.ReferenceCurves = []
+    options.DistanceMarkStep = []
+    options.Animate = false
+    options.PlaySpeed = 4
     options.FigNum = []         % Figure to plot into; [] for a hidden one when files are asked for, -1 for fast mode
 end
 figNum = options.FigNum;
@@ -266,7 +322,7 @@ if 0==flag_max_speed
                 'drive must be a structure with Time, X, Y and Yaw (N x 1 each, N of at least 2).');
         end
         numberOfTimes = numel(drive.Time);
-        fieldsToMatch = intersect({'X','Y','Yaw','Value','SteeringAngle'}, fieldnames(drive));
+        fieldsToMatch = intersect({'X','Y','Yaw','Value','SteeringAngle','Station'}, fieldnames(drive));
         if any(cellfun(@(name) numel(drive.(name))~=numberOfTimes, fieldsToMatch))
             error('plotRoad:plotDriveOnMap:badSizes', ...
                 'Each field of drive (X, Y, Yaw, and Value and SteeringAngle if given) must have one value per time.');
@@ -278,16 +334,30 @@ if 0==flag_max_speed
                 'referenceLLA must be [latitude longitude altitude] or [latitude longitude].');
         end
 
-        % View: one of two words
-        if ~isscalar(view) || ~any(view==["route" "follow"])
+        % View: one of three words
+        if ~isscalar(view) || ~any(view==["route" "follow" "all"])
             error('plotRoad:plotDriveOnMap:badView', ...
-                'View must be "route" or "follow".');
+                'View must be "route", "follow" or "all".');
         end
 
-        % The follow view needs the vehicle's sizes
-        if view=="follow" && (~isstruct(options.VehicleSize) || ~all(isfield(options.VehicleSize, {'A','B','TrackWidth','TireRadius'})))
+        % The follow and all views need the vehicle's sizes
+        if view~="route" && (~isstruct(options.VehicleSize) || ~all(isfield(options.VehicleSize, {'A','B','TrackWidth','TireRadius'})))
             error('plotRoad:plotDriveOnMap:badVehicleSize', ...
-                'The follow view needs VehicleSize, a structure with A, B, TrackWidth and TireRadius (m).');
+                'The follow and all views need VehicleSize, a structure with A, B, TrackWidth and TireRadius (m).');
+        end
+
+        % ReferenceCurves: [] or a structure array with Name, X, Y
+        if ~isempty(options.ReferenceCurves) && (~isstruct(options.ReferenceCurves) ...
+                || ~all(isfield(options.ReferenceCurves, {'Name','X','Y'})))
+            error('plotRoad:plotDriveOnMap:badReferenceCurves', ...
+                'ReferenceCurves must be a structure array with Name, X and Y.');
+        end
+
+        % Distance marks need the distance along the route
+        if ~isempty(options.DistanceMarkStep) && ~isequal(options.DistanceMarkStep,0) ...
+                && ~(isfield(drive,'Station') && ~isempty(drive.Station))
+            error('plotRoad:plotDriveOnMap:noStation', ...
+                'DistanceMarkStep needs drive.Station, the distance along the route (m).');
         end
 
         % ValueRange: [] or two numbers, low then high
@@ -335,7 +405,7 @@ driveLLA = fcn_GPS_enu2lla([drive.X(:) drive.Y(:) zeros(numberOfTimes,1)], refer
 driveLatLon = driveLLA(:,1:2);
 
 plotInfo = struct('DriveLatLon', driveLatLon, 'FrameTimes', [], 'FrameCount', 0, ...
-    'GifFile', "", 'PngFile', "");
+    'GifFile', "", 'PngFile', "", 'Closed', false);
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -358,11 +428,17 @@ if flag_do_plots
     else
         valueHistory = zeros(numberOfTimes,1);
     end
+    % One colormap per ramp named; the first is used for files
     if isnumeric(options.ColorRamp)
-        colorMap = options.ColorRamp;
+        colorMaps = {options.ColorRamp};
     else
-        colorMap = fcn_plotRoad_colorRamp(options.ColorRamp, FigNum=-1);
+        rampNames = string(options.ColorRamp);
+        colorMaps = cell(1,numel(rampNames));
+        for ith_ramp = 1:numel(rampNames)
+            colorMaps{ith_ramp} = fcn_plotRoad_colorRamp(rampNames(ith_ramp), FigNum=-1);
+        end
     end
+    colorMap = colorMaps{1};
     valueRange = options.ValueRange;
     if isempty(valueRange)
         valueRange = [0 max(10*ceil(max(valueHistory)/10), 10)];
@@ -373,10 +449,19 @@ if flag_do_plots
         steeringHistory = zeros(numberOfTimes,1);
     end
 
-    % Defaults that depend on the view
-    basemapName = string(options.Basemap);
-    if strlength(basemapName)==0
-        if view=="route", basemapName = "streets-dark"; else, basemapName = "satellite"; end
+    % Distance along the route, if given (the panel's x axis and the marks)
+    stationHistory = [];
+    if isfield(drive,'Station') && ~isempty(drive.Station)
+        stationHistory = drive.Station(:);
+    end
+
+    % Defaults that depend on the view. Each map has its own basemap:
+    % streets for the whole route, satellite under the camera
+    routeBasemap = string(options.Basemap);
+    followBasemap = routeBasemap;
+    if strlength(routeBasemap)==0
+        routeBasemap = "streets-dark";
+        followBasemap = "satellite";
     end
     frameStep = options.FrameStep;
     if isempty(frameStep)
@@ -384,37 +469,89 @@ if flag_do_plots
     end
     tileWait = options.TileWait;
     if isempty(tileWait)
-        tileWait = double(view=="follow");
+        tileWait = double(view~="route");   % a moving map needs time for its tiles
     end
     firstWait = 3;
-    if tileWait==0 && basemapName=="none"
+    if tileWait==0 && routeBasemap=="none"
         firstWait = 0;   % nothing to wait for
     end
     showTime = options.ShowTime;
     if isempty(showTime)
-        if view=="route"
+        if view~="follow" || options.Animate
             showTime = timeHistory(end);
         else
             [~, mostSteering] = max(abs(steeringHistory));
             showTime = timeHistory(mostSteering);
         end
     end
+    flag_panel = view=="all" || (view=="route" && options.ShowPanel);
+
+    % Where each part goes, as shares of the figure. With "all" the two
+    % maps share one colorbar (the camera's), one title line and one
+    % credit line
+    layout = struct('Route', [0.09 0.1 0.76 0.8], 'Panel', [], 'Follow', [0.2 0.1 0.62 0.8], 'Shared', false);
+    if view=="route" && flag_panel
+        layout.Route = [0.09 0.36 0.78 0.58];
+        layout.Panel = [0.09 0.08 0.78 0.2];
+    elseif view=="all"
+        layout = struct('Route', [0.075 0.43 0.39 0.5], 'Panel', [0.075 0.07 0.845 0.27], ...
+            'Follow', [0.55 0.43 0.37 0.5], 'Shared', true);
+    end
 
     % The figure
-    windowSizes = struct('route', [660 600], 'follow', [520 560]);
+    windowSizes = struct('route', [660 600], 'follow', [520 560], 'all', [1240 800]);
+    if view=="route" && flag_panel
+        windowSizes.route = [660 720];
+    end
     figHandle = fcn_INTERNAL_figure(flag_own_figure, figNum, windowSizes.(view));
 
-    % Draw the view once, then move it to each time
-    if view=="route"
-        scene = fcn_INTERNAL_routeScene(figHandle, driveLatLon, valueHistory, flag_has_value, options, basemapName, ...
-            colorMap, valueRange, timeHistory);
-    else
-        scene = fcn_INTERNAL_followScene(figHandle, driveLatLon, valueHistory, flag_has_value, options, basemapName, ...
-            colorMap, valueRange);
-        scene.VehicleXY = fcn_INTERNAL_vehicleParts(options.VehicleSize);
+    % Draw each part once, then move them all to each time
+    scene = struct('Route', [], 'Follow', [], 'Panel', []);
+    distanceMarks = fcn_INTERNAL_distanceMarks(options.DistanceMarkStep, stationHistory);
+    if view~="follow"
+        scene.Route = fcn_INTERNAL_routeScene(figHandle, driveLatLon, valueHistory, flag_has_value, options, routeBasemap, ...
+            colorMap, valueRange, timeHistory, layout, stationHistory, distanceMarks);
     end
-    drawRow = @(row) fcn_INTERNAL_drawRow(scene, view, row, drive, driveLatLon, valueHistory, steeringHistory, ...
+    if view~="route"
+        scene.Follow = fcn_INTERNAL_followScene(figHandle, driveLatLon, valueHistory, flag_has_value, options, followBasemap, ...
+            colorMap, valueRange, layout);
+        scene.Follow.VehicleXY = fcn_INTERNAL_vehicleParts(options.VehicleSize);
+    end
+    if flag_panel
+        scene.Panel = fcn_INTERNAL_panelScene(figHandle, valueHistory, flag_has_value, options, colorMap, valueRange, ...
+            timeHistory, stationHistory, distanceMarks, layout);
+    end
+    drawRow = @(row) fcn_INTERNAL_drawRow(scene, row, drive, driveLatLon, valueHistory, steeringHistory, ...
         timeHistory, options, referenceLLA);
+
+    % Played live, once per color ramp: each frame is the moment the clock
+    % has reached, so a slow computer drops frames instead of playing in
+    % slow motion
+    if options.Animate
+        flagVisible = strcmp(get(figHandle,'Visible'),'on') && usejava('desktop');
+        drawRow(1);
+        if flagVisible
+            drawnow; pause(2);   % the first map pictures arrive
+        end
+        for ith_ramp = 1:numel(colorMaps)
+            fcn_INTERNAL_recolor(figHandle, colorMaps{ith_ramp});
+            fcn_INTERNAL_play(figHandle, drawRow, timeHistory, options.PlaySpeed, flagVisible);
+            if ~isgraphics(figHandle)
+                break;   % the figure was closed
+            end
+            if flagVisible && ith_ramp < numel(colorMaps)
+                pause(1.5);   % time to see the finished drive before the next colors
+            end
+        end
+        if isgraphics(figHandle)
+            fcn_INTERNAL_recolor(figHandle, colorMap);   % files use the first ramp
+        end
+    end
+    if ~isgraphics(figHandle)
+        % Closed during play: nothing more to draw or write
+        plotInfo.Closed = true;
+        return;
+    end
 
     % The GIF
     if strlength(gifFile)>0
@@ -445,6 +582,9 @@ if flag_do_plots
         end
         exportgraphics(figHandle, pngFile, 'Resolution', 96);
         plotInfo.PngFile = pngFile;
+    end
+    if options.Animate && numel(colorMaps)>1
+        fcn_INTERNAL_recolor(figHandle, colorMaps{end});   % the last ramp played stays
     end
     if flag_own_figure
         close(figHandle);
@@ -499,9 +639,9 @@ end % Ends fcn_INTERNAL_figure
 
 %% fcn_INTERNAL_routeScene
 function scene = fcn_INTERNAL_routeScene(figHandle, driveLatLon, valueHistory, flagHasValue, options, basemapName, ...
-    colorMap, valueRange, timeHistory)
+    colorMap, valueRange, timeHistory, layout, stationHistory, distanceMarks)
 % The whole route on a map, framed to the drive, the route and the places
-mapAxes = geoaxes(figHandle, 'Position', [0.09 0.1 0.76 0.8]);
+mapAxes = geoaxes(figHandle, 'Position', layout.Route);
 geobasemap(mapAxes, basemapName);
 hold(mapAxes, 'on');
 allLatLon = [driveLatLon; options.RouteLatLon];
@@ -516,18 +656,30 @@ end
 scene.Trace = geoscatter(mapAxes, driveLatLon(1,1), driveLatLon(1,2), 40, valueHistory(1), 'filled');
 colormap(mapAxes, colorMap);
 clim(mapAxes, valueRange);
-if flagHasValue
+if flagHasValue && ~layout.Shared   % with "all", the camera's colorbar serves both maps
     colorBar = colorbar(mapAxes);
     colorBar.Label.String = char(options.ValueLabel);
-else
+elseif ~flagHasValue
     scene.Trace.CData = colorMap(round(end/2),:);   % one color
 end
 scene.Car = geoplot(mapAxes, driveLatLon(1,1), driveLatLon(1,2), 'o', 'MarkerSize', 13, ...
     'MarkerFaceColor', '#f2a600', 'MarkerEdgeColor', '#191919', 'LineWidth', 2);
-% Place names: white on dark maps, black on light ones
+% Place names and marks: light on dark maps, dark on light ones
 labelColor = 'k';
+markColor = [0.45 0.45 0.45];
 if contains(basemapName, ["dark" "satellite"])
     labelColor = 'w';
+    markColor = [0.78 0.78 0.78];
+end
+% Distance marks along the drive: light dots, each labelled "120 m", at
+% the same distances as the panel's x ticks
+if ~isempty(distanceMarks)
+    [uniqueStations, uniqueRows] = unique(stationHistory);
+    markLL = interp1(uniqueStations, driveLatLon(uniqueRows,:), distanceMarks(:), 'linear', NaN);
+    geoplot(mapAxes, markLL(:,1), markLL(:,2), 'o', 'MarkerSize', 4, 'MarkerFaceColor', markColor, 'MarkerEdgeColor', 'none');
+    labelled = distanceMarks(:)>0 | isempty(options.Places);   % at 0 m, the start's name is the label
+    text(mapAxes, markLL(labelled,1), markLL(labelled,2), compose("    %g m", distanceMarks(labelled)'), ...
+        'FontSize', 8, 'Color', markColor, 'VerticalAlignment', 'middle', 'Tag', 'distanceMark');
 end
 for ith_place = 1:numel(options.Places)
     text(mapAxes, options.Places(ith_place).LatLon(1), options.Places(ith_place).LatLon(2), "     " + string(options.Places(ith_place).Name), ...
@@ -542,6 +694,9 @@ end
 title(mapAxes, titleString, 'FontSize', 10);
 scene.TimeText = text(mapAxes, 0.01, 0.97, '', 'Units', 'normalized', 'FontSize', 10, 'FontWeight', 'bold', ...
     'Color', labelColor, 'VerticalAlignment', 'top');
+if layout.Shared
+    set(scene.TimeText, 'Visible', 'off');   % the camera's line shows the time
+end
 fcn_INTERNAL_credit(figHandle, options.CreditText);
 % Every 5th row is close enough to read as a line
 scene.TraceRows = (1:5:numel(valueHistory))';
@@ -551,9 +706,9 @@ end % Ends fcn_INTERNAL_routeScene
 
 %% fcn_INTERNAL_followScene
 function scene = fcn_INTERNAL_followScene(figHandle, driveLatLon, valueHistory, flagHasValue, options, basemapName, ...
-    colorMap, valueRange)
+    colorMap, valueRange, layout)
 % The follow view: the camera window, the vehicle, its trail
-mapPosition = [0.2 0.1 0.62 0.8];
+mapPosition = layout.Follow;
 mapAxes = geoaxes(figHandle, 'Position', mapPosition);
 geobasemap(mapAxes, basemapName);
 hold(mapAxes, 'on');
@@ -571,7 +726,7 @@ if flagHasValue
     % labels under the map change, which is almost every frame when the
     % camera moves: the map changed width and the colorbar jumped (VDClass
     % bug B012, Sean, 2026-12-12)
-    colorBar.Position = [mapPosition(1)+mapPosition(3)+0.02 mapPosition(2) 0.035 mapPosition(4)];
+    colorBar.Position = [mapPosition(1)+mapPosition(3)+0.02 mapPosition(2) min(0.035, 0.05*mapPosition(3)) mapPosition(4)];
 else
     scene.Trail.CData = colorMap(round(end/2),:);
 end
@@ -580,15 +735,125 @@ scene.Body = geoplot(mapAxes, NaN, NaN, '-', 'Color', '#191919', 'LineWidth', 5)
 scene.BodyFill = geoplot(mapAxes, NaN, NaN, '-', 'Color', '#f2a600', 'LineWidth', 3);
 scene.Wheels = geoplot(mapAxes, NaN, NaN, '-', 'Color', '#191919', 'LineWidth', 6);
 % Lined up on the left, so the title does not slide as its numbers change
-scene.Info = annotation(figHandle, 'textbox', [mapPosition(1)-0.02 mapPosition(2)+mapPosition(4)+0.005 0.78 0.05], ...
+scene.Info = annotation(figHandle, 'textbox', [mapPosition(1)-0.02 mapPosition(2)+mapPosition(4)+0.005 min(0.78, 1-mapPosition(1)) 0.05], ...
     'String', string(options.TitleString), 'EdgeColor', 'none', 'FontSize', 11, 'FontWeight', 'bold', ...
     'HorizontalAlignment', 'left', 'VerticalAlignment', 'bottom');
-fcn_INTERNAL_credit(figHandle, options.CreditText);
+if ~layout.Shared   % with "all", the route map has written the credit
+    fcn_INTERNAL_credit(figHandle, options.CreditText);
+end
 scene.TrailRows = (1:3:numel(valueHistory))';
 scene.FlagHasValue = flagHasValue;
-scene.FlagOwnTitle = strlength(string(options.TitleString))>0;
+% With "all" the title is the route map's; this line always shows the time
+scene.FlagOwnTitle = ~layout.Shared && strlength(string(options.TitleString))>0;
 scene.MapAxes = mapAxes;
 end % Ends fcn_INTERNAL_followScene
+
+%% fcn_INTERNAL_panelScene
+function scene = fcn_INTERNAL_panelScene(figHandle, valueHistory, flagHasValue, options, colorMap, valueRange, ...
+    timeHistory, stationHistory, distanceMarks, layout)
+% The panel under the map: the value against distance (or time), the
+% reference curves behind it, and a marker at the vehicle
+panelAxes = axes(figHandle, 'Position', layout.Panel);
+hold(panelAxes, 'on'); grid(panelAxes, 'on'); box(panelAxes, 'on');
+if isempty(stationHistory)
+    panelX = timeHistory - timeHistory(1);
+    xlabel(panelAxes, 'Time (s)');
+else
+    panelX = stationHistory;
+    xlabel(panelAxes, 'Distance along the route (m)');
+end
+legendNames = {};
+legendHandles = gobjects(0);
+for ith_curve = 1:numel(options.ReferenceCurves)
+    thisCurve = options.ReferenceCurves(ith_curve);
+    curveStyle = '-';
+    curveColor = [0.61 0.61 0.61];
+    if isfield(thisCurve,'Style') && ~isempty(thisCurve.Style), curveStyle = thisCurve.Style; end
+    if isfield(thisCurve,'Color') && ~isempty(thisCurve.Color), curveColor = thisCurve.Color; end
+    curveX = thisCurve.X(:);
+    curveY = thisCurve.Y(:);
+    if isscalar(curveY)
+        curveX = [min(panelX) max(panelX)];   % a level line across the panel
+        curveY = curveY*[1 1];
+    end
+    legendHandles(end+1) = plot(panelAxes, curveX, curveY, curveStyle, 'Color', curveColor, 'LineWidth', 1.5); %#ok<AGROW>
+    legendNames{end+1} = char(thisCurve.Name); %#ok<AGROW>
+end
+scene.Dots = scatter(panelAxes, panelX(1), valueHistory(1), 12, valueHistory(1), 'filled');
+if ~flagHasValue
+    scene.Dots.CData = colorMap(round(end/2),:);
+end
+legendHandles(end+1) = scene.Dots;
+legendNames{end+1} = char(options.ValueLabel);
+scene.Car = plot(panelAxes, panelX(1), valueHistory(1), 'o', 'MarkerSize', 10, 'MarkerFaceColor', '#f2a600', ...
+    'MarkerEdgeColor', '#191919', 'LineWidth', 1.5);
+colormap(panelAxes, colorMap);
+clim(panelAxes, valueRange);
+xlim(panelAxes, [min(panelX) max(max(panelX), min(panelX)+1)]);
+ylim(panelAxes, [min(0, valueRange(1)) valueRange(1) + 1.3*diff(valueRange)]);   % room above the curve for the time
+ylabel(panelAxes, char(options.ValueLabel));
+if ~isempty(distanceMarks)
+    xticks(panelAxes, distanceMarks);
+end
+legend(panelAxes, legendHandles, legendNames, 'Location', 'southoutside', 'Orientation', 'horizontal', 'AutoUpdate', 'off');
+scene.TimeText = text(panelAxes, 0.01, 0.9, '', 'Units', 'normalized', 'FontSize', 10, 'FontWeight', 'bold', 'Color', '#191919');
+if layout.Shared
+    set(scene.TimeText, 'Visible', 'off');   % the camera's line shows the time
+end
+scene.PanelX = panelX;
+scene.FlagHasValue = flagHasValue;
+scene.Rows = (1:5:numel(valueHistory))';
+end % Ends fcn_INTERNAL_panelScene
+
+%% fcn_INTERNAL_distanceMarks
+function distanceMarks = fcn_INTERNAL_distanceMarks(markStep, stationHistory)
+% The distances to mark: every markStep meters, or a round step giving 5
+% to 10 marks; none without stations, or with markStep 0
+distanceMarks = [];
+if isempty(stationHistory) || isequal(markStep, 0)
+    return;
+end
+pathStart = min(stationHistory);
+pathLength = max(stationHistory) - pathStart;
+if pathLength<=0
+    return;
+end
+if isempty(markStep)
+    roundSteps = [1 2 5 10]*10^floor(log10(pathLength/10));
+    markStep = roundSteps(find(roundSteps >= pathLength/10, 1));
+end
+distanceMarks = markStep*(ceil(pathStart/markStep):floor(max(stationHistory)/markStep));
+end % Ends fcn_INTERNAL_distanceMarks
+
+%% fcn_INTERNAL_play
+function fcn_INTERNAL_play(figHandle, drawRow, timeHistory, playSpeed, flagVisible)
+% Plays the drive in the open figure. Shown: each frame is the moment the
+% clock has reached, and the short pause lets the map pictures arrive and
+% lets a click on the window's close button through. Hidden (a test): 20
+% frames, no waiting.
+if flagVisible
+    startClock = tic;
+    timeNow = timeHistory(1);
+    while timeNow < timeHistory(end) && isgraphics(figHandle)
+        timeNow = min(timeHistory(1) + playSpeed*toc(startClock), timeHistory(end));
+        drawRow(find(timeHistory <= timeNow, 1, 'last'));
+        drawnow; pause(0.03);
+    end
+    return;
+end
+for thisRow = round(linspace(1, numel(timeHistory), 20))
+    drawRow(thisRow);
+end
+end % Ends fcn_INTERNAL_play
+
+%% fcn_INTERNAL_recolor
+function fcn_INTERNAL_recolor(figHandle, colorMap)
+% The same values in other colors, in every map and panel of the figure
+allAxes = [findall(figHandle, 'Type', 'geoaxes'); findall(figHandle, 'Type', 'axes')];
+for ith_axes = 1:numel(allAxes)
+    colormap(allAxes(ith_axes), colorMap);
+end
+end % Ends fcn_INTERNAL_recolor
 
 %% fcn_INTERNAL_credit
 function fcn_INTERNAL_credit(figHandle, creditText)
@@ -619,25 +884,54 @@ vehicleXY.TireRadius = vehicleSize.TireRadius;
 end % Ends fcn_INTERNAL_vehicleParts
 
 %% fcn_INTERNAL_drawRow
-function fcn_INTERNAL_drawRow(scene, view, row, drive, driveLatLon, valueHistory, steeringHistory, timeHistory, options, referenceLLA)
-% Moves the drawing to one row of the drive
-if view=="route"
-    shown = scene.TraceRows(scene.TraceRows <= row);
-    % Points and colors in one call, so their counts always match
-    if scene.FlagHasValue
-        set(scene.Trace, 'LatitudeData', driveLatLon(shown,1), 'LongitudeData', driveLatLon(shown,2), 'CData', valueHistory(shown));
-    else
-        set(scene.Trace, 'LatitudeData', driveLatLon(shown,1), 'LongitudeData', driveLatLon(shown,2));
-    end
-    set(scene.Car, 'LatitudeData', driveLatLon(row,1), 'LongitudeData', driveLatLon(row,2));
-    timeText = sprintf('t = %.1f s', timeHistory(row) - timeHistory(1));
-    if scene.FlagHasValue
-        timeText = sprintf('%s, %s %.0f', timeText, char(options.ValueLabel), valueHistory(row));
-    end
-    set(scene.TimeText, 'String', timeText);
-    return;
+function fcn_INTERNAL_drawRow(allScenes, row, drive, driveLatLon, valueHistory, steeringHistory, timeHistory, options, referenceLLA)
+% Moves every part of the drawing (route map, panel, camera) to one row of
+% the drive
+if ~isempty(allScenes.Route)
+    fcn_INTERNAL_drawRouteRow(allScenes.Route, row, driveLatLon, valueHistory, timeHistory, options);
 end
+if ~isempty(allScenes.Panel)
+    fcn_INTERNAL_drawPanelRow(allScenes.Panel, row, valueHistory, timeHistory, options);
+end
+if ~isempty(allScenes.Follow)
+    fcn_INTERNAL_drawFollowRow(allScenes.Follow, row, drive, driveLatLon, valueHistory, steeringHistory, timeHistory, options, referenceLLA);
+end
+end % Ends fcn_INTERNAL_drawRow
 
+%% fcn_INTERNAL_drawRouteRow
+function fcn_INTERNAL_drawRouteRow(scene, row, driveLatLon, valueHistory, timeHistory, options)
+% The whole route, up to one row of the drive
+shown = scene.TraceRows(scene.TraceRows <= row);
+% Points and colors in one call, so their counts always match
+if scene.FlagHasValue
+    set(scene.Trace, 'LatitudeData', driveLatLon(shown,1), 'LongitudeData', driveLatLon(shown,2), 'CData', valueHistory(shown));
+else
+    set(scene.Trace, 'LatitudeData', driveLatLon(shown,1), 'LongitudeData', driveLatLon(shown,2));
+end
+set(scene.Car, 'LatitudeData', driveLatLon(row,1), 'LongitudeData', driveLatLon(row,2));
+timeText = sprintf('t = %.1f s', timeHistory(row) - timeHistory(1));
+if scene.FlagHasValue
+    timeText = sprintf('%s, %s %.0f', timeText, char(options.ValueLabel), valueHistory(row));
+end
+set(scene.TimeText, 'String', timeText);
+end % Ends fcn_INTERNAL_drawRouteRow
+
+%% fcn_INTERNAL_drawPanelRow
+function fcn_INTERNAL_drawPanelRow(scene, row, valueHistory, timeHistory, options)
+% The panel, up to one row of the drive
+shown = scene.Rows(scene.Rows <= row);
+if scene.FlagHasValue
+    set(scene.Dots, 'XData', scene.PanelX(shown), 'YData', valueHistory(shown), 'CData', valueHistory(shown));
+else
+    set(scene.Dots, 'XData', scene.PanelX(shown), 'YData', valueHistory(shown));
+end
+set(scene.Car, 'XData', scene.PanelX(row), 'YData', valueHistory(row));
+set(scene.TimeText, 'String', sprintf('t = %.1f s, %s %.0f', timeHistory(row) - timeHistory(1), ...
+    char(options.ValueLabel), valueHistory(row)));
+end % Ends fcn_INTERNAL_drawPanelRow
+
+%% fcn_INTERNAL_drawFollowRow
+function fcn_INTERNAL_drawFollowRow(scene, row, drive, driveLatLon, valueHistory, steeringHistory, timeHistory, options, referenceLLA)
 % The follow view. The vehicle, in its own frame: the body, then each wheel
 % as a short line through its center, one tire radius each way; the front
 % wheels turned by SteeringDrawGain times the steering. Placed on the map
@@ -686,7 +980,7 @@ if ~scene.FlagOwnTitle
     end
     set(scene.Info, 'String', infoText);
 end
-end % Ends fcn_INTERNAL_drawRow
+end % Ends fcn_INTERNAL_drawFollowRow
 
 %% fcn_INTERNAL_steadyTicks
 function fcn_INTERNAL_steadyTicks(mapRuler, limits, aboutHowMany, hemispheres)

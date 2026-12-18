@@ -12,6 +12,10 @@
 %   %   B012, kept as it was), plus a drifting-car case (the nose follows
 %   %   Yaw, not the direction of travel: Sean, 2026-12-18 00:07). GIF and
 %   %   PNG files go to tempdir. Each section makes its own inputs.
+%   % * Release B (Q066 A): DEMO case 10003 (View "all", reference
+%   %   curves, distance marks), TEST cases 20005 (the route view's panel,
+%   %   against time and against distance; automatic marks and their color)
+%   %   and 20006 (Animate in each color ramp), and three error IDs
 
 % TO-DO:
 %
@@ -97,6 +101,40 @@ mapAxes = findall(thisFigure,'Type','geoaxes');
 assert(abs(diff(longitudeLimits)*111320*cosd(40.793427) - 44) < 0.5);
 assert(max(abs([mean(latitudeLimits) mean(longitudeLimits)] - plotInfo.DriveLatLon(times==5,:))) < 1E-6);
 
+%% DEMO case: all three views in one figure: the route, the camera on the car, and speed against distance
+
+figNum = 10003;
+titleString = sprintf('DEMO case: the route, the camera on the car, and speed against distance, in one figure');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+times = (0:0.05:10)';
+speeds = hypot(2, 3*times+5);                       % m/s
+drive = struct('Time', times, 'X', 2*times, 'Y', 1.5*times.^2 + 5*times, ...
+    'Yaw', atan2(3*times+5, 2), 'Value', speeds/0.44704, 'SteeringAngle', 0.1*sin(times), ...
+    'Station', cumtrapz(times, speeds));            % distance along the route, m
+carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31);
+% Curves to draw behind the speed on the panel: a plan, and a limit
+referenceCurves = struct('Name', {'speed plan', 'speed limit'}, ...
+    'X', {[0 drive.Station(end)], []}, 'Y', {[10 70], 50}, 'Style', {'-', '--'});
+
+% View="all": both maps and the panel; ReferenceCurves: the curves behind
+% the speed; DistanceMarkStep=50: a mark every 50 m along the route,
+% matched by the panel's ticks; CreditText: the map data's credit line
+plotInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleSize=carSize, ...
+    ValueLabel="Speed (mph)", ReferenceCurves=referenceCurves, DistanceMarkStep=50, ...
+    CreditText="Map data (c) OpenStreetMap contributors (ODbL)", FigNum=figNum);
+
+% Check results: two maps and the panel; the panel's ticks are the marks;
+% one colorbar shared by both maps
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+assert(numel(findall(thisFigure,'Type','geoaxes'))==2);
+panelAxes = findall(thisFigure,'Type','axes');
+assert(isscalar(panelAxes));
+assert(isequal(xticks(panelAxes), 0:50:50*floor(drive.Station(end)/50)));
+assert(isscalar(findall(thisFigure,'Type','colorbar')));
+assert(numel(findall(thisFigure,'Tag','distanceMark')) >= 1);
+
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -179,6 +217,50 @@ plotInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420]);
 assert(isequal(size(plotInfo.DriveLatLon), [11 2]) && plotInfo.FrameCount==0);
 assert(isempty(findall(groot,'Type','figure')));
 
+%% Test case: the route view with its panel against time; distance marks chosen automatically
+
+figNum = 20005;
+titleString = sprintf('Test case: the route view with its panel against time; automatic distance marks');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+times = (0:0.1:20)';
+drive = struct('Time', times, 'X', 10*times, 'Y', zeros(201,1), 'Yaw', zeros(201,1), 'Value', 10+times);
+plotInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], ShowPanel=true, Basemap="none", FigNum=figNum);
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+panelAxes = findall(thisFigure,'Type','axes');
+assert(isscalar(panelAxes) && strcmp(panelAxes.XLabel.String, 'Time (s)'));
+assert(isempty(findall(thisFigure,'Tag','distanceMark')));   % no Station: no marks
+% With Station: marks every round step, 5 to 10 of them (200 m: every 20 m)
+drive.Station = 10*times;
+fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], ShowPanel=true, Basemap="none", FigNum=figNum);
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+panelAxes = findall(thisFigure,'Type','axes');
+assert(strcmp(panelAxes.XLabel.String, 'Distance along the route (m)'));
+assert(isequal(xticks(panelAxes), 0:20:200));
+% The marks' color: dark on a light (blank) map
+markLabels = findall(thisFigure,'Tag','distanceMark');
+assert(all(markLabels(1).Color < 0.5));
+
+%% Test case: Animate in a hidden figure plays through, in each color ramp, then the last stays
+
+figNum = 20006;
+titleString = sprintf('Test case: Animate plays through each color ramp; the last stays, files use the first');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+times = (0:0.1:4)';
+drive = struct('Time', times, 'X', zeros(41,1), 'Y', 14*times, 'Yaw', pi/2*ones(41,1), 'Value', 14+times);
+carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31);
+pngFile = fullfile(tempdir, 'script_test_fcn_plotRoad_plotDriveOnMap_animate.png');
+plotInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleSize=carSize, ...
+    ColorRamp=["redYellowGreen" "blue"], Animate=true, Basemap="none", TileWait=0, PngFile=pngFile, FigNum=figNum);
+assert(~plotInfo.Closed && isfile(pngFile));
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+blueRamp = fcn_plotRoad_colorRamp("blue");
+mapAxes = findall(thisFigure,'Type','geoaxes');
+assert(isequal(colormap(mapAxes(1)), blueRamp));   % the last ramp stays on screen
+
 %% Test case: each bad input gives its own error ID
 
 figNum = 20004;
@@ -199,6 +281,9 @@ badCases = {
     {goodDrive, [40.79 -77.86], 'View', "side"},            'plotRoad:plotDriveOnMap:badView';         % not a view
     {goodDrive, [40.79 -77.86], 'View', "follow"},          'plotRoad:plotDriveOnMap:badVehicleSize';  % no sizes
     {goodDrive, [40.79 -77.86], 'ValueRange', [5 1]},       'plotRoad:plotDriveOnMap:badValueRange';   % high below low
+    {goodDrive, [40.79 -77.86], 'View', "all"},             'plotRoad:plotDriveOnMap:badVehicleSize';  % "all" needs sizes too
+    {goodDrive, [40.79 -77.86], 'ReferenceCurves', 5},      'plotRoad:plotDriveOnMap:badReferenceCurves';  % not a structure
+    {goodDrive, [40.79 -77.86], 'DistanceMarkStep', 10},    'plotRoad:plotDriveOnMap:noStation';       % no Station
     };
 for ith_case = 1:size(badCases,1)
     errorID = '';
