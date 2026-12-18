@@ -1,0 +1,317 @@
+%% script_test_fcn_plotRoad_plotDriveOnMap
+% This is a script to exercise the function:
+% fcn_plotRoad_plotDriveOnMap
+% This function was written on 2026_12_18 by S. Brennan, sbrennan@psu.edu
+
+% REVISION HISTORY:
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_plotRoad_plotDriveOnMap
+%   % * First write (W021, release A), from VDClass's
+%   %   script_test_fcn_VD_plotDriveOnMap (its BUG case 90001, VDClass bug
+%   %   B012, kept as it was), plus a drifting-car case (the nose follows
+%   %   Yaw, not the direction of travel: Sean, 2026-12-18 00:07). GIF and
+%   %   PNG files go to tempdir. Each section makes its own inputs.
+
+% TO-DO:
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu
+% - (none)
+
+%% Set up the workspace
+
+close all
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% DEMO figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXX: DEMO cases\n');
+
+%% DEMO case: the route view of a 10 s drive, colored by speed
+
+figNum = 10001;
+titleString = sprintf('DEMO case: the route view of a 10 s drive north from the Reber Building, colored by speed');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% The drive: positions (m, east and north of the reference point), the
+% heading (rad from East), and a value to color by (speed in mph)
+times = (0:0.05:10)';
+drive = struct('Time', times, 'X', 2*times, 'Y', 1.5*times.^2 + 5*times, ...
+    'Yaw', atan2(3*times+5, 2), 'Value', hypot(2, 3*times+5)/0.44704);
+
+% drive: the structure above; [40.793427 -77.864420]: the reference
+% point's latitude and longitude; View="route": the whole route;
+% ValueLabel: the colorbar's label; Places: a name to write on the map;
+% FigNum=figNum: the figure to draw in
+plotInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="route", ...
+    ValueLabel="Speed (mph)", Places=struct('Name', "Reber Building", 'LatLon', [40.793427 -77.864420]), ...
+    FigNum=figNum);
+
+% Check results: one latitude and longitude per time, starting at the
+% reference point and going north; the figure drawn, with a colorbar
+assert(isequal(size(plotInfo.DriveLatLon), [numel(times) 2]));
+assert(max(abs(plotInfo.DriveLatLon(1,:) - [40.793427 -77.864420])) < 1E-9);
+assert(plotInfo.DriveLatLon(end,1) > plotInfo.DriveLatLon(1,1));
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+assert(isscalar(findall(thisFigure,'Type','colorbar')));
+
+%% DEMO case: the follow view, the car drawn to scale, its wheels steering
+
+figNum = 10002;
+titleString = sprintf('DEMO case: the follow view of the same drive, the car drawn to scale');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+times = (0:0.05:10)';
+drive = struct('Time', times, 'X', 2*times, 'Y', 1.5*times.^2 + 5*times, ...
+    'Yaw', atan2(3*times+5, 2), 'Value', hypot(2, 3*times+5)/0.44704, 'SteeringAngle', 0.1*sin(times));
+% The car's sizes (m): center of gravity to front axle A and rear axle B,
+% track width, tire radius (a 2013 Toyota Prius, roughly)
+carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31);
+
+% View="follow": the camera follows the car; VehicleSize=carSize: the
+% car's sizes; SteeringDrawGain=4: the front wheels drawn at 4 times their
+% angle, so they can be seen to turn; ShowTime=5: the moment shown
+plotInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="follow", ...
+    VehicleSize=carSize, SteeringDrawGain=4, ValueLabel="Speed (mph)", ShowTime=5, FigNum=figNum);
+
+% Check results: the figure drawn, the map about 44 m across (the default
+% window) and centered on the car at t = 5 s
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+mapAxes = findall(thisFigure,'Type','geoaxes');
+[latitudeLimits, longitudeLimits] = geolimits(mapAxes);
+assert(abs(diff(longitudeLimits)*111320*cosd(40.793427) - 44) < 0.5);
+assert(max(abs([mean(latitudeLimits) mean(longitudeLimits)] - plotInfo.DriveLatLon(times==5,:))) < 1E-6);
+
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TEST figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% Test case: GIF and PNG files of each view, drawn in hidden figures (FigNum empty)
+
+figNum = 20001;
+titleString = sprintf('Test case: GIF and PNG files of each view, no figure on the screen');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+times = (0:0.1:4)';
+drive = struct('Time', times, 'X', zeros(41,1), 'Y', 14*times, 'Yaw', pi/2*ones(41,1), 'Value', 14*ones(41,1)/0.44704);
+carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31);
+figuresBefore = numel(findall(groot, 'Type', 'figure'));
+gifFile = fullfile(tempdir, 'script_test_fcn_plotRoad_plotDriveOnMap_route.gif');
+pngFile = fullfile(tempdir, 'script_test_fcn_plotRoad_plotDriveOnMap_route.png');
+routeInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="route", ColorRamp="blue", ...
+    Basemap="none", FrameStep=1, TileWait=0, GifFile=gifFile, PngFile=pngFile);
+assert(isequal(routeInfo.FrameTimes, [0;1;2;3;4]));
+assert(numel(imfinfo(gifFile))==5);
+assert(isfile(pngFile));
+gifFile = fullfile(tempdir, 'script_test_fcn_plotRoad_plotDriveOnMap_follow.gif');
+followInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="follow", VehicleSize=carSize, ...
+    Basemap="none", FrameStep=2, TileWait=0, GifFile=gifFile);
+assert(followInfo.FrameCount==3 && numel(imfinfo(gifFile))==3);
+assert(numel(findall(groot, 'Type', 'figure'))==figuresBefore);   % its own figures are closed again
+
+%% Test case: a drifting car: the nose follows Yaw, not the direction of travel
+
+figNum = 20002;
+titleString = sprintf('Test case: a drifting car: the nose follows Yaw, not the direction of travel');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Moving north at 10 m/s while facing east (Yaw = 0)
+times = (0:0.1:2)';
+drive = struct('Time', times, 'X', zeros(21,1), 'Y', 10*times, 'Yaw', zeros(21,1));
+carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31);
+plotInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="follow", VehicleSize=carSize, ...
+    Basemap="none", ShowTime=1, FigNum=figNum);
+% The body's outline (the thinner of the two body lines): longer east to
+% west than north to south
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+bodyLine = findall(thisFigure, 'Type', 'line', 'LineWidth', 3);
+eastWestMeters = (max(bodyLine.LongitudeData) - min(bodyLine.LongitudeData))*111320*cosd(40.793427);
+northSouthMeters = (max(bodyLine.LatitudeData) - min(bodyLine.LatitudeData))*111320;
+fprintf(1,'   body: %.2f m east-west, %.2f m north-south\n', eastWestMeters, northSouthMeters);
+assert(abs(eastWestMeters - (1.07+0.9+1.63+1.0)) < 0.01);   % the car's length lies east-west
+assert(abs(northSouthMeters - (1.53+0.24)) < 0.01);         % its width north-south
+% And no value given: no colorbar
+assert(isempty(findall(thisFigure,'Type','colorbar')));
+
+%% Test case: FigNum empty and no files: nothing drawn, no figure (D033)
+
+figNum = 20003;
+titleString = sprintf('Test case: FigNum empty and no files: nothing drawn, no figure');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+close all;
+
+times = (0:0.1:1)';
+drive = struct('Time', times, 'X', times, 'Y', times, 'Yaw', pi/4*ones(11,1));
+plotInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420]);
+assert(isequal(size(plotInfo.DriveLatLon), [11 2]) && plotInfo.FrameCount==0);
+assert(isempty(findall(groot,'Type','figure')));
+
+%% Test case: each bad input gives its own error ID
+
+figNum = 20004;
+titleString = sprintf('Test case: each bad input gives its own error ID');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+times = (0:0.1:1)';
+goodDrive = struct('Time', times, 'X', times, 'Y', times, 'Yaw', times);
+shortDrive = goodDrive; shortDrive.Yaw = times(1:5);
+noYaw = rmfield(goodDrive, 'Yaw');
+% Each row: the inputs, then the error ID expected
+badCases = {
+    {noYaw, [40.79 -77.86]},                                'plotRoad:plotDriveOnMap:badDrive';        % no Yaw
+    {'abc', [40.79 -77.86]},                                'plotRoad:plotDriveOnMap:badDrive';        % not a structure
+    {shortDrive, [40.79 -77.86]},                           'plotRoad:plotDriveOnMap:badSizes';        % Yaw too short
+    {goodDrive, 40.79},                                     'plotRoad:plotDriveOnMap:badReference';    % one number
+    {goodDrive, [40.79 -77.86], 'View', "side"},            'plotRoad:plotDriveOnMap:badView';         % not a view
+    {goodDrive, [40.79 -77.86], 'View', "follow"},          'plotRoad:plotDriveOnMap:badVehicleSize';  % no sizes
+    {goodDrive, [40.79 -77.86], 'ValueRange', [5 1]},       'plotRoad:plotDriveOnMap:badValueRange';   % high below low
+    };
+for ith_case = 1:size(badCases,1)
+    errorID = '';
+    try
+        fcn_plotRoad_plotDriveOnMap(badCases{ith_case,1}{:}, 'FigNum', figNum);
+    catch thisError
+        errorID = thisError.identifier;
+    end
+    assert(strcmp(errorID, badCases{ith_case,2}), 'case %.0f: error ID ''%s''', ith_case, errorID);
+end
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FAST Mode figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic fast mode - NO FIGURE, no files, even when files are named
+
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+times = (0:0.1:1)';
+drive = struct('Time', times, 'X', times, 'Y', times, 'Yaw', pi/4*ones(11,1));
+gifFile = [tempname '.gif'];   % a name no file has yet
+slowInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], FigNum=[]);
+fastInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], GifFile=gifFile, FigNum=-1);
+assert(isequal(slowInfo.DriveLatLon, fastInfo.DriveLatLon));
+assert(~isfile(gifFile));
+assert(isempty(findall(groot,'Type','figure')));
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+%% BUG case: the follow view's map and colorbar jumped from frame to frame (VDClass B012)
+% Sean, 2026-12-12 1:57 AM (in VDClass): the colorbar and the x-axis width
+% changed with almost every redraw. MATLAB re-fitted the map beside the
+% colorbar each time the tick labels changed.
+figNum = 90001;
+titleString = sprintf('BUG case: the map and colorbar stay still in the follow view');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+times = (0:0.1:12)';
+drive = struct('Time', times, 'X', -9*times, 'Y', 11*times, 'Yaw', atan2(11,-9)*ones(121,1), 'Value', hypot(9,11)*ones(121,1));
+carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31);
+gifFile = fullfile(tempdir, 'script_test_fcn_plotRoad_plotDriveOnMap_steady.gif');
+fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="follow", VehicleSize=carSize, ...
+    Basemap="none", FrameStep=0.5, TileWait=0, GifFile=gifFile);
+% The frames themselves: everything right of the map (the colorbar, its
+% numbers and its label) is the same picture in every frame. Colors may
+% differ by 0.05 (of 1): a GIF has few colors. A colorbar that moves
+% changes pixels by far more.
+[frames, gifColors] = imread(gifFile, 'Frames', 'all');
+barColumns = round(0.83*size(frames,2)):size(frames,2);
+barRows = round(0.08*size(frames,1)):round(0.895*size(frames,1));
+firstBar = ind2rgb(frames(barRows,barColumns,1,1), gifColors);
+pixelsChanged = zeros(size(frames,4),1);
+for ith_frame = 1:size(frames,4)
+    thisBar = ind2rgb(frames(barRows,barColumns,1,ith_frame), gifColors);
+    pixelsChanged(ith_frame) = nnz(max(abs(thisBar - firstBar), [], 3) > 0.05);
+end
+fprintf(1,'   colorbar pixels that differ from the first frame: at most %d\n', max(pixelsChanged));
+assert(size(frames,4)==25);
+assert(all(pixelsChanged==0));
+% The axes: the same place, and the same number of meters, at each time
+mapPositions = zeros(6,4);
+metersAcross = zeros(6,2);
+for ith_time = 1:6
+    fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="follow", VehicleSize=carSize, ...
+        Basemap="none", TileWait=0, ShowTime=2*(ith_time-1), FigNum=figNum);
+    mapAxes = findall(findall(groot,'Type','figure','Number',figNum), 'Type', 'geoaxes');
+    mapPositions(ith_time,:) = mapAxes.InnerPosition;
+    [latitudeLimits, longitudeLimits] = geolimits(mapAxes);
+    metersAcross(ith_time,:) = [diff(latitudeLimits) diff(longitudeLimits)*cosd(40.793427)]*111320;
+end
+fprintf(1,'   map width on the page: %.4f to %.4f; meters across: %.2f to %.2f\n', ...
+    min(mapPositions(:,3)), max(mapPositions(:,3)), min(metersAcross(:,2)), max(metersAcross(:,2)));
+assert(max(max(mapPositions) - min(mapPositions)) < 1E-6);
+assert(max(max(metersAcross) - min(metersAcross)) < 0.05);
+assert(abs(metersAcross(1,2) - 44) < 0.1);   % WindowSize, east to west
+
+%% Fail conditions
+if 1==0
+
+    %% The follow view without the vehicle's sizes
+    times = (0:0.1:1)';
+    drive = struct('Time', times, 'X', times, 'Y', times, 'Yaw', times);
+    fcn_plotRoad_plotDriveOnMap(drive, [40.79 -77.86], View="follow", FigNum=1);
+
+end
