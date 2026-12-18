@@ -207,22 +207,65 @@ A flaw in the object picture above, not in the function: the left map's latitude
 
 ## Tests for the user
 
-**T006.** The drive-on-map functions on screen (look and pace). Setup, in MATLAB from the repo root after running `script_demo_plotRoad` once:
+**T006.** The drive-on-map functions on screen: only what a person must judge (look, pace, mouse zoom, closing mid-play). Everything a script can check is in the test scripts and passed (section 10). Steps run in Sean's own MATLAB, in order, each by pasting its one box. Figures are numbered 6001–6006, so no figure of Sean's is touched. Claude's check `claudeRun_W021_checkReviewSteps` runs these exact boxes, read from this file, in a hidden MATLAB.
 
-    close all; clear functions; clc
-    script_test_fcn_plotRoad_plotDriveOnMap
+Before step 0: GitHub Desktop shows the current branch as `claude/2026-12-17-after-merge14`.
 
-Then, for live play:
+Step 0, setup (paths and the drive). The first line runs the repo's demo, which sets the paths and opens the demo menu: close the menu (its Close button, or type q), then paste the second box.
 
-    times = (0:0.05:10)'; speeds = hypot(2, 3*times+5);
-    drive = struct('Time', times, 'X', 2*times, 'Y', 1.5*times.^2 + 5*times, 'Yaw', atan2(3*times+5, 2), 'Value', speeds/0.44704, 'SteeringAngle', 0.05*sin(2*times), 'Station', cumtrapz(times, speeds));
-    carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31);
-    fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, ColorRamp=["redYellowGreen" "blue"], FigNum=1);
+<!-- T006 step 0a -->
+```matlab
+cd('C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\VisualizingFieldData\PlotRoad'); script_demo_plotRoad
+```
 
-- (A) Figures 10001–10003: the layout, the colours and the distance labels read well.
-- (B) The live play is smooth, and the camera map does not jump.
-- (C) Closing figure 1 during play stops it, with no error.
+<!-- T006 step 0b -->
+```matlab
+times = (0:0.05:10)'; speeds = hypot(2, 3*times+5); drive = struct('Time', times, 'X', 2*times, 'Y', 1.5*times.^2 + 5*times, 'Yaw', atan2(3*times+5, 2), 'Value', speeds/0.44704, 'SteeringAngle', 0.1*sin(times), 'Station', cumtrapz(times, speeds)); carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31); referenceLLA = [40.793427 -77.864420];
+```
 
+Step 1, the route view. Judge: the colours read as speed, the colorbar and its label, the place name.
+
+<!-- T006 step 1 -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="route", ValueLabel="Speed (mph)", Places=struct('Name', "Reber Building", 'LatLon', referenceLLA), FigNum=6001);
+```
+
+Step 2, the follow view at t = 5 s. Judge: the car looks to scale on the satellite map, the front wheels turned (drawn at 4 times their angle).
+
+<!-- T006 step 2 -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="follow", VehicleSize=carSize, SteeringDrawGain=4, ValueLabel="Speed (mph)", ShowTime=5, FigNum=6002);
+```
+
+Step 3, all three views with distance marks every 50 m. Judge: the layout, the distance marks easy to see on the map, the panel's ticks matching them.
+
+<!-- T006 step 3 -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, DistanceMarkStep=50, FigNum=6003);
+```
+
+Step 4, live play, in two colour ramps (red–yellow–green, then blue). Let it run to the end (its length on screen is not known: the hidden check skips the waits and took 3.5 s). Judge: smooth, and the camera map and colorbar do not jump.
+
+<!-- T006 step 4 -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, ColorRamp=["redYellowGreen" "blue"], FigNum=6004);
+```
+
+Step 5, closing during play. Paste, then close figure 6005's window after a few seconds. Judge: play stops, and the Command Window shows no red error.
+
+<!-- T006 step 5 -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", Animate=true, FigNum=6005);
+```
+
+Step 6, a car outline zoomed with the mouse wheel. Paste, then zoom in on the blue mark with the mouse wheel until the car's box shows, then zoom back out. Judge: the outline swaps to a marker when it gets small, and back when zoomed in.
+
+<!-- T006 step 6 -->
+```matlab
+carLL = fcn_plotRoad_calcObjectLL([3.6 0.9; -0.9 0.9; -0.9 -0.9; 3.6 -0.9; 3.6 0.9], [40.8637 -77.8359], pi/4); fcn_plotRoad_plotObjectLL(carLL, 'b-', FigNum=6006);
+```
+
+<!-- T006 end -->
 
 
 (none yet: they come with release A's pictures)
