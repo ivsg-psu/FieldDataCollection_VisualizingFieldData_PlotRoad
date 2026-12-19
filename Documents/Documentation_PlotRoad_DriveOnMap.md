@@ -327,6 +327,10 @@ fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize
 
 Sean, 23:37, on step 4d (real time, with the clock): "Steady", and "The 1.0 ratio visual was quite realistic - very smooth." Defaults set (Q067 A, Q068 A, D037): `FramePixels=Inf`, `PlaySpeed=1`. Steps 4 and 5 above now play in real time.
 
+Sean, 23:41, on step 5 (closing the window during play): "Confirmed" (play stops, no red error).
+
+Sean, 2026-12-19 00:13, on step 6 (mouse-wheel zoom swaps the outline and the marker): "Pass". **T006 passed**: steps 1, 2, 3, 5 and 6 as first written; step 4 after tuning (D037).
+
 <!-- T006 end -->
 
 

@@ -231,3 +231,10 @@ Defaults of live play in fcn_plotRoad_plotDriveOnMap, from Sean's on-screen tria
 - Kept from 22:41: the drive is filled in so trail dots are at most TrailPixels (default 4) apart on the camera map.
 Why: realism; Sean's guess (22:55) that a changing drive-to-wall ratio spoils it, checked with the clock.
 Affects: W021, fcn_plotRoad_plotDriveOnMap and its header, the design file's T006 record; VDClass's wrapper should pass PlaySpeed=4 if it wants its old pace.
+
+## D038 · 2026-12-18 approx. 23:41 ET · Sean Brennan
+Sean, 23:40: "it would be possible for a user to select this in, for example, a replay speed setting on one of the demo menus." 
+- Q069 "A: New demo 8, after MRG6": a new menu demo "A drive on a map", on a new branch after the drive-on-map branch is merged.  ← Q069
+- Q070 "A: Navigator speed button": the replay is a panel played by the navigator, whose speed button sets the replay speed; plotDriveOnMap gains drawing into given axes and a quick draw-at-time handle.  ← Q070
+Why: options as offered.
+Affects: W031 (card #6), fcn_plotRoad_plotDriveOnMap, script_demo_plotRoad's demo list.
