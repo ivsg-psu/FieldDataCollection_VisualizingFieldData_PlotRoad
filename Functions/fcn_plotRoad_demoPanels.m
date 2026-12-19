@@ -142,7 +142,10 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %      Step, IsPlaying, PlaySpeed); the buttons have the Tags
 %      'demoPanels_previousPanel', 'demoPanels_previousStep',
 %      'demoPanels_slower', 'demoPanels_play', 'demoPanels_faster',
-%      'demoPanels_nextStep', 'demoPanels_nextPanel', 'demoPanels_close',
+%      'demoPanels_nextStep', 'demoPanels_nextPanel', 'demoPanels_close'
+%      (Play and Pause are two stacked buttons, one shown at a time:
+%      'demoPanels_play' is the one shown, 'demoPanels_playHidden' the
+%      other),
 %      the speed between slower and faster the Tag 'demoPanels_speed',
 %      the status line the Tag 'demoPanels_label', the progress bar (an
 %      axes with HandleVisibility 'off', found with findall) the Tag
@@ -258,6 +261,14 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %   % a drawing is queued, never started on top of it. The loop waits in
 %   % short slices, so a click is drawn at once (PlotRoad card #2, bugs
 %   % B006 and B007, Sean's Q065 A; both still to be confirmed on screen)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Play and Pause are two stacked buttons, one shown at a time; the Tag
+%   % 'demoPanels_play' names the one shown. Before, one button's
+%   % picture was changed, which on screen left it blank white for about
+%   % half a second after demo 7 had run (PlotRoad bug B006: reproduced
+%   % by Claude's on-screen runs 2026-12-19, and gone in a run where the
+%   % picture was never changed; Sean's Q075 A)
 
 % TO-DO:
 %
@@ -627,6 +638,19 @@ uicontrol(strip, 'Style', 'text', 'Units', 'pixels', 'Position', [20 12 46 18], 
 playIcons.play = fcn_plotRoad_demoIcon('play', SizePixels=28, BackgroundColor=buttonColor);
 playIcons.pause = fcn_plotRoad_demoIcon('pause', SizePixels=28, BackgroundColor=buttonColor);
 setappdata(demoFigure, 'demoPanelsPlayIcons', playIcons);
+% A second Play / Pause button under the first, showing the other icon,
+% hidden. Play and Pause are swapped by showing one button and hiding the
+% other, never by changing a button's picture: on screen, changing the
+% picture (CData) left the button blank white for about half a second
+% after demo 7 had run (PlotRoad bug B006, seen 2026-12-19 in Claude's
+% on-screen runs; never with the picture left alone). The Tag
+% 'demoPanels_play' always names the button shown
+playFrame = findobj(demoFigure, 'Tag', 'demoPanels_playFrame');
+uicontrol(playFrame, 'Style', 'pushbutton', 'Units', 'normalized', 'Position', [0 0 1 1], ...
+    'String', '', 'CData', playIcons.play, 'UserData', 'play', 'Visible', 'off', ...
+    'BackgroundColor', buttonColor, 'Tag', 'demoPanels_playHidden', ...
+    'TooltipString', 'Play (space bar)', ...
+    'Callback', @(buttonHandle, ~) fcn_INTERNAL_act(ancestor(buttonHandle,'figure'), 'play'));
 % The goal (bold, one line) and the narration (wrapped to the figure's
 % width) across the top. They are text boxes, not the axes' title, so a
 % long line never runs into the plot, and they are kept when the figure is
@@ -1144,11 +1168,14 @@ else
     set(labelHandle, 'String', [countText '  (paused)']);
 end
 if ~strcmp(get(playHandle, 'UserData'), newIcon)
-    % The icon is changed only when it must change, and the button is then
-    % redrawn at once: Sean saw the Play button turn blank white after a
-    % click (PlotRoad bug B006; a guess at a Windows repaint glitch when the
-    % image changes while the button is pressed, not yet confirmed)
-    if strcmp(newIcon, 'pause')
+    % Show the other button (it holds the other icon) and hide this one;
+    % the Tag moves with it. No button's picture is changed: that left
+    % the button blank white on screen (PlotRoad bug B006)
+    hiddenHandle = findobj(demoFigure, 'Tag', 'demoPanels_playHidden');
+    if isscalar(hiddenHandle) && strcmp(get(hiddenHandle, 'UserData'), newIcon)
+        set(hiddenHandle, 'Visible', 'on', 'Tag', 'demoPanels_play');
+        set(playHandle, 'Visible', 'off', 'Tag', 'demoPanels_playHidden');
+    elseif strcmp(newIcon, 'pause')
         set(playHandle, 'CData', playIcons.pause, 'UserData', 'pause', 'TooltipString', 'Pause (space bar)');
     else
         set(playHandle, 'CData', playIcons.play, 'UserData', 'play', 'TooltipString', 'Play (space bar)');
