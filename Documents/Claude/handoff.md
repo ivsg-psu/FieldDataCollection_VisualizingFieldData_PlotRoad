@@ -1,4 +1,5 @@
-# Handoff — 2026-12-19 12:27 ET
+# Handoff — 2026-12-19 12:27 ET (top line updated 15:52)
+Update 15:52: card #1 (W031, menu demo 8) built on branch claude/2026-12-19-card1-demo8 (D040, D041); T008 (on screen) and the merge wait on Sean. The rest of this file is the 12:27 handoff.
 Was doing: nothing open. Session ended for a restart (Sean, 12:27: "Please prepare for handoff and session restart"). Cards W021 (drive on a map) and W028 (demo 7 / Play button) are finished: merged (pull requests #15, #16, #17), released by Sean as PlotRoad_v2026_12_19 (10:46; tag on 41b100d), records merged (#18, 41145dc). The receipt to VDClass says Done; Templates has request REQ_PlotRoad_W032. Work queue checked 11:43: four open cards, no new receipts.
 Files touched (uncommitted): none.
 Running now: nothing (no MATLAB, no background jobs, no agents).

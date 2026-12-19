@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q077 · S001 · W033 · D040 · T008 · B009 · L009 · R001
+Next IDs: Q081 · S001 · W033 · D042 · T009 · B009 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -21,14 +21,14 @@ Next IDs: Q077 · S001 · W033 · D040 · T008 · B009 · L009 · R001
 
 ### #1 The demo menu has a drive-on-a-map replay whose speed is set by the navigator's speed button
 *Sean, 2026-12-18 23:40: "because the speed parameter is exposed, it would be possible for a user to select this in, for example, a replay speed setting on one of the demo menus. I'm wondering if we could try this up with one of the demo menu options for script_demo_plotRoad?" Q069 A, Q070 A (D038). Sean, 2026-12-19 01:04: ranked after card #2; "Sean considers number 6 the new work"; started only after cards #1 and #2 are finished and merged, in a fresh session.*
-- **Status:** Waiting
+- **Status:** Review (built 2026-12-19 15:52; T008 and the merge wait on Sean)
 - **Goal:** G2
 - **What:** menu demo 8, "A drive on a map": a DemoScripts script and its explanation file; its replay panel steps through moments of the drive, played by the navigator, so the navigator's speed button (0.25x to 4x) sets the replay speed.
 - **Why:** shows the drive-on-a-map functions in the menu, with a speed a student can change while it plays.
 - **How:** plotDriveOnMap gains a way to draw into given map axes and returns a quick "draw at time t" handle (maps made once, as the card #2 fix does); the demo's panel uses a kept tile ('demoPanels_panelTile') and calls that handle each step.
 - **Then:** Sean reviews the demo on screen; the menu list in script_demo_plotRoad gains row 8.
-- **Next by:** Claude
-- **Next:** a fresh session (Sean, 01:04), then a new claude/ branch from main (PlotRoad_v2026_12_19).
+- **Next by:** Sean
+- **Next:** (2026-12-19 15:52) built on branch claude/2026-12-19-card1-demo8 (Q077 A, Q078 A, D040; Q079 A, Q080 C, D041): plotDriveOnMap's Parent/Position/AxesTag/Compact/DrawAtTime with TEST case 20008 (test script passed, 29.4 s), script_demo_plotRoad_driveOnMap (hidden check clean: median step 124 ms), menu row 8, Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md. Sean: T008 on screen, then the merge. Not seen on screen by Claude: whether 4x keeps up (a step draws in about 0.12 s; at 4x a step has 0.06 s).
 - **Sean's part:** Light: the on-screen look and pace of the demo.
 - **Duration:** Claude about 3 to 4 h (estimate), Sean 20 min
 - **Can start:** now, in a fresh session
@@ -102,6 +102,7 @@ Next IDs: Q077 · S001 · W033 · D040 · T008 · B009 · L009 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
+- T008 (card #1, W031) OPEN since 2026-12-19 15:52: menu demo 8 on screen: each view's look, the replay's pace at 0.25x, 1x and 4x, the window's size and place. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 - T006 (card #1, W021) passed 2026-12-19 00:13: steps 1, 2, 3, 5, 6 passed; step 4 was tuned (TrailPixels, FramePixels, ShowPlayClock; defaults FramePixels Inf, PlaySpeed 1, D037) and passed at real time ("quite realistic - very smooth"). Record: `Documents/Documentation_PlotRoad_DriveOnMap.md`, "Tests for the user".
 - T007 (W028) CLOSED 2026-12-19 10:46: Sean read the evidence and merged (pull request #16). Was replaced 2026-12-19 by Claude's on-screen runs (Q074 A: Sean reviews the evidence in `C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\card2_onScreen_REVIEW.md` instead of rerunning). Kept for reference, if Sean wants to look himself, on branch `claude/2026-12-19-card2-onscreen`, from the repo root: `close all; clear functions; clc; script_demo_plotRoad`. (A) Run demo 7 to its end and close it: MATLAB stays responsive (B007). (B) In demo 4, click Play/Pause about 10 times on panel 1 and 10 times on panel 4, by mouse and by space bar: the button never turns blank white (B006). (C) While demo 7's replay plays, click the next-step and back buttons quickly: each click shows at once, with no freeze.
 - T003 (the three README pictures: the rings GIF, the two head-and-tail pictures) passed 2026-12-17 07:01 (Sean: "T003 is pass. All are clear").

@@ -248,4 +248,15 @@ Sean, 01:04: "our goal should be to try to finish out cards 1 and 2. Once that's
 - Q075 "A: Yes, then stop": at most two more fix attempts per bug, each tested the same way; then stop and write a new plan.  ← Q075
 - Q076 "A: One, if #2 is ready": one release in the morning with both cards if card #2's evidence satisfies Sean; otherwise card #1 alone.  ← Q076
 Sean, 02:02: "When you are ready to start unattended mode, please state so clearly and wait for Sean to give "go" confirmation."
+
+## D040 · 2026-12-19 between 12:47 and 15:11 ET (answers not timed; recorded 15:11) · Sean Brennan
+Card #1, W031 (menu demo 8, "A drive on a map"):
+- Q077 "A: Synthetic drive": the demo replays the made-up curving drive (speed and steering) from plotDriveOnMap's test, rebuilt in the demo script; no new data file.  ← Q077
+- Q078 "A: View "all"": the replay panel plays the route map, follow camera and speed panel together.  ← Q078
+- Q079 (Parent=/Position=/AxesTag= options and a DrawAtTime output in plotDriveOnMap, or a demo-only scene): Sean asked for a fuller explanation; asked again.
+
+## D041 · 2026-12-19 between 15:24 and 15:28 ET (answers not timed; recorded 15:28) · Sean Brennan
+Card #1, W031. Sean first asked for a test (about 15:11): "Let's try a single test panel for A, to answer this question [...] Based on the results, we may then decide A or B." Claude's scratch spike (Project_PlotRoad\scratch\claudeRun_W031_spikePanel.m) drew View "all" in the navigator's 608 x 296 px panel area: maps built once (1.7 s), each step 0.09 to 0.17 s, labels overlapping and the speed panel 45 px tall; the crowding comes from the area, so B would need the same fixes.
+- Q079 "A: Yes, as drafted": plotDriveOnMap gains Parent=, Position=, AxesTag= and the output plotInfo.DrawAtTime, documented and tested.  ← Q079
+- Q080 "C: Both": demo 8 opens a somewhat larger navigator window, and plotDriveOnMap uses a compact layout (smaller text, fewer axis labels, a taller speed panel) when its drawing area is small.  ← Q080
 Affects: W021 (release), W028 (card #2, T007, B006, B007).
