@@ -303,6 +303,21 @@ fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize
 fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, FramePixels=Inf, FigNum=6045);
 ```
 
+**T006b step 4 results (Sean, 2026-12-18 22:55):**
+- 3: "smooth, but driving in slow motion."
+- 6: "smooth, but driving in slow motion still, with a bit of jump."
+- 10: "smooth, but a little more "jumpy" still"
+- 16: "smooth, but a little more "jumpy" still, and doesn't seem like car is "speeding up". Seems like the frame rate update is setting the perceived speed."
+- Inf: "seems smooth in comparison to all of the above, and seems like it is speeding up."
+- Sean's guess: the ratio of drive time to wall time may set the perceived realism; a fixed ratio (2x, 3x) is fine, a ratio that changes during play is not. To check it, the Inf run again with the two clocks on screen (`ShowPlayClock=true`).
+
+Claude's reading (not yet checked on screen): with a cap per frame, the car's on-screen speed is the cap times the frame rate, so at speed it no longer grows with the car's speed: the ratio falls as the car speeds up. With Inf, the drive time is PlaySpeed times the wall time by construction (4x), and the filled-in drive lets each frame land near that time instead of on the last 0.05 s sample.
+
+<!-- T006 step 4c -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, FramePixels=Inf, ShowPlayClock=true, FigNum=6046);
+```
+
 <!-- T006 end -->
 
 

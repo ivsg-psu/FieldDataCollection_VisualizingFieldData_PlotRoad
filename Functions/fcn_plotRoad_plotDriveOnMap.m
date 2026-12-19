@@ -35,7 +35,7 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %          (TitleString=...), (CreditText=...), (GifFile=...), (PngFile=...), ...
 %          (ShowPanel=...), (ReferenceCurves=...), (DistanceMarkStep=...), ...
 %          (Animate=...), (PlaySpeed=...), (TrailPixels=...), (FramePixels=...), ...
-%          (FigNum=...))
+%          (ShowPlayClock=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -153,6 +153,11 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %      Where the vehicle is fast, play slows below PlaySpeed to keep to it.
 %      Inf: by the clock only. Default 6.
 %
+%      ShowPlayClock: true writes, large at the top of the figure during
+%      Animate, the drive's time, the time since play began (wall clock),
+%      and their ratio, to check that play keeps a steady pace. Default
+%      false.
+%
 %      FigNum: the figure to draw in; it is left open, showing the still
 %      picture. A figure already open keeps its place and size. If empty
 %      ([], the default): with GifFile or PngFile, a hidden figure of its
@@ -196,6 +201,8 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %      plotRoad:plotDriveOnMap:badPixels       TrailPixels or FramePixels
 %                                              is not one number above 0
 %                                              (FramePixels may be Inf)
+%      plotRoad:plotDriveOnMap:badShowPlayClock  ShowPlayClock is not true
+%                                              or false
 %
 % DEPENDENCIES:
 %
@@ -249,7 +256,9 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %   %   (measured: 48 pixels apart, 16 pixels per sample). The drive is
 %   %   now filled in between its times so steps are a few pixels on
 %   %   screen at any speed (TrailPixels), and live play moves the camera
-%   %   no more than FramePixels per frame
+%   %   no more than FramePixels per frame. ShowPlayClock (Sean, 22:55):
+%   %   the drive's time, the wall clock's and their ratio on screen
+%   %   during play, to check the pace stays steady
 
 % TO-DO:
 %
@@ -289,6 +298,7 @@ arguments
     options.PlaySpeed = 4
     options.TrailPixels = 4
     options.FramePixels = 6
+    options.ShowPlayClock = false
     options.FigNum = []         % Figure to plot into; [] for a hidden one when files are asked for, -1 for fast mode
 end
 figNum = options.FigNum;
@@ -400,6 +410,13 @@ if 0==flag_max_speed
                 || isnan(options.FramePixels) || options.FramePixels<=0
             error('plotRoad:plotDriveOnMap:badPixels', ...
                 'TrailPixels must be one number above 0, and FramePixels one number above 0 or Inf.');
+        end
+
+        % ShowPlayClock: true or false
+        if ~isscalar(options.ShowPlayClock) || ~(islogical(options.ShowPlayClock) || isnumeric(options.ShowPlayClock)) ...
+                || ~any(double(options.ShowPlayClock)==[0 1])
+            error('plotRoad:plotDriveOnMap:badShowPlayClock', ...
+                'ShowPlayClock must be true or false.');
         end
     end
 end
@@ -593,7 +610,8 @@ if flag_do_plots
         end
         for ith_ramp = 1:numel(colorMaps)
             fcn_INTERNAL_recolor(figHandle, colorMaps{ith_ramp});
-            fcn_INTERNAL_play(figHandle, drawRow, timeHistory, options.PlaySpeed, options.FrameRows, flagVisible);
+            fcn_INTERNAL_play(figHandle, drawRow, timeHistory, options.PlaySpeed, options.FrameRows, flagVisible, ...
+                isequal(double(options.ShowPlayClock), 1));
             if ~isgraphics(figHandle)
                 break;   % the figure was closed
             end
@@ -885,17 +903,27 @@ distanceMarks = markStep*(ceil(pathStart/markStep):floor(max(stationHistory)/mar
 end % Ends fcn_INTERNAL_distanceMarks
 
 %% fcn_INTERNAL_play
-function fcn_INTERNAL_play(figHandle, drawRow, timeHistory, playSpeed, frameRows, flagVisible)
+function fcn_INTERNAL_play(figHandle, drawRow, timeHistory, playSpeed, frameRows, flagVisible, flagShowClock)
 % Plays the drive in the open figure. Shown: each frame moves the drive on
 % by the time the clock has run (times playSpeed), but by no more than
 % frameRows rows, so the map never jumps more than FramePixels; where the
 % vehicle is fast, play slows instead. The short pause lets the map
 % pictures arrive and lets a click on the window's close button through.
-% Hidden (a test): 20 frames, no waiting.
+% Hidden (a test): 20 frames, no waiting. With flagShowClock, a large line
+% at the top shows the drive's time, the wall clock's since play began,
+% and their ratio, each frame
+clockText = [];
+if flagShowClock
+    clockText = annotation(figHandle, 'textbox', [0.25 0.94 0.5 0.06], 'String', '', 'EdgeColor', 'none', ...
+        'FontSize', 20, 'FontWeight', 'bold', 'HorizontalAlignment', 'center', 'Color', '#c00000', ...
+        'BackgroundColor', 'w', 'Tag', 'playClock');
+end
+showClock = @(row, wallSeconds) fcn_INTERNAL_showPlayClock(clockText, timeHistory(row) - timeHistory(1), wallSeconds);
 if flagVisible
     numberOfRows = numel(timeHistory);
     row = 1;
     driveTime = timeHistory(1);
+    playClock = tic;
     frameClock = tic;
     while row < numberOfRows && isgraphics(figHandle)
         wallSeconds = toc(frameClock);
@@ -904,14 +932,26 @@ if flagVisible
         driveTime = min(driveTime + playSpeed*wallSeconds, timeHistory(farthestRow));
         row = find(timeHistory <= driveTime, 1, 'last');
         drawRow(row);
+        showClock(row, toc(playClock));
         drawnow; pause(0.03);
     end
     return;
 end
 for thisRow = round(linspace(1, numel(timeHistory), 20))
     drawRow(thisRow);
+    showClock(thisRow, NaN);
 end
 end % Ends fcn_INTERNAL_play
+
+%% fcn_INTERNAL_showPlayClock
+function fcn_INTERNAL_showPlayClock(clockText, driveSeconds, wallSeconds)
+% The play clock's line: drive time, wall time, and drive time per wall
+% second. Nothing when there is no clock
+if isempty(clockText) || ~isgraphics(clockText)
+    return;
+end
+clockText.String = sprintf('drive %5.2f s   wall %5.2f s   ratio %4.2fx', driveSeconds, wallSeconds, driveSeconds/wallSeconds);
+end % Ends fcn_INTERNAL_showPlayClock
 
 %% fcn_INTERNAL_fillIn
 function [fineDrive, fineValue, fineSteering, fineStation] = fcn_INTERNAL_fillIn(drive, valueHistory, ...

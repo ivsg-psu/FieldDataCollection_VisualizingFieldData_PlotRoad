@@ -261,6 +261,15 @@ blueRamp = fcn_plotRoad_colorRamp("blue");
 mapAxes = findall(thisFigure,'Type','geoaxes');
 assert(isequal(colormap(mapAxes(1)), blueRamp));   % the last ramp stays on screen
 
+% ShowPlayClock=true: the play clock's line is drawn, ending at the drive's
+% last time (no wall time in a hidden figure, which plays without waiting)
+close(figNum);
+fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleSize=carSize, ...
+    Animate=true, Basemap="none", TileWait=0, ShowPlayClock=true, FigNum=figNum);
+thisFigure = findall(groot,'Type','figure','Number',figNum);
+clockText = findall(thisFigure, 'Tag', 'playClock');
+assert(isscalar(clockText) && startsWith(clockText.String, 'drive  4.00 s'), 'play clock: ''%s''', clockText.String);
+
 %% Test case: the trail's dots are no more than TrailPixels apart on the camera map, at any speed
 
 figNum = 20007;
@@ -323,6 +332,7 @@ badCases = {
     {goodDrive, [40.79 -77.86], 'TrailPixels', 0},          'plotRoad:plotDriveOnMap:badPixels';       % not above 0
     {goodDrive, [40.79 -77.86], 'TrailPixels', Inf},        'plotRoad:plotDriveOnMap:badPixels';       % only FramePixels may be Inf
     {goodDrive, [40.79 -77.86], 'FramePixels', [2 3]},      'plotRoad:plotDriveOnMap:badPixels';       % two numbers
+    {goodDrive, [40.79 -77.86], 'ShowPlayClock', "yes"},    'plotRoad:plotDriveOnMap:badShowPlayClock';  % not true or false
     };
 for ith_case = 1:size(badCases,1)
     errorID = '';
