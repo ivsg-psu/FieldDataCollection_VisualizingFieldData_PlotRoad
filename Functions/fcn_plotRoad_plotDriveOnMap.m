@@ -140,7 +140,8 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %      plays 20 frames without waiting (tests). Default false.
 %
 %      PlaySpeed: how many times faster than real time Animate plays.
-%      Default 4.
+%      Default 1, real time (Sean, 2026-12-18 23:37: "quite realistic -
+%      very smooth").
 %
 %      TrailPixels: the largest gap, in screen pixels, between the trail's
 %      dots on the camera map (the route map when there is no camera), so
@@ -151,7 +152,8 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %      FramePixels: the most the camera map may move, in screen pixels,
 %      from one Animate frame to the next, so the eye blends the frames.
 %      Where the vehicle is fast, play slows below PlaySpeed to keep to it.
-%      Inf: by the clock only. Default 6.
+%      Default Inf: by the clock only. A cap makes play smooth but in slow
+%      motion at speed (Sean's trials at 3, 6, 10 and 16, 2026-12-18).
 %
 %      ShowPlayClock: true writes, large at the top of the figure during
 %      Animate, the drive's time, the time since play began (wall clock),
@@ -258,7 +260,9 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %   %   screen at any speed (TrailPixels), and live play moves the camera
 %   %   no more than FramePixels per frame. ShowPlayClock (Sean, 22:55):
 %   %   the drive's time, the wall clock's and their ratio on screen
-%   %   during play, to check the pace stays steady
+%   %   during play, to check the pace stays steady. Defaults from Sean's
+%   %   trials (23:37): FramePixels Inf (by the clock), PlaySpeed 1 (real
+%   %   time)
 
 % TO-DO:
 %
@@ -295,9 +299,9 @@ arguments
     options.ReferenceCurves = []
     options.DistanceMarkStep = []
     options.Animate = false
-    options.PlaySpeed = 4
+    options.PlaySpeed = 1
     options.TrailPixels = 4
-    options.FramePixels = 6
+    options.FramePixels = Inf
     options.ShowPlayClock = false
     options.FigNum = []         % Figure to plot into; [] for a hidden one when files are asked for, -1 for fast mode
 end

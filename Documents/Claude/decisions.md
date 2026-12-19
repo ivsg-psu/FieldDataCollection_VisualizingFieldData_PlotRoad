@@ -223,3 +223,11 @@ Asked before Sean stepped away for the night (00:54: "I'm planning to step away 
 - Q066 "A: Go on to B": after release A's tests pass, Claude starts release B on the same branch; Sean reviews both in the morning.  ← Q066
 Why: options as offered.
 Affects: W021 (releases A and B), card #2 (B006, B007).
+
+## D037 · 2026-12-18 23:38 ET · Sean Brennan
+Defaults of live play in fcn_plotRoad_plotDriveOnMap, from Sean's on-screen trials (T006 step 4, 22:34 to 23:37).
+- Q067 "A: Inf, by the clock": FramePixels defaults to Inf; the option stays for a cap. Sean, 22:55, on caps of 3 to 16 pixels: smooth but "driving in slow motion", and at 16 "doesn't seem like car is "speeding up""; Inf "seems smooth in comparison to all of the above, and seems like it is speeding up."  ← Q067
+- Q068 "A: 1, real time": PlaySpeed defaults to 1 (was 4). Sean, 23:37: "The 1.0 ratio visual was quite realistic - very smooth." The ratio was "Steady" with the play clock on screen (ShowPlayClock).  ← Q068
+- Kept from 22:41: the drive is filled in so trail dots are at most TrailPixels (default 4) apart on the camera map.
+Why: realism; Sean's guess (22:55) that a changing drive-to-wall ratio spoils it, checked with the clock.
+Affects: W021, fcn_plotRoad_plotDriveOnMap and its header, the design file's T006 record; VDClass's wrapper should pass PlaySpeed=4 if it wants its old pace.

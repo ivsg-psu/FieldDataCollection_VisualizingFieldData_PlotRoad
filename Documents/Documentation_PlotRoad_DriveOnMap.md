@@ -318,6 +318,15 @@ Claude's reading (not yet checked on screen): with a cap per frame, the car's on
 fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, FramePixels=Inf, ShowPlayClock=true, FigNum=6046);
 ```
 
+Sean, 23:27: "The animation is too short to see if it is steady. Can this ratio be set? Ideally, please set it to 1.00 if possible." The ratio is the existing option `PlaySpeed` (default 4); real time is `PlaySpeed=1` (the 10 s drive plays in about 10 s):
+
+<!-- T006 step 4d -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, FramePixels=Inf, PlaySpeed=1, ShowPlayClock=true, FigNum=6047);
+```
+
+Sean, 23:37, on step 4d (real time, with the clock): "Steady", and "The 1.0 ratio visual was quite realistic - very smooth." Defaults set (Q067 A, Q068 A, D037): `FramePixels=Inf`, `PlaySpeed=1`. Steps 4 and 5 above now play in real time.
+
 <!-- T006 end -->
 
 
