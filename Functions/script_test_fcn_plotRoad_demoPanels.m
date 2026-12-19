@@ -29,6 +29,15 @@
 % - TEST 20016: a panel tile ('demoPanels_panelTile') is kept between a
 %   % panel's steps and deleted when the panel changes (PlotRoad bug
 %   % B007, Q047 C)
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - BUG case 90001: while the play loop runs, or a drawing is under way, a
+%   % click only asks for a redraw; with neither, it draws at once (card
+%   % #2, bugs B006 and B007, Sean's Q065 A)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - BUG case 90002: Play / Pause swaps two stacked buttons; no button's
+%   % picture changes (bug B006, Sean's Q075 A)
 
 % TO-DO:
 %
@@ -96,8 +105,10 @@ assert(2==state.Panel && 10==state.Step && ~state.IsPlaying);
 assert(contains(get(findobj(demoFigure,'Tag','demoPanels_label'),'String'), 'Panel 2 of 2, step 10 of 10'));
 
 % Make sure plot opened up: this case's figure has axes and eight buttons
+% shown (Play and Pause are two stacked buttons, one hidden; bug B006)
 assert(~isempty(findobj(demoFigure,'Type','axes')));
-assert(8==numel(findobj(demoFigure,'Style','pushbutton')));
+assert(8==numel(findobj(demoFigure,'Style','pushbutton','Visible','on')));
+assert(9==numel(findobj(demoFigure,'Style','pushbutton')));
 
 
 %% Check assertions for basic path operations and function testing
@@ -323,8 +334,9 @@ firstFigure = fcn_plotRoad_demoPanels(panels, FigureTag='test_demoPanels_tag', A
 secondFigure = fcn_plotRoad_demoPanels(panels, FigureTag='test_demoPanels_tag', AutoPlay=false, WaitAtEnd=false);
 assert(firstFigure==secondFigure);
 assert(isscalar(findobj(groot,'Type','figure','Tag','test_demoPanels_tag')));
-% Cleared before reuse: still eight buttons, not sixteen
-assert(8==numel(findobj(secondFigure,'Style','pushbutton')));
+% Cleared before reuse: still nine buttons (eight shown, the other of
+% Play / Pause hidden), not eighteen
+assert(9==numel(findobj(secondFigure,'Style','pushbutton')));
 close(secondFigure);
 
 %% TEST case: Seconds may be given per step
@@ -768,8 +780,87 @@ fprintf(1,'Average time per call (ms): normal %.3f, fast mode %.3f\n',Y(1),Y(2))
 
 % close all;
 
-%% BUG
-% (none yet)
+%% BUG case: no drawing inside a button's callback while the play loop runs; clicks during a drawing are queued
+% Card #2 (bugs B006, a blank white Play button after a click, and B007,
+% demo 7 locking MATLAB): on screen, every click drew the whole step inside
+% the button's own callback, and nothing stopped a click from starting a
+% second drawing while one was under way. Now, while the play loop runs,
+% a click only asks for a redraw (the loop draws it), and a click during a
+% drawing is queued. The loop itself cannot run in a hidden test (it ends
+% at once with no one to press buttons), so its two flags are set here by
+% hand, as the loop and a drawing set them.
+figNum = 90001;
+titleString = sprintf('BUG case: clicks only ask for a redraw while the loop runs or a drawing is under way');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+drawCounter = containers.Map('KeyType','char','ValueType','double');
+panels = fcn_INTERNAL_threePanels(drawCounter);
+demoFigure = fcn_plotRoad_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+labelHandle = findobj(demoFigure, 'Tag', 'demoPanels_label');
+labelBefore = get(labelHandle, 'String');
+
+% (1) As if the play loop were running: the click moves the reader but
+% does not draw; it asks the loop to
+state = getappdata(demoFigure, 'demoPanelsState');
+state.LoopRunning = true;
+setappdata(demoFigure, 'demoPanelsState', state);
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+state = getappdata(demoFigure, 'demoPanelsState');
+assert(isequal([state.Panel state.Step], [2 1]));   % moved
+assert(state.NeedsRender);                           % asked for a redraw
+assert(isequal(get(labelHandle, 'String'), labelBefore));   % not drawn in the callback
+
+% (2) As if a drawing were under way (no loop): queued, not drawn
+state.LoopRunning = false;
+state.IsRendering = true;
+state.NeedsRender = false;
+setappdata(demoFigure, 'demoPanelsState', state);
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+state = getappdata(demoFigure, 'demoPanelsState');
+assert(isequal([state.Panel state.Step], [2 2]) && state.NeedsRender);
+assert(isequal(get(labelHandle, 'String'), labelBefore));
+
+% (3) No loop and no drawing (the demo has returned): the click draws at
+% once, and the request is answered
+state.IsRendering = false;
+setappdata(demoFigure, 'demoPanelsState', state);
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+state = getappdata(demoFigure, 'demoPanelsState');
+assert(isequal([state.Panel state.Step], [2 3]) && ~state.NeedsRender && ~state.IsRendering);
+assert(contains(get(labelHandle, 'String'), 'Panel 2 of 3, step 3'));
+close(demoFigure);
+
+%% BUG case: Play and Pause are swapped by showing one of two buttons, never by changing a picture
+% Bug B006 (the Play button blank white after a click): Claude's on-screen
+% runs (2026-12-19) showed it about half a second after each click once
+% demo 7 had run, and never in a run where the button's picture was left
+% unchanged. So Play and Pause are two stacked buttons; a click shows one
+% and hides the other, and the Tag 'demoPanels_play' moves to the one shown.
+figNum = 90002;
+titleString = sprintf('BUG case: Play / Pause swaps two buttons; no button''s picture changes');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+drawCounter = containers.Map('KeyType','char','ValueType','double');
+panels = fcn_INTERNAL_threePanels(drawCounter);
+demoFigure = fcn_plotRoad_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+playFrame = findobj(demoFigure, 'Tag', 'demoPanels_playFrame');
+bothButtons = findobj(playFrame, 'Style', 'pushbutton');
+assert(numel(bothButtons)==2);
+picturesBefore = get(bothButtons, 'CData');
+shownBefore = findobj(demoFigure, 'Tag', 'demoPanels_play');
+assert(strcmp(get(shownBefore,'UserData'), 'play') && strcmp(get(shownBefore,'Visible'), 'on'));
+% Play: the other button is shown, with the Pause icon and the Tag
+fcn_INTERNAL_press(demoFigure, 'demoPanels_play');
+shownAfter = findobj(demoFigure, 'Tag', 'demoPanels_play');
+assert(isscalar(shownAfter) && shownAfter~=shownBefore);
+assert(strcmp(get(shownAfter,'UserData'), 'pause') && strcmp(get(shownAfter,'Visible'), 'on'));
+assert(strcmp(get(shownBefore,'Visible'), 'off') && strcmp(get(shownBefore,'Tag'), 'demoPanels_playHidden'));
+% Pause again: back to the first button
+fcn_INTERNAL_press(demoFigure, 'demoPanels_play');
+assert(findobj(demoFigure, 'Tag', 'demoPanels_play')==shownBefore);
+% Neither button's picture ever changed
+assert(isequal(get(bothButtons, 'CData'), picturesBefore));
+close(demoFigure);
 
 %% Fail conditions
 if 1==0

@@ -142,7 +142,10 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %      Step, IsPlaying, PlaySpeed); the buttons have the Tags
 %      'demoPanels_previousPanel', 'demoPanels_previousStep',
 %      'demoPanels_slower', 'demoPanels_play', 'demoPanels_faster',
-%      'demoPanels_nextStep', 'demoPanels_nextPanel', 'demoPanels_close',
+%      'demoPanels_nextStep', 'demoPanels_nextPanel', 'demoPanels_close'
+%      (Play and Pause are two stacked buttons, one shown at a time:
+%      'demoPanels_play' is the one shown, 'demoPanels_playHidden' the
+%      other),
 %      the speed between slower and faster the Tag 'demoPanels_speed',
 %      the status line the Tag 'demoPanels_label', the progress bar (an
 %      axes with HandleVisibility 'off', found with findall) the Tag
@@ -250,6 +253,22 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 % - The Play button's icon is changed only when it must change, and the
 %   % button is then redrawn at once (PlotRoad bug B006, a blank white Play
 %   % button after a click; the cause is a guess, not yet confirmed)
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - While the play loop runs, buttons and keys only ask for a redraw; the
+%   % loop draws, so no drawing (and no change of the Play button's
+%   % picture) happens inside a button's own callback, and a click during
+%   % a drawing is queued, never started on top of it. The loop waits in
+%   % short slices, so a click is drawn at once (PlotRoad card #2, bugs
+%   % B006 and B007, Sean's Q065 A; both still to be confirmed on screen)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Play and Pause are two stacked buttons, one shown at a time; the Tag
+%   % 'demoPanels_play' names the one shown. Before, one button's
+%   % picture was changed, which on screen left it blank white for about
+%   % half a second after demo 7 had run (PlotRoad bug B006: reproduced
+%   % by Claude's on-screen runs 2026-12-19, and gone in a run where the
+%   % picture was never changed; Sean's Q075 A)
 
 % TO-DO:
 %
@@ -435,6 +454,14 @@ end
 state.ChangeCount = 0; % goes up whenever a button moves the reader
 state.RenderedAt = []; % when the step shown was drawn (tic), set by fcn_INTERNAL_render
 state.RenderedPanel = 0; % the panel drawn last: its 'demoPanels_panelTile' axes are kept while it stays
+% Drawing is done in one place at a time (PlotRoad card #2, B006 and
+% B007): while the play loop below runs, a button or key only asks for a
+% redraw (NeedsRender) and wakes the loop, which draws; a click that comes
+% while a step is being drawn (IsRendering) is queued, never started on
+% top of it
+state.LoopRunning = false;
+state.NeedsRender = false;
+state.IsRendering = false;
 setappdata(demoFigure, 'demoPanelsState', state);
 set(demoFigure, 'WindowKeyPressFcn', @(figureHandle, keyEvent) fcn_INTERNAL_keyPressed(figureHandle, keyEvent));
 set(demoFigure, 'SizeChangedFcn', @(figureHandle, ~) fcn_INTERNAL_layout(figureHandle));
@@ -443,12 +470,23 @@ fcn_INTERNAL_layout(demoFigure);
 fcn_INTERNAL_render(demoFigure);
 
 % Play, and wait: the loop ends when the figure is closed, or when
-% playing stops and there is no reason to wait
+% playing stops and there is no reason to wait. While it runs, it does all
+% the drawing: buttons and keys only ask for it (fcn_INTERNAL_requestRender).
+% The state is read again first: the drawing above changed it (a stale
+% copy here would undo RenderedPanel and lose the panel's kept tile)
+state = getappdata(demoFigure, 'demoPanelsState');
+state.LoopRunning = true;
+setappdata(demoFigure, 'demoPanelsState', state);
 while ishghandle(demoFigure)
     state = getappdata(demoFigure, 'demoPanelsState');
+    if state.NeedsRender
+        % A button or key moved the reader: draw where it moved to
+        fcn_INTERNAL_render(demoFigure);
+        continue
+    end
     if state.IsPlaying
         % Show this step for its time, then move on, unless a button
-        % moved the reader meanwhile (then the button has drawn already)
+        % moved the reader meanwhile (then it is drawn at the loop's top)
         % The time spent drawing this step counts toward its time, so a
         % fast animation keeps its pace (Seconds is then the time from
         % one frame to the next, as long as drawing takes less)
@@ -457,11 +495,14 @@ while ishghandle(demoFigure)
         if isfield(state, 'RenderedAt') && ~isempty(state.RenderedAt)
             secondsLeft = secondsLeft - toc(state.RenderedAt);
         end
-        pause(max(secondsLeft, 0));
+        fcn_INTERNAL_waitOrWake(demoFigure, secondsLeft);
         if ~ishghandle(demoFigure)
             break
         end
         state = getappdata(demoFigure, 'demoPanelsState');
+        if state.NeedsRender
+            continue   % drawn at the loop's top
+        end
         if state.IsPlaying && state.ChangeCount==countBefore
             [nextPanel, nextStep, flagPastEnd] = fcn_INTERNAL_stepForward(state.Panels, state.Panel, state.Step);
             if flagPastEnd
@@ -482,6 +523,16 @@ while ishghandle(demoFigure)
         % Paused or finished: wait for a button (Play wakes this up) or
         % for the figure to be closed
         uiwait(demoFigure);
+    end
+end
+% The loop has ended: from now on a button draws at once (as when a test
+% presses one after the demo has returned)
+if ishghandle(demoFigure)
+    state = getappdata(demoFigure, 'demoPanelsState');
+    state.LoopRunning = false;
+    setappdata(demoFigure, 'demoPanelsState', state);
+    if state.NeedsRender
+        fcn_INTERNAL_render(demoFigure);
     end
 end
 
@@ -587,6 +638,19 @@ uicontrol(strip, 'Style', 'text', 'Units', 'pixels', 'Position', [20 12 46 18], 
 playIcons.play = fcn_plotRoad_demoIcon('play', SizePixels=28, BackgroundColor=buttonColor);
 playIcons.pause = fcn_plotRoad_demoIcon('pause', SizePixels=28, BackgroundColor=buttonColor);
 setappdata(demoFigure, 'demoPanelsPlayIcons', playIcons);
+% A second Play / Pause button under the first, showing the other icon,
+% hidden. Play and Pause are swapped by showing one button and hiding the
+% other, never by changing a button's picture: on screen, changing the
+% picture (CData) left the button blank white for about half a second
+% after demo 7 had run (PlotRoad bug B006, seen 2026-12-19 in Claude's
+% on-screen runs; never with the picture left alone). The Tag
+% 'demoPanels_play' always names the button shown
+playFrame = findobj(demoFigure, 'Tag', 'demoPanels_playFrame');
+uicontrol(playFrame, 'Style', 'pushbutton', 'Units', 'normalized', 'Position', [0 0 1 1], ...
+    'String', '', 'CData', playIcons.play, 'UserData', 'play', 'Visible', 'off', ...
+    'BackgroundColor', buttonColor, 'Tag', 'demoPanels_playHidden', ...
+    'TooltipString', 'Play (space bar)', ...
+    'Callback', @(buttonHandle, ~) fcn_INTERNAL_act(ancestor(buttonHandle,'figure'), 'play'));
 % The goal (bold, one line) and the narration (wrapped to the figure's
 % width) across the top. They are text boxes, not the axes' title, so a
 % long line never runs into the plot, and they are kept when the figure is
@@ -779,7 +843,7 @@ state.Step = stepNumber - (panelEnds(state.Panel) - stepCounts(state.Panel));
 state.IsPlaying = false;
 state.ChangeCount = state.ChangeCount + 1;
 setappdata(demoFigure, 'demoPanelsState', state);
-fcn_INTERNAL_render(demoFigure);
+fcn_INTERNAL_requestRender(demoFigure);
 uiresume(demoFigure);
 end % Ends fcn_INTERNAL_jumpToStep
 
@@ -860,10 +924,56 @@ switch action
 end
 state.ChangeCount = state.ChangeCount + 1;
 setappdata(demoFigure, 'demoPanelsState', state);
-fcn_INTERNAL_render(demoFigure);
+fcn_INTERNAL_requestRender(demoFigure);
 % Wake the main loop if it is waiting, so that Play takes effect
 uiresume(demoFigure);
 end % Ends fcn_INTERNAL_act
+
+%% fcn_INTERNAL_requestRender
+function fcn_INTERNAL_requestRender(demoFigure)
+% A button or key asks for the step it moved to to be drawn. While the
+% play loop runs, or while a step is being drawn, the request is only
+% noted (NeedsRender), and the loop, or the drawing under way, draws it
+% once the callback has returned: no drawing happens inside a button's
+% own callback (PlotRoad card #2, B006: the Play button turned blank white
+% when its picture changed while it was being pressed), and a second
+% drawing never starts on top of a first (B007). With no loop running (the
+% demo has returned, as in the tests), it draws at once.
+state = getappdata(demoFigure, 'demoPanelsState');
+if state.LoopRunning || state.IsRendering
+    state.NeedsRender = true;
+    setappdata(demoFigure, 'demoPanelsState', state);
+    return
+end
+fcn_INTERNAL_render(demoFigure);
+% A click during that drawing was queued: draw again until none is left
+state = getappdata(demoFigure, 'demoPanelsState');
+while ishghandle(demoFigure) && state.NeedsRender && ~state.LoopRunning
+    fcn_INTERNAL_render(demoFigure);
+    state = getappdata(demoFigure, 'demoPanelsState');
+end
+end % Ends fcn_INTERNAL_requestRender
+
+%% fcn_INTERNAL_waitOrWake
+function fcn_INTERNAL_waitOrWake(demoFigure, secondsToWait)
+% Waits up to secondsToWait, in short slices, so that a button pressed
+% meanwhile is drawn at once instead of after the step's full time; stops
+% early if the figure is closed or a redraw is asked for
+waitClock = tic;
+while toc(waitClock) < secondsToWait
+    pause(min(0.05, max(secondsToWait - toc(waitClock), 0)));
+    if ~ishghandle(demoFigure)
+        return
+    end
+    state = getappdata(demoFigure, 'demoPanelsState');
+    if state.NeedsRender
+        return
+    end
+end
+if secondsToWait <= 0
+    pause(0);   % still let waiting callbacks run, as pause(0) did before
+end
+end % Ends fcn_INTERNAL_waitOrWake
 
 %% fcn_INTERNAL_keyPressed
 function fcn_INTERNAL_keyPressed(demoFigure, keyEvent)
@@ -984,7 +1094,10 @@ state = getappdata(demoFigure, 'demoPanelsState');
 state.RenderedAt = tic; % the playing loop counts the drawing time toward the step's time
 flagNewPanel = state.Panel ~= state.RenderedPanel;
 state.RenderedPanel = state.Panel;
+state.NeedsRender = false;   % this drawing answers any request so far
+state.IsRendering = true;    % a click from now until the end is queued
 setappdata(demoFigure, 'demoPanelsState', state);
+renderGuard = onCleanup(@() fcn_INTERNAL_renderDone(demoFigure)); %#ok<NASGU>  even if the drawing errors
 demoAxes = state.Axes;
 % Tiles an earlier step made go, and the main axes come back
 % (map axes too: PlotRoad's latitude-longitude panels draw on geoaxes;
@@ -1020,6 +1133,16 @@ fcn_INTERNAL_updateControls(demoFigure);
 drawnow;
 end % Ends fcn_INTERNAL_render
 
+%% fcn_INTERNAL_renderDone
+function fcn_INTERNAL_renderDone(demoFigure)
+% Ends a drawing: clicks from now on may draw again
+if ishghandle(demoFigure)
+    state = getappdata(demoFigure, 'demoPanelsState');
+    state.IsRendering = false;
+    setappdata(demoFigure, 'demoPanelsState', state);
+end
+end % Ends fcn_INTERNAL_renderDone
+
 %% fcn_INTERNAL_updateControls
 function fcn_INTERNAL_updateControls(demoFigure)
 % The status line gives the panel and step; the speed shows between
@@ -1045,11 +1168,14 @@ else
     set(labelHandle, 'String', [countText '  (paused)']);
 end
 if ~strcmp(get(playHandle, 'UserData'), newIcon)
-    % The icon is changed only when it must change, and the button is then
-    % redrawn at once: Sean saw the Play button turn blank white after a
-    % click (PlotRoad bug B006; a guess at a Windows repaint glitch when the
-    % image changes while the button is pressed, not yet confirmed)
-    if strcmp(newIcon, 'pause')
+    % Show the other button (it holds the other icon) and hide this one;
+    % the Tag moves with it. No button's picture is changed: that left
+    % the button blank white on screen (PlotRoad bug B006)
+    hiddenHandle = findobj(demoFigure, 'Tag', 'demoPanels_playHidden');
+    if isscalar(hiddenHandle) && strcmp(get(hiddenHandle, 'UserData'), newIcon)
+        set(hiddenHandle, 'Visible', 'on', 'Tag', 'demoPanels_play');
+        set(playHandle, 'Visible', 'off', 'Tag', 'demoPanels_playHidden');
+    elseif strcmp(newIcon, 'pause')
         set(playHandle, 'CData', playIcons.pause, 'UserData', 'pause', 'TooltipString', 'Pause (space bar)');
     else
         set(playHandle, 'CData', playIcons.play, 'UserData', 'play', 'TooltipString', 'Play (space bar)');
