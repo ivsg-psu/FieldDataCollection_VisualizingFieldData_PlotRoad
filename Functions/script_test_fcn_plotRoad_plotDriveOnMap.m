@@ -261,6 +261,42 @@ blueRamp = fcn_plotRoad_colorRamp("blue");
 mapAxes = findall(thisFigure,'Type','geoaxes');
 assert(isequal(colormap(mapAxes(1)), blueRamp));   % the last ramp stays on screen
 
+%% Test case: the trail's dots are no more than TrailPixels apart on the camera map, at any speed
+
+figNum = 20007;
+titleString = sprintf('Test case: trail dots no more than TrailPixels apart on the camera map, slow or fast');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Speed rises from about 5 to 35 m/s; samples every 0.05 s are 0.3 to
+% 1.75 m apart, about 16 pixels on the camera map at the end
+times = (0:0.05:10)'; speeds = hypot(2, 3*times+5);
+drive = struct('Time', times, 'X', 2*times, 'Y', 1.5*times.^2 + 5*times, 'Yaw', atan2(3*times+5, 2), ...
+    'Value', speeds/0.44704, 'Station', cumtrapz(times, speeds));
+carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31);
+for trailPixels = [2 4 8]
+    fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleSize=carSize, ...
+        Basemap="none", TrailPixels=trailPixels, FigNum=figNum);
+    thisFigure = findall(groot,'Type','figure','Number',figNum);
+    mapAxesList = findall(thisFigure,'Type','geoaxes');
+    % The camera map is the narrower one
+    mapSpans = zeros(numel(mapAxesList),1);
+    for ith_map = 1:numel(mapAxesList)
+        [~, longitudeLimits] = geolimits(mapAxesList(ith_map));
+        mapSpans(ith_map) = diff(longitudeLimits);
+    end
+    [~, cameraIndex] = min(mapSpans);
+    cameraAxes = mapAxesList(cameraIndex);
+    pixelPosition = getpixelposition(cameraAxes, true);
+    pixelsPerMeter = pixelPosition(3)/(mapSpans(cameraIndex)*111320*cosd(40.793427));
+    trail = findall(cameraAxes, 'Type', 'scatter');
+    gapsMeters = hypot(diff(trail.LatitudeData(:))*111320, diff(trail.LongitudeData(:))*111320*cosd(40.793427));
+    assert(max(gapsMeters)*pixelsPerMeter <= 1.01*trailPixels, ...
+        'TrailPixels %g: the largest gap was %.1f pixels', trailPixels, max(gapsMeters)*pixelsPerMeter);
+    assert(numel(gapsMeters) > 100);   % the whole drive, not a piece of it
+    close(figNum);
+end
+
 %% Test case: each bad input gives its own error ID
 
 figNum = 20004;
@@ -284,6 +320,9 @@ badCases = {
     {goodDrive, [40.79 -77.86], 'View', "all"},             'plotRoad:plotDriveOnMap:badVehicleSize';  % "all" needs sizes too
     {goodDrive, [40.79 -77.86], 'ReferenceCurves', 5},      'plotRoad:plotDriveOnMap:badReferenceCurves';  % not a structure
     {goodDrive, [40.79 -77.86], 'DistanceMarkStep', 10},    'plotRoad:plotDriveOnMap:noStation';       % no Station
+    {goodDrive, [40.79 -77.86], 'TrailPixels', 0},          'plotRoad:plotDriveOnMap:badPixels';       % not above 0
+    {goodDrive, [40.79 -77.86], 'TrailPixels', Inf},        'plotRoad:plotDriveOnMap:badPixels';       % only FramePixels may be Inf
+    {goodDrive, [40.79 -77.86], 'FramePixels', [2 3]},      'plotRoad:plotDriveOnMap:badPixels';       % two numbers
     };
 for ith_case = 1:size(badCases,1)
     errorID = '';

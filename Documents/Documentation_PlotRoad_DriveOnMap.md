@@ -265,6 +265,44 @@ Step 6, a car outline zoomed with the mouse wheel. Paste, then zoom in on the bl
 carLL = fcn_plotRoad_calcObjectLL([3.6 0.9; -0.9 0.9; -0.9 -0.9; 3.6 -0.9; 3.6 0.9], [40.8637 -77.8359], pi/4); fcn_plotRoad_plotObjectLL(carLL, 'b-', FigNum=6006);
 ```
 
+**T006 step 4 result (Sean, 2026-12-18 22:34): issue, a tuning one.** "The Geoplot interval is so large that, for last steps, the map is jumping so much per step that it no longer looks smooth. As well, the dots become so spaced out in that view (top right) that the visual connection between them becomes missing." Measured on the camera map at 35 m/s: 9.1 pixels per meter, one sample 15.9 pixels, trail dots (every 3rd sample) 47.8 pixels apart, a dot about 6 pixels across. Change: the drive is filled in between its times so dots are at most `TrailPixels` apart (default 4), and live play moves the camera at most `FramePixels` per frame (default 6), slowing below `PlaySpeed` where the car is fast. Sean, 22:36: test a range of settings to pick defaults that "just work right".
+
+**Dot spacing, a still picture** (the camera at t = 9.5 s, 35 m/s; TrailPixels 2, 4, 6, 8, 12 from left to right):
+
+![The trail at TrailPixels 2, 4, 6, 8 and 12: a line at 2 and 4, dots from 6 up](../Images/fcn_plotRoad_plotDriveOnMap_trailPixels.png)
+
+**T006b step 4, five live-play experiments** (steps 0a and 0b first, if MATLAB was restarted). Each plays the same drive with a different most-pixels-per-frame; everything else is the default (TrailPixels 4). Judge each: does the map's motion look smooth, and does the play still feel like driving, not slow motion? The lower the number, the smoother and the slower at speed.
+
+4.1, FramePixels 3:
+<!-- T006 step 4e1 -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, FramePixels=3, FigNum=6041);
+```
+
+4.2, FramePixels 6 (the default now):
+<!-- T006 step 4e2 -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, FramePixels=6, FigNum=6042);
+```
+
+4.3, FramePixels 10:
+<!-- T006 step 4e3 -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, FramePixels=10, FigNum=6043);
+```
+
+4.4, FramePixels 16:
+<!-- T006 step 4e4 -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, FramePixels=16, FigNum=6044);
+```
+
+4.5, FramePixels Inf (by the clock only, as before, but with the filled-in trail):
+<!-- T006 step 4e5 -->
+```matlab
+fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View="all", VehicleSize=carSize, ValueLabel="Speed (mph)", SteeringDrawGain=4, Animate=true, FramePixels=Inf, FigNum=6045);
+```
+
 <!-- T006 end -->
 
 

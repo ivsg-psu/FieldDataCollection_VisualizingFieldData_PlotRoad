@@ -34,7 +34,8 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %          (FrameStep=...), (FrameDelay=...), (TileWait=...), (ShowTime=...), ...
 %          (TitleString=...), (CreditText=...), (GifFile=...), (PngFile=...), ...
 %          (ShowPanel=...), (ReferenceCurves=...), (DistanceMarkStep=...), ...
-%          (Animate=...), (PlaySpeed=...), (FigNum=...))
+%          (Animate=...), (PlaySpeed=...), (TrailPixels=...), (FramePixels=...), ...
+%          (FigNum=...))
 %
 % INPUTS:
 %
@@ -133,12 +134,24 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %      a round step giving 5 to 10 marks. 0: none. Needs drive.Station.
 %
 %      Animate: true plays the drive in the figure FigNum, by the clock
-%      (frames are dropped, not slowed, on a slow computer), then leaves
+%      (frames are dropped, not slowed, on a slow computer) but never
+%      moving the camera more than FramePixels per frame, then leaves
 %      the still picture. Closing the figure stops it. A hidden figure
 %      plays 20 frames without waiting (tests). Default false.
 %
 %      PlaySpeed: how many times faster than real time Animate plays.
 %      Default 4.
+%
+%      TrailPixels: the largest gap, in screen pixels, between the trail's
+%      dots on the camera map (the route map when there is no camera), so
+%      the eye joins them into a line. The drive is filled in between its
+%      times (linear in time) until no step is longer. Default 4 (a dot is
+%      about 6 pixels across).
+%
+%      FramePixels: the most the camera map may move, in screen pixels,
+%      from one Animate frame to the next, so the eye blends the frames.
+%      Where the vehicle is fast, play slows below PlaySpeed to keep to it.
+%      Inf: by the clock only. Default 6.
 %
 %      FigNum: the figure to draw in; it is left open, showing the still
 %      picture. A figure already open keeps its place and size. If empty
@@ -180,6 +193,9 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %                                              Station
 %      plotRoad:plotDriveOnMap:badValueRange   ValueRange is not [low high]
 %                                              with high above low
+%      plotRoad:plotDriveOnMap:badPixels       TrailPixels or FramePixels
+%                                              is not one number above 0
+%                                              (FramePixels may be Inf)
 %
 % DEPENDENCIES:
 %
@@ -225,6 +241,15 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %   %   map (DistanceMarkStep; P10), View "all" (both maps and the panel
 %   %   in one figure; P12), and live play (Animate, PlaySpeed, several
 %   %   ColorRamps; P13a)
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_plotRoad_plotDriveOnMap
+%   % * Tuning from Sean's T006 step 4 (22:34): at speed, the camera map
+%   %   jumped and the trail's dots were too far apart to read as a line
+%   %   (measured: 48 pixels apart, 16 pixels per sample). The drive is
+%   %   now filled in between its times so steps are a few pixels on
+%   %   screen at any speed (TrailPixels), and live play moves the camera
+%   %   no more than FramePixels per frame
 
 % TO-DO:
 %
@@ -262,6 +287,8 @@ arguments
     options.DistanceMarkStep = []
     options.Animate = false
     options.PlaySpeed = 4
+    options.TrailPixels = 4
+    options.FramePixels = 6
     options.FigNum = []         % Figure to plot into; [] for a hidden one when files are asked for, -1 for fast mode
 end
 figNum = options.FigNum;
@@ -365,6 +392,14 @@ if 0==flag_max_speed
                 || any(~isfinite(options.ValueRange)) || options.ValueRange(2)<=options.ValueRange(1))
             error('plotRoad:plotDriveOnMap:badValueRange', ...
                 'ValueRange must be [low high], two numbers with high above low.');
+        end
+
+        % TrailPixels: one number above 0; FramePixels: the same, or Inf
+        if ~isnumeric(options.TrailPixels) || ~isscalar(options.TrailPixels) || ~isfinite(options.TrailPixels) ...
+                || options.TrailPixels<=0 || ~isnumeric(options.FramePixels) || ~isscalar(options.FramePixels) ...
+                || isnan(options.FramePixels) || options.FramePixels<=0
+            error('plotRoad:plotDriveOnMap:badPixels', ...
+                'TrailPixels must be one number above 0, and FramePixels one number above 0 or Inf.');
         end
     end
 end
@@ -505,6 +540,29 @@ if flag_do_plots
     end
     figHandle = fcn_INTERNAL_figure(flag_own_figure, figNum, windowSizes.(view));
 
+    % Fill in the drive between its times, so no step is longer on screen
+    % than the trail's dot gap (TrailPixels) or a frame's move
+    % (FramePixels). The scale is the camera map's: WindowSize meters across
+    % its width. Without a camera it is the route map's, whose width in
+    % meters is estimated from the drive's size and the map's margins
+    figurePixels = getpixelposition(figHandle);
+    if view=="route"
+        mapWidthPixels = layout.Route(3)*figurePixels(3);
+        mapWidthMeters = max(max(drive.X)-min(drive.X), max(drive.Y)-min(drive.Y)) + 150;
+    else
+        mapWidthPixels = layout.Follow(3)*figurePixels(3);
+        mapWidthMeters = options.WindowSize;
+    end
+    finePixels = min(options.TrailPixels, options.FramePixels)/2;
+    [drive, valueHistory, steeringHistory, stationHistory] = fcn_INTERNAL_fillIn(drive, valueHistory, ...
+        steeringHistory, stationHistory, finePixels*mapWidthMeters/mapWidthPixels);
+    timeHistory = drive.Time(:);
+    numberOfTimes = numel(timeHistory);
+    driveLLA = fcn_GPS_enu2lla([drive.X(:) drive.Y(:) zeros(numberOfTimes,1)], referenceLLA);
+    driveLatLon = driveLLA(:,1:2);
+    options.TrailStep = max(1, floor(options.TrailPixels/finePixels));   % rows from one trail dot to the next
+    options.FrameRows = max(1, floor(options.FramePixels/finePixels));   % the most rows one frame may move
+
     % Draw each part once, then move them all to each time
     scene = struct('Route', [], 'Follow', [], 'Panel', []);
     distanceMarks = fcn_INTERNAL_distanceMarks(options.DistanceMarkStep, stationHistory);
@@ -535,7 +593,7 @@ if flag_do_plots
         end
         for ith_ramp = 1:numel(colorMaps)
             fcn_INTERNAL_recolor(figHandle, colorMaps{ith_ramp});
-            fcn_INTERNAL_play(figHandle, drawRow, timeHistory, options.PlaySpeed, flagVisible);
+            fcn_INTERNAL_play(figHandle, drawRow, timeHistory, options.PlaySpeed, options.FrameRows, flagVisible);
             if ~isgraphics(figHandle)
                 break;   % the figure was closed
             end
@@ -698,8 +756,9 @@ if layout.Shared
     set(scene.TimeText, 'Visible', 'off');   % the camera's line shows the time
 end
 fcn_INTERNAL_credit(figHandle, options.CreditText);
-% Every 5th row is close enough to read as a line
-scene.TraceRows = (1:5:numel(valueHistory))';
+% The dots no more than TrailPixels apart (closer still on this map when
+% the camera's sets the scale)
+scene.TraceRows = (1:options.TrailStep:numel(valueHistory))';
 scene.FlagHasValue = flagHasValue;
 scene.MapAxes = mapAxes;
 end % Ends fcn_INTERNAL_routeScene
@@ -741,7 +800,7 @@ scene.Info = annotation(figHandle, 'textbox', [mapPosition(1)-0.02 mapPosition(2
 if ~layout.Shared   % with "all", the route map has written the credit
     fcn_INTERNAL_credit(figHandle, options.CreditText);
 end
-scene.TrailRows = (1:3:numel(valueHistory))';
+scene.TrailRows = (1:options.TrailStep:numel(valueHistory))';   % dots TrailPixels apart
 scene.FlagHasValue = flagHasValue;
 % With "all" the title is the route map's; this line always shows the time
 scene.FlagOwnTitle = ~layout.Shared && strlength(string(options.TitleString))>0;
@@ -802,7 +861,7 @@ if layout.Shared
 end
 scene.PanelX = panelX;
 scene.FlagHasValue = flagHasValue;
-scene.Rows = (1:5:numel(valueHistory))';
+scene.Rows = (1:options.TrailStep:numel(valueHistory))';
 end % Ends fcn_INTERNAL_panelScene
 
 %% fcn_INTERNAL_distanceMarks
@@ -826,17 +885,25 @@ distanceMarks = markStep*(ceil(pathStart/markStep):floor(max(stationHistory)/mar
 end % Ends fcn_INTERNAL_distanceMarks
 
 %% fcn_INTERNAL_play
-function fcn_INTERNAL_play(figHandle, drawRow, timeHistory, playSpeed, flagVisible)
-% Plays the drive in the open figure. Shown: each frame is the moment the
-% clock has reached, and the short pause lets the map pictures arrive and
-% lets a click on the window's close button through. Hidden (a test): 20
-% frames, no waiting.
+function fcn_INTERNAL_play(figHandle, drawRow, timeHistory, playSpeed, frameRows, flagVisible)
+% Plays the drive in the open figure. Shown: each frame moves the drive on
+% by the time the clock has run (times playSpeed), but by no more than
+% frameRows rows, so the map never jumps more than FramePixels; where the
+% vehicle is fast, play slows instead. The short pause lets the map
+% pictures arrive and lets a click on the window's close button through.
+% Hidden (a test): 20 frames, no waiting.
 if flagVisible
-    startClock = tic;
-    timeNow = timeHistory(1);
-    while timeNow < timeHistory(end) && isgraphics(figHandle)
-        timeNow = min(timeHistory(1) + playSpeed*toc(startClock), timeHistory(end));
-        drawRow(find(timeHistory <= timeNow, 1, 'last'));
+    numberOfRows = numel(timeHistory);
+    row = 1;
+    driveTime = timeHistory(1);
+    frameClock = tic;
+    while row < numberOfRows && isgraphics(figHandle)
+        wallSeconds = toc(frameClock);
+        frameClock = tic;
+        farthestRow = min(row + frameRows, numberOfRows);
+        driveTime = min(driveTime + playSpeed*wallSeconds, timeHistory(farthestRow));
+        row = find(timeHistory <= driveTime, 1, 'last');
+        drawRow(row);
         drawnow; pause(0.03);
     end
     return;
@@ -845,6 +912,46 @@ for thisRow = round(linspace(1, numel(timeHistory), 20))
     drawRow(thisRow);
 end
 end % Ends fcn_INTERNAL_play
+
+%% fcn_INTERNAL_fillIn
+function [fineDrive, fineValue, fineSteering, fineStation] = fcn_INTERNAL_fillIn(drive, valueHistory, ...
+    steeringHistory, stationHistory, maxStepMeters)
+% The drive with times added between its own, so no step is longer than
+% maxStepMeters. Each step is cut into equal pieces, and every field is
+% filled in linearly in time (the yaw unwrapped first, so it turns the
+% short way). At most 20000 times: a longer drive gets longer steps
+maxTimes = 20000;
+times = drive.Time(:);
+stepMeters = hypot(diff(drive.X(:)), diff(drive.Y(:)));
+if sum(ceil(stepMeters/maxStepMeters)) > maxTimes
+    maxStepMeters = sum(stepMeters)/maxTimes;
+end
+piecesPerStep = max(1, ceil(stepMeters/maxStepMeters));
+fineTimes = zeros(sum(piecesPerStep)+1, 1);
+fineTimes(1) = times(1);
+lastRow = 1;
+for ith_step = 1:numel(stepMeters)
+    numberOfPieces = piecesPerStep(ith_step);
+    fineTimes(lastRow+(1:numberOfPieces)) = times(ith_step) + (1:numberOfPieces)'/numberOfPieces*(times(ith_step+1) - times(ith_step));
+    lastRow = lastRow + numberOfPieces;
+end
+fineDrive = drive;
+fineDrive.Time = fineTimes;
+fineDrive.X = interp1(times, drive.X(:), fineTimes);
+fineDrive.Y = interp1(times, drive.Y(:), fineTimes);
+fineDrive.Yaw = interp1(times, unwrap(drive.Yaw(:)), fineTimes);
+for fieldName = ["Value" "SteeringAngle" "Station"]
+    if isfield(drive, fieldName) && ~isempty(drive.(fieldName))
+        fineDrive.(fieldName) = interp1(times, drive.(fieldName)(:), fineTimes);
+    end
+end
+fineValue = interp1(times, valueHistory, fineTimes);
+fineSteering = interp1(times, steeringHistory, fineTimes);
+fineStation = stationHistory;
+if ~isempty(stationHistory)
+    fineStation = interp1(times, stationHistory, fineTimes);
+end
+end % Ends fcn_INTERNAL_fillIn
 
 %% fcn_INTERNAL_recolor
 function fcn_INTERNAL_recolor(figHandle, colorMap)
