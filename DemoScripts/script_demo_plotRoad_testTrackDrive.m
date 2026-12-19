@@ -68,6 +68,13 @@
 %   % for all its frames and redraws only the positions and the vehicle;
 %   % before, each frame made a new satellite map, which froze MATLAB on
 %   % screen (bug B007, Sean's Q047 C)
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The replay on the map makes its colored positions and the vehicle's
+%   % marker once, on the panel's first frame; each frame then only shows
+%   % the positions up to it and moves the marker (no plots made or
+%   % deleted, no figure() calls). Before, each frame remade five map
+%   % plots, each calling figure() (card #2, bug B007, Sean's Q065 A)
 
 % TO-DO:
 %
@@ -82,10 +89,10 @@ numberOfBands = 5;        % rings, and colors for the distances (here 100 m each
 zoomLevelForRegion = 17;  % map zoom level around the radio
 secondsPerFrame = 0.1;    % the replay: how long each frame shows
 pointsPerFrame = 20;      % the replay: the drive advances this many points each frame
-% The replay is drawn on the map (true): each frame is drawn from scratch,
-% so each makes a new map, about 0.27 s a frame in a hidden run (0.16 s in
-% meters), measured 2026-12-17. If it plays too slowly or flickers on
-% screen, set false to draw it in ENU meters on the plot axes instead.
+% The replay is drawn on the map (true): the map and the positions are made
+% on the panel's first frame, and each frame after only shows more of them
+% (2026-12-18, card #2). If it plays too slowly or flickers on screen, set
+% false to draw it in ENU meters on the plot axes instead.
 flagReplayOnMap = true;
 
 %% Check that this repo is set up
@@ -425,19 +432,26 @@ end % Ends fcn_INTERNAL_drawReplay
 
 %% fcn_INTERNAL_drawReplayOnMap
 function stepLines = fcn_INTERNAL_drawReplayOnMap(demoAxes, sceneData, frameIndex)
-% One frame of the replay on the map (flagReplayOnMap true). The map, the
-% rings and the radio are made once, on the panel's first frame, in a
-% panel tile that fcn_plotRoad_demoPanels keeps for all the panel's frames
-% (Tag 'demoPanels_panelTile'); each frame then deletes and redraws only
-% what moves: the positions up to this frame, with animatePlot('plotLLI',
-% ...), and the vehicle's place now (Tag 'replayMoving'). Before, every
-% frame made a new satellite map, which on screen kept MATLAB busy long
-% after the demo (bug B007, Sean's Q047 C).
+% One frame of the replay on the map (flagReplayOnMap true). Everything is
+% made once, on the panel's first frame, in a panel tile that
+% fcn_plotRoad_demoPanels keeps for all the panel's frames (Tag
+% 'demoPanels_panelTile'): the map, the rings, the radio, the colored
+% positions (animatePlot('plotLLI', 0, ...), which makes them hidden) and
+% the vehicle's marker. Each frame after only shows the positions up to it
+% (animatePlot('plotLLI', k, handles, ...), which changes data only) and
+% moves the marker: nothing is made or deleted, no figure() is called, and
+% the view is set once. Before (2026-12-17), every frame remade the
+% positions, five map plots through plotLLI and plotLL, each calling
+% figure(), which on screen kept MATLAB busy long after the demo (bug
+% B007; card #2 fix, Sean's Q065 A).
 demoFigure = ancestor(demoAxes, 'figure');
 figNum = demoFigure.Number;
 set(demoAxes, 'Visible', 'off');
+pointFormat = struct('Marker', '.', 'MarkerSize', 14, 'LineStyle', 'none');
+replayData = [sceneData.DriveLL sceneData.BandIntensity];
 mapTile = findall(demoFigure, 'Type', 'geoaxes', 'Tag', 'demoPanels_panelTile');
-if isempty(mapTile)
+if isempty(mapTile) || ~isappdata(mapTile, 'replayHandles')
+    delete(mapTile);
     mapTile = geoaxes(demoFigure, 'Units', get(demoAxes, 'Units'), 'Position', get(demoAxes, 'InnerPosition'), ...
         'Tag', 'demoPanels_panelTile');
     hold(mapTile, 'on');
@@ -447,21 +461,19 @@ if isempty(mapTile)
         sceneData.BandColors, [sceneData.NumberOfBands 90], figNum);
     geoplot(mapTile, sceneData.RadioLL(1), sceneData.RadioLL(2), 'd', 'MarkerSize', 10, ...
         'MarkerFaceColor', [1 0 1], 'MarkerEdgeColor', [0 0 0]);
+    % The positions, made once (hidden) and kept with the map
+    h_replay = fcn_plotRoad_animatePlot('plotLLI', 0, [], replayData, pointFormat, sceneData.BandColors, figNum);
+    h_vehicle = geoplot(mapTile, NaN, NaN, 'o', 'MarkerSize', 12, 'LineWidth', 2, 'Color', [1 1 1]);
+    setappdata(mapTile, 'replayHandles', h_replay);
+    setappdata(mapTile, 'replayVehicle', h_vehicle);
+    geolimits(mapTile, sceneData.MapLimits(1,:), sceneData.MapLimits(2,:));
 else
-    set(demoFigure, 'CurrentAxes', mapTile);
-    delete(findobj(mapTile, 'Tag', 'replayMoving'));
+    h_replay = getappdata(mapTile, 'replayHandles');
+    h_vehicle = getappdata(mapTile, 'replayVehicle');
 end
 lastPoint = sceneData.LastPointInFrame(frameIndex);
-pointFormat = struct('Marker', '.', 'MarkerSize', 14, 'LineStyle', 'none');
-replayData = [sceneData.DriveLL sceneData.BandIntensity];
-h_replay = fcn_plotRoad_animatePlot('plotLLI', 0, [], replayData, pointFormat, sceneData.BandColors, figNum);
 fcn_plotRoad_animatePlot('plotLLI', lastPoint, h_replay, replayData, pointFormat, sceneData.BandColors, figNum);
-movingHandles = h_replay(:);
-movingHandles = movingHandles(isgraphics(movingHandles));
-set(movingHandles, 'Tag', 'replayMoving');
-geoplot(mapTile, sceneData.DriveLL(lastPoint,1), sceneData.DriveLL(lastPoint,2), 'o', 'MarkerSize', 12, ...
-    'LineWidth', 2, 'Color', [1 1 1], 'Tag', 'replayMoving');
-geolimits(mapTile, sceneData.MapLimits(1,:), sceneData.MapLimits(2,:));
+set(h_vehicle, 'LatitudeData', sceneData.DriveLL(lastPoint,1), 'LongitudeData', sceneData.DriveLL(lastPoint,2));
 stepLines = fcn_INTERNAL_replayLines(sceneData, frameIndex);
 end % Ends fcn_INTERNAL_drawReplayOnMap
 

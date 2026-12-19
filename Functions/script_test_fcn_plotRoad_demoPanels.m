@@ -29,6 +29,11 @@
 % - TEST 20016: a panel tile ('demoPanels_panelTile') is kept between a
 %   % panel's steps and deleted when the panel changes (PlotRoad bug
 %   % B007, Q047 C)
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - BUG case 90001: while the play loop runs, or a drawing is under way, a
+%   % click only asks for a redraw; with neither, it draws at once (card
+%   % #2, bugs B006 and B007, Sean's Q065 A)
 
 % TO-DO:
 %
@@ -768,8 +773,55 @@ fprintf(1,'Average time per call (ms): normal %.3f, fast mode %.3f\n',Y(1),Y(2))
 
 % close all;
 
-%% BUG
-% (none yet)
+%% BUG case: no drawing inside a button's callback while the play loop runs; clicks during a drawing are queued
+% Card #2 (bugs B006, a blank white Play button after a click, and B007,
+% demo 7 locking MATLAB): on screen, every click drew the whole step inside
+% the button's own callback, and nothing stopped a click from starting a
+% second drawing while one was under way. Now, while the play loop runs,
+% a click only asks for a redraw (the loop draws it), and a click during a
+% drawing is queued. The loop itself cannot run in a hidden test (it ends
+% at once with no one to press buttons), so its two flags are set here by
+% hand, as the loop and a drawing set them.
+figNum = 90001;
+titleString = sprintf('BUG case: clicks only ask for a redraw while the loop runs or a drawing is under way');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+drawCounter = containers.Map('KeyType','char','ValueType','double');
+panels = fcn_INTERNAL_threePanels(drawCounter);
+demoFigure = fcn_plotRoad_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+labelHandle = findobj(demoFigure, 'Tag', 'demoPanels_label');
+labelBefore = get(labelHandle, 'String');
+
+% (1) As if the play loop were running: the click moves the reader but
+% does not draw; it asks the loop to
+state = getappdata(demoFigure, 'demoPanelsState');
+state.LoopRunning = true;
+setappdata(demoFigure, 'demoPanelsState', state);
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+state = getappdata(demoFigure, 'demoPanelsState');
+assert(isequal([state.Panel state.Step], [2 1]));   % moved
+assert(state.NeedsRender);                           % asked for a redraw
+assert(isequal(get(labelHandle, 'String'), labelBefore));   % not drawn in the callback
+
+% (2) As if a drawing were under way (no loop): queued, not drawn
+state.LoopRunning = false;
+state.IsRendering = true;
+state.NeedsRender = false;
+setappdata(demoFigure, 'demoPanelsState', state);
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+state = getappdata(demoFigure, 'demoPanelsState');
+assert(isequal([state.Panel state.Step], [2 2]) && state.NeedsRender);
+assert(isequal(get(labelHandle, 'String'), labelBefore));
+
+% (3) No loop and no drawing (the demo has returned): the click draws at
+% once, and the request is answered
+state.IsRendering = false;
+setappdata(demoFigure, 'demoPanelsState', state);
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+state = getappdata(demoFigure, 'demoPanelsState');
+assert(isequal([state.Panel state.Step], [2 3]) && ~state.NeedsRender && ~state.IsRendering);
+assert(contains(get(labelHandle, 'String'), 'Panel 2 of 3, step 3'));
+close(demoFigure);
 
 %% Fail conditions
 if 1==0
