@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q071 · S001 · W032 · D039 · T008 · B009 · L009 · R001
+Next IDs: Q077 · S001 · W032 · D040 · T008 · B009 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -17,44 +17,62 @@ Next IDs: Q071 · S001 · W032 · D039 · T008 · B009 · L009 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-19 00:13. Card #1 passed its on-screen review (T006) and waits on Sean's merge (MRG6); card #2 waits on T007. Card #6 (W031, demo 8) added 2026-12-18 23:41, after MRG6. Order is Sean's (12:41, card sorter; D026); statuses and comments are Sean's (12:53, card editor; D027). Cards W014 and W025 are done (W025 released as PlotRoad_v2026_12_17b); the rest moved up one number. No receipts yet from DebugTools or Templates (checked 16:23).*
+*As of: 2026-12-19 02:52. Night (D039): cards #1 and #2 done on Claude's side; Sean merges MRG7 and MRG8 in the morning and makes one release; then a fresh session for card #3. Earlier, 00:35: Card #1 passed its on-screen review (T006) and is merged (pull request #15); its release is being prepared. Card #2 waits on T007. Order changed by Sean, 2026-12-19 01:04: demo 8 (W031) moved to #3, after card #2; the three cards waiting on DebugTools and Templates moved to the bottom (#4 to #6), "hold items that are non-blocking". Goal tonight: finish cards #1 and #2, merge, then a fresh session before card #3. Order is Sean's (12:41, card sorter; D026); statuses and comments are Sean's (12:53, card editor; D027). Cards W014 and W025 are done (W025 released as PlotRoad_v2026_12_17b); the rest moved up one number. No receipts yet from DebugTools or Templates (checked 16:23).*
 
 ### #1 PlotRoad has a general "drive on a map" plot and animation that VDClass can call
 *VDClass asked (request REQ_VDClass_W097, 2026-12-12) that PlotRoad take over the general part of its new function fcn_VD_plotDriveOnMap: a trace colored by a value with a panel below, a camera that follows a vehicle outline over a satellite map, saved as PNG or GIF, also hidden. The request reports that Sean chose this in VDClass (its Q145 A) and asks PlotRoad to confirm with Sean. Not urgent: VDClass uses its own copy until a PlotRoad release has it.*
 *Sean, 2026-12-17 12:53 (status Waiting to Next): "This may evolve into several functions. The one shared by VDClass is a good one. Other functions that would be nice would be: * an XY to LLA converter for vehicle body lines, so that when we plot a vehicle in geoplots, there's lines on the map that outline the vehicle correctly. This is tricky because LLA is not globally cartesian nor scale-preserving across large translations on Earth, so this conversion is just a local approximation. * A plotting toolset that allows fixed-magnification calls to geoplot using offline stored satellite libraries along a known travel route * A confirmation tool that compares different data sources - OSM, satellite, and field-measured data - to confirm a road centerline, lane location, etc. as shown on the map matches likely location. * A tool to extract image in geoplot of a driving area and use it to background - with correct scaling and position - the XY plot of the same area. And if this works, perhaps even two more subtools: ** use close-ups of the geoplot images to infer lane markings that can be used to place lane-lines correctly in the XY plots. As well, texturize the road surface of a travel road so that cracks/markings/etc. of XYZ road match, visually, the real road. ** use the geoplot images as a low-res overlay atop a low-res mesh of the environment, so that near-road features (hills, mountains) "look" right. (many of these functions will evolve over time, and thus this would be a significant feature addition to the toolset). NOTE: these functions would span multiple Cards, after we sort get the first "drive on a map" functionality added. Each Card would be a new release."*
-*Built 2026-12-18, overnight (releases A and B, D034, D036), on branch `claude/2026-12-17-after-merge14`, every test passing hidden: what was built, pictures and what is not checked are in `Documents/Documentation_PlotRoad_DriveOnMap.md`, section 10. Only piece P2 (the vehicle outline from another repo) is left.*
+*Built 2026-12-18, overnight (releases A and B, D034, D036): what was built, pictures and what is not checked are in `Documents/Documentation_PlotRoad_DriveOnMap.md`, section 10. On-screen review T006 passed 2026-12-19 00:13, after tuning live play (D037: by the clock, real time by default). **Merged** 2026-12-19 00:33 (pull request #15, 59599a5 on main). Only piece P2 (the vehicle outline from another repo) is left, for a later release.*
 - **Status:** Now
 - **Goal:** request from VDClass
-- **What:** the new functions fcn_plotRoad_plotDriveOnMap, calcObjectLL, plotObjectLL, colorRamp, writeGifFrame, and the new options Axes= (plotLL, plotLLI) and IntensityRange=/IntensityLabel= (plotLLI), reviewed, merged and released.
+- **What:** the new functions fcn_plotRoad_plotDriveOnMap, calcObjectLL, plotObjectLL, colorRamp, writeGifFrame, and the new options Axes= (plotLL, plotLLI) and IntensityRange=/IntensityLabel= (plotLLI), released as PlotRoad_v2026_12_19.
 - **Why:** the drawing is general road plotting, which belongs in PlotRoad; VDClass then keeps a short wrapper.
-- **How:** Sean reads section 10 of the design file, runs T006 on screen, and merges the branch; then a release.
-- **Then:** Claude writes Done in the receipt to VDClass with the release name, with the option table (design file section 7) for VDClass's wrapper. P2 comes in when the other repo's copy arrives (design file section 8). Sean's further map tools: each its own card and release.
+- **How:** release test on main (running hidden since 00:34); the release notes into README "Release notes" and a demo history line, on a small claude/ branch Sean merges; then Sean makes the release from Claude's notes.
+- **Then:** Claude writes Done in the receipt to VDClass with the release name, the option table (design file section 7), and the note that its wrapper passes PlaySpeed=4 to keep its old pace (D037). P2 comes in when the other repo's copy arrives (design file section 8). Sean's further map tools: each its own card and release.
 - **Next by:** Sean
-- **Next:** Sean merges MRG6 (T006 passed 2026-12-19 00:13; the merge request is in the 00:14 message); then Claude writes the release notes.
-- **Sean's part:** Light: about 30 min (read, T006, merge, release).
-- **Duration:** Claude 30 min after the merge (release notes, receipt), Sean 30 min
+- **Next:** in the morning (Q073 B), Sean merges MRG7 (card #2, if its evidence satisfies him) and MRG8 (the release notes and records), then makes one release PlotRoad_v2026_12_19 from the notes box (Q076 A). Earlier: (release test on main 59599a5 passed 2026-12-19 00:34–00:37, 29 of 29 test scripts, hidden; log `C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\W013_releaseTest_2026-12-19_0034.txt`) the release-notes branch and its merge request, on Sean's go after his review (notes drafted: `C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\releaseNotes_PlotRoad_v2026_12_19.md`).
+- **Sean's part:** Light: about 10 min (merge the notes, make the release).
+- **Duration:** Claude 30 min (notes branch, receipt), Sean 10 min
 - **Can start:** now
-- **As of:** 2026-12-19 00:13
+- **As of:** 2026-12-19 00:35
 - **ID:** W021
 
 ### #2 Demo 7 closes without hanging MATLAB, and the Play button never goes blank
 *Two on-screen bugs Sean found in T005b and confirmed in T005c (2026-12-17 06:09): B007, demo 7 hangs MATLAB at its end, and B006, the Play button turns blank white after a click (seen in demo 4). One fix each was tried and did not work; neither shows in Claude's hidden runs. Moved to someday so the branch could be merged (D024).*
 *A second fix was written 2026-12-18 (Sean's Q065 A, D036) on its own branch `claude/2026-12-18-card2-demo7`, from a code reading by a background agent: demo 7's replay now makes its map plots once and only moves them (hidden: frames 0.048 s, was 0.143 s; the same map objects from frame 1 to 58), and the navigator no longer draws inside a button's callback while it plays, and queues a click that comes during a drawing. Both causes are still guesses until seen on screen.*
+*2026-12-19 night (Q071–Q076, D039): both bugs **reproduced on screen by Claude** (MATLAB with windows, real mouse clicks, pictures of the window), both need demo 7 to have run first. The fix was applied again on a fresh branch from main, `claude/2026-12-19-card2-onscreen` (replaces `claude/2026-12-18-card2-demo7`, which Sean closes unmerged). Old code: demo 4's window unpainted about 15 s after demo 7 in 3 of 3 runs (B007). Fix 2: never unpainted (0 of 3), but the Play button blank white 0.6 s after most clicks (B006); an experiment with the picture never changed had no blank, so B006 is the button's picture change. Fix 3 (fccf2c8): Play and Pause as two stacked buttons: 0 blanks in 3 runs, 144 pictures. Evidence for Sean: `C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\card2_onScreen_REVIEW.md`.*
 - **Status:** Now
 - **Goal:** G2
-- **What:** confirm on screen that the fix on `claude/2026-12-18-card2-demo7` ends B007 (demo 7 hangs at its end) and B006 (the Play button turns white after a click), then merge it.
+- **What:** the fix on `claude/2026-12-19-card2-onscreen` (demo 7's replay made once; drawing only in the play loop; Play and Pause as two stacked buttons) reviewed by Sean on Claude's on-screen evidence (Q074 A) and merged.
 - **Why:** a demo that hangs MATLAB, or a main button that vanishes, is what a new student meets first.
-- **How:** T007 (Tests to run). If B007 remains: try `flagReplayOnMap = false`; if it still hangs, the next suspects are panel 8's new satellite map and the menu's blink timer. If B006 remains: two stacked buttons (Play, Pause) swapped by Visible instead of one button's picture.
-- **Then:** after Sean's pass, the merge; then the navigator's fix goes to Templates as a change request (card #4).
+- **How:** Sean reads the evidence file; if satisfied, merges MRG7 (no T007 rerun, Q074 A); then one release with card #1 (Q076 A).
+- **Then:** the navigator's fixes (drawing in the loop, stacked Play/Pause) go to Templates as a change request (card #5).
 - **Next by:** Sean
-- **Next:** Sean runs T007 on the branch `claude/2026-12-18-card2-demo7`.
-- **Sean's part:** Heavy: about 15 min of on-screen runs.
-- **Duration:** Claude 30 min after the test, Sean 15 min
+- **Next:** Sean reads `C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\card2_onScreen_REVIEW.md` and merges MRG7 (the request is in the 2026-12-19 night report and the handoff).
+- **Sean's part:** Light: about 10 min (read, merge).
+- **Duration:** Claude 30 min after the merge (Templates request), Sean 10 min
 - **Can start:** now
-- **As of:** 2026-12-18 09:16
+- **As of:** 2026-12-19 02:47
 - **ID:** W028
 
-### #3 DebugTools' release check stops warning about dependencies PlotRoad does not have
+### #3 The demo menu has a drive-on-a-map replay whose speed is set by the navigator's speed button
+*Sean, 2026-12-18 23:40: "because the speed parameter is exposed, it would be possible for a user to select this in, for example, a replay speed setting on one of the demo menus. I'm wondering if we could try this up with one of the demo menu options for script_demo_plotRoad?" Q069 A, Q070 A (D038). Sean, 2026-12-19 01:04: ranked after card #2; "Sean considers number 6 the new work"; started only after cards #1 and #2 are finished and merged, in a fresh session.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** menu demo 8, "A drive on a map": a DemoScripts script and its explanation file; its replay panel steps through moments of the drive, played by the navigator, so the navigator's speed button (0.25x to 4x) sets the replay speed.
+- **Why:** shows the drive-on-a-map functions in the menu, with a speed a student can change while it plays.
+- **How:** plotDriveOnMap gains a way to draw into given map axes and returns a quick "draw at time t" handle (maps made once, as the card #2 fix does); the demo's panel uses a kept tile ('demoPanels_panelTile') and calls that handle each step.
+- **Then:** Sean reviews the demo on screen; the menu list in script_demo_plotRoad gains row 8.
+- **Next by:** Claude
+- **Next:** after cards #1 and #2 are merged, a fresh session (Sean, 01:04), then a new claude/ branch from main.
+- **Sean's part:** Light: the on-screen look and pace of the demo.
+- **Duration:** Claude about 3 to 4 h (estimate), Sean 20 min
+- **Can start:** after cards #1 and #2 are merged
+- **Waits on:** cards #1 and #2.
+- **As of:** 2026-12-19 01:04
+- **ID:** W031
+
+### #4 DebugTools' release check stops warning about dependencies PlotRoad does not have
 *The release test (2026-12-17 06:38) warned about dependencies.json: it counted other repos' function prefixes found only in comments and revision histories, and said GPSClass is never called, though PlotRoad uses it through its class `GPS(...)`. A false alarm in DebugTools' check, not a PlotRoad problem. Request REQ_PlotRoad_W030 sent to DebugTools 2026-12-17 12:02 (Sean's Q049 A).*
 - **Status:** Blocked
 - **Goal:** G3
@@ -71,7 +89,7 @@ Next IDs: Q071 · S001 · W032 · D039 · T008 · B009 · L009 · R001
 - **As of:** 2026-12-17 12:05
 - **ID:** W030
 
-### #4 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
+### #5 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
 *Sean found problems in the v1.6 demo tools (bugs B004, B005, B006, B007, 2026-12-17); PlotRoad fixed its copies. Requests sent to Templates: REQ_PlotRoad_W026 (04:12, Q045 A: labels, the menu's Close, placement) and REQ_PlotRoad_W027 (05:48: panel tiles, the Play button's redraw); W027 is tracked on this card too. Sean, 12:53: "Need to send this to Templates agent now, if not already done." Checked 13:04: both requests are in the Templates mailbox (sent), with no receipt yet; no Templates session was open to ring (Sean, 13:02: "Templates is closed"), so its next session start lists them.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -88,7 +106,7 @@ Next IDs: Q071 · S001 · W032 · D039 · T008 · B009 · L009 · R001
 - **As of:** 2026-12-17 05:48
 - **ID:** W026
 
-### #5 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
+### #6 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
 *PlotRoad's copy of the demo navigator deletes leftover map axes (geoaxes) between steps; the template's own copy deletes only Cartesian axes (Sean's Q033 A). Request REQ_PlotRoad_W024 sent to Templates 2026-12-17 02:16. Sean, 12:53: "Need to send this to Templates agent now, if not already done." Checked 13:04: in the Templates mailbox, no receipt yet; its next session start lists it.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -104,23 +122,6 @@ Next IDs: Q071 · S001 · W032 · D039 · T008 · B009 · L009 · R001
 - **Waits on:** Templates (REQ_PlotRoad_W024).
 - **As of:** 2026-12-17 02:16
 - **ID:** W024
-
-### #6 The demo menu has a drive-on-a-map replay whose speed is set by the navigator's speed button
-*Sean, 2026-12-18 23:40: "because the speed parameter is exposed, it would be possible for a user to select this in, for example, a replay speed setting on one of the demo menus. I'm wondering if we could try this up with one of the demo menu options for script_demo_plotRoad?" Q069 A, Q070 A (D038). Placed last until Sean orders it.*
-- **Status:** Next
-- **Goal:** G2
-- **What:** menu demo 8, "A drive on a map": a DemoScripts script and its explanation file; its replay panel steps through moments of the drive, played by the navigator, so the navigator's speed button (0.25x to 4x) sets the replay speed.
-- **Why:** shows the drive-on-a-map functions in the menu, with a speed a student can change while it plays.
-- **How:** plotDriveOnMap gains a way to draw into given map axes and returns a quick "draw at time t" handle (maps made once, as the card #2 fix does); the demo's panel uses a kept tile ('demoPanels_panelTile') and calls that handle each step.
-- **Then:** Sean reviews the demo on screen; the menu list in script_demo_plotRoad gains row 8.
-- **Next by:** Claude
-- **Next:** after MRG6 (card #1) is merged: a new claude/ branch from main.
-- **Sean's part:** Light: the on-screen look and pace of the demo.
-- **Duration:** Claude about 3 to 4 h (estimate), Sean 20 min
-- **Can start:** after MRG6 is merged
-- **Waits on:** MRG6.
-- **As of:** 2026-12-18 23:41
-- **ID:** W031
 
 ## Someday (kit-wide, listed for sight only)
 - SD010 (Sean heavy) rename plotRoad → PlotRoad, SD011 Name=Value both-form functions (kit's someday list; listed here for sight only). SD011 in PlotRoad so far: FigNum= only (W025); a Name=Value option for a text input such as plotFormat is ambiguous with old calls (a shortened name: 'p' reads as PlotFormat), so it needs its own plan.
@@ -138,7 +139,7 @@ Next IDs: Q071 · S001 · W032 · D039 · T008 · B009 · L009 · R001
 ### Tests to run
 *T-step ranges and the design file they are in.*
 - T006 (card #1, W021) passed 2026-12-19 00:13: steps 1, 2, 3, 5, 6 passed; step 4 was tuned (TrailPixels, FramePixels, ShowPlayClock; defaults FramePixels Inf, PlaySpeed 1, D037) and passed at real time ("quite realistic - very smooth"). Record: `Documents/Documentation_PlotRoad_DriveOnMap.md`, "Tests for the user".
-- T007 (new 2026-12-18; card #2, W028) on branch `claude/2026-12-18-card2-demo7` (switch to it in GitHub Desktop), from the repo root: `close all; clear functions; clc; script_demo_plotRoad`. (A) Run demo 7 to its end and close it: MATLAB stays responsive (B007). (B) In demo 4, click Play/Pause about 10 times on panel 1 and 10 times on panel 4, by mouse and by space bar: the button never turns blank white (B006). (C) While demo 7's replay plays, click the next-step and back buttons quickly: each click shows at once, with no freeze.
+- T007 (card #2, W028) replaced 2026-12-19 by Claude's on-screen runs (Q074 A: Sean reviews the evidence in `C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\card2_onScreen_REVIEW.md` instead of rerunning). Kept for reference, if Sean wants to look himself, on branch `claude/2026-12-19-card2-onscreen`, from the repo root: `close all; clear functions; clc; script_demo_plotRoad`. (A) Run demo 7 to its end and close it: MATLAB stays responsive (B007). (B) In demo 4, click Play/Pause about 10 times on panel 1 and 10 times on panel 4, by mouse and by space bar: the button never turns blank white (B006). (C) While demo 7's replay plays, click the next-step and back buttons quickly: each click shows at once, with no freeze.
 - T003 (the three README pictures: the rings GIF, the two head-and-tail pictures) passed 2026-12-17 07:01 (Sean: "T003 is pass. All are clear").
 - T005 (owner runs of template v1.6: T005 03:43, T005b 04:57, T005c 06:09) closed 2026-12-17 06:09 (D024): the install works; B004 and B005 fixed; B006 and B007 moved to someday (W028).
 - T004 (the panel demos on screen) passed 2026-12-17 03:00 (D020).
@@ -157,12 +158,14 @@ Next IDs: Q071 · S001 · W032 · D039 · T008 · B009 · L009 · R001
   - Fix (Q047 C, D023): fcn_plotRoad_demoPanels keeps axes tagged 'demoPanels_panelTile' between a panel's steps; demo 7's replay makes its map once and redraws only the dots. Guard: script_test_fcn_plotRoad_demoPanels TEST 20016; hidden check: one map tile, median step 143 ms (was 195–267).
   - T005c (Sean, 06:09): "Demo 7 is still hanging up". Not fixed; moved to someday (W028, D024). The cause is not the map made per frame alone.
   - Fix 2 (2026-12-18, Q065 A, branch claude/2026-12-18-card2-demo7, 30c2af7): the replay makes its positions and marker once and only moves them (each frame had remade five map plots, each calling figure()); the navigator no longer draws inside a button's callback while playing, and queues a click during a drawing. Hidden: frames 0.048 s (were 0.143 s). On screen: T007.
+  - Reproduced 2026-12-19 by Claude's on-screen runs (real mouse clicks): after demo 7, demo 4's whole window stayed unpainted about 15 s while MATLAB ran (old code, 3 of 3 runs); never with fix 2 (0 of 6 runs). Evidence: `C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\card2_onScreen_REVIEW.md`. Fix 2 re-applied on `claude/2026-12-19-card2-onscreen` (be7747e).
 - B006 The Play button turns blank white after a click, seen in demo 4 (Sean, T005b, 2026-12-17 04:57: "the play button becomes white if I click it from play/pause or pause/play ... a redraw sometimes returns the button visibility")
   - Repro: on screen only; demo 4, click Play/Pause.
   - Cause: not found. Neither demo 4 nor plotTraceXY touches the controls; the icon is a fixed RGB image. Guess: a Windows repaint glitch when the image changes while the button is pressed.
   - Fix tried (Q046 A, D023): the icon is changed only when it must change, then the button is redrawn (drawnow).
   - T005c (Sean, 06:09): "white button still not fixed". Moved to someday (W028, D024).
   - Fix 2 (2026-12-18, Q065 A, branch claude/2026-12-18-card2-demo7): the button's picture is no longer changed inside its own callback while the demo plays; the play loop draws (guess at the cause: focus moved by figure() during the click, from a background agent's code reading). On screen: T007.
+  - Reproduced 2026-12-19 by Claude's on-screen runs: with fix 2, the button blank white 0.6 s after most clicks once demo 7 had run; never with demo 4 alone; never when the picture was not changed (experiment). Cause: changing the button's picture (CData). Fix 3 (fccf2c8, Q075 A): Play and Pause as two stacked buttons swapped by Visible; 0 blanks in 3 runs (144 pictures). Guard: BUG case 90002. Evidence: `C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\card2_onScreen_REVIEW.md`.
 - B005 (CLOSED 2026-12-17 06:09, D024: fixed in 99dc301, not reported again in T005b or T005c) The demo menu cannot stop running demos (Sean, 2026-12-17 04:06: "every time I try to close an individual demo's figure, it auto-advances into the next one, locking me out of the ability to stop anything ... The main demo's Quit "X" should always be active, even when demo scripts are running."; 04:08: "I can close the main demo screen and it leaves the subscreen figures open ... it allows each demo figure to be plotted on top of the main demo panel, and so there's no way to get to the main demo panel")
   - Repro: script_demo_plotRoad, Play all; close a demo's figure: the next demo starts; the menu's Close is greyed out; the menu window's own × leaves the demo open; each demo opens over the menu.
   - Expected: the menu's Close (q, Escape, and its window's ×) works while a demo runs: it ends the running demo and Play all, and closes the menu; demo figures open beside the menu, not over it.

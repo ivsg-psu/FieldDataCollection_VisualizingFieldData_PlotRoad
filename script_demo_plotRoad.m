@@ -54,6 +54,20 @@
 %   % checks with error IDs, FigNum= option, handles on every plot call;
 %   % old calls still work), README check as a test, head-and-tail
 %   % figNum last: release PlotRoad_v2026_12_17b
+%
+% 2026_12_18 to 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with
+% Claude) - release PlotRoad_v2026_12_19, in progress:
+%   % * New: fcn_plotRoad_plotDriveOnMap (a drive on a map: the route
+%   %   % colored by a value, a camera following the vehicle drawn to
+%   %   % scale, a panel against distance, distance marks, live play in
+%   %   % real time, GIF and PNG), fcn_plotRoad_calcObjectLL and
+%   %   % fcn_plotRoad_plotObjectLL (measured outlines placed on a map; a
+%   %   % marker when zoomed out), fcn_plotRoad_colorRamp,
+%   %   % fcn_plotRoad_writeGifFrame (VDClass's request, W021)
+%   % * plotLL and plotLLI: Axes=; plotLLI: IntensityRange=,
+%   %   % IntensityLabel=
+%   % * Fixed: demo 7 no longer leaves the next demo window unpainted;
+%   %   % the Play button no longer turns blank white (W028, B006, B007)
 
 
 % TO-DO:
