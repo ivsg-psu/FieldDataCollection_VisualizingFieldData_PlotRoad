@@ -834,6 +834,38 @@ NOTE: future versions may add GeoJSON, TopoJSON, or ASCII STL export, which GitH
 
 Releases are listed newest first. Each release is installed from GitHub.
 
+### PlotRoad_v2026_12_19
+
+Drive a vehicle on a map: the whole route colored by a value, a camera that follows the vehicle drawn to scale with its wheels steering, and live play in real time. Also two demo-window fixes. Tested with MATLAB R2025b: the release check passed (29 of 29 test scripts), the new functions were reviewed on screen, and the demo fixes were checked on screen.
+
+**What's new**
+
+* **`fcn_plotRoad_plotDriveOnMap`: a drive on a map.** Give it a drive (time, east and north positions in meters, yaw, and optionally a value such as speed, the steering angle and the distance along the route) and a reference latitude and longitude. Three views: `View="route"`, the whole route colored by the value; `View="follow"`, a camera that follows the vehicle over a satellite map, the vehicle drawn to scale from its sizes, front wheels turning; `View="all"`, both maps with a panel of the value against distance underneath. The vehicle follows its yaw, so a drifting or spinning car shows as one.
+* **Live play.** `Animate=true` plays the drive in real time by default; `PlaySpeed=4` plays it four times faster. Closing the window stops it. `ShowPlayClock=true` shows the drive's time, the time since play began, and their ratio, to check the pace.
+* **Smooth at any speed.** The drive is filled in between its samples so the trail's dots stay at most `TrailPixels` (default 4) apart on screen, and read as a line even when the vehicle is fast.
+* **Distance marks** every `DistanceMarkStep` meters along the route, light on dark maps and dark on light ones, matched by the panel's ticks. **Reference curves** (a speed plan, a limit) can be drawn on the panel.
+* **Files.** `GifFile=` and `PngFile=` write a GIF of the follow camera or a still picture. With files asked for and no figure number, it draws in a hidden figure of its own and closes it.
+* **Objects on a map: `fcn_plotRoad_calcObjectLL` and `fcn_plotRoad_plotObjectLL`.** An outline measured in meters in the object's own frame (a building, a vehicle) is placed on the map from one known point on it and its heading, accurate anywhere on Earth. Zoomed out until it is only a few pixels across, it turns into a marker (or hides, or stays: `ZoomedOut=`).
+* **`fcn_plotRoad_colorRamp`:** named color ramps, `"redYellowGreen"` and `"blue"`, with `Flip=true` for green-yellow-red.
+* **`fcn_plotRoad_writeGifFrame`:** adds one picture of a figure to a GIF per call, its colors fixed by the first frame so they do not flicker; works with hidden figures.
+* **`plotLL` and `plotLLI` draw into given map axes** with `Axes=`, so several maps can share one figure. `plotLLI` also takes `IntensityRange=` (the values for the first and last color) and `IntensityLabel=` (adds a colorbar with that label).
+
+**Fixed**
+
+* **Demo 7 no longer leaves the next demo window unpainted.** After demo 7, the next demo's window could stay blank for about 15 s while MATLAB went on running. Demo 7's replay now makes its map plots once and only moves them, and the demo window draws only in its play loop, never inside a button's click.
+* **The Play button no longer turns blank white** after a click. Play and Pause are two buttons swapped by showing one and hiding the other; changing one button's picture left it blank on screen.
+* Both were found and checked on screen with real mouse clicks; they showed only after demo 7 had run.
+
+**How to update**
+
+* Pull the release, then run `script_demo_plotRoad` once, as before. No existing call has to change.
+
+**What may break, and known problems**
+
+* Nothing existing changes behavior: `Axes=`, `IntensityRange=` and `IntensityLabel=` are new options, off by default.
+* The vehicle is drawn as a box with four wheels, built from its sizes; a detailed vehicle outline is to come.
+* The demo window's Play / Pause is now two buttons, one shown at a time (Tags `demoPanels_play`, the one shown, and `demoPanels_playHidden`). Code that looked for exactly eight buttons in a demo window finds nine.
+
 ### PlotRoad_v2026_12_17b
 
 Every PlotRoad function now follows the IVSG function template v1.2: faster input checks with clear error IDs, a `FigNum=` option, and plots that always land in the figure asked for. Existing calls keep working. Tested with MATLAB R2025b: all 24 test scripts pass (564 sections), and all seven menu demos play through.

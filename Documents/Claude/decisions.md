@@ -238,3 +238,14 @@ Sean, 23:40: "it would be possible for a user to select this in, for example, a 
 - Q070 "A: Navigator speed button": the replay is a panel played by the navigator, whose speed button sets the replay speed; plotDriveOnMap gains drawing into given axes and a quick draw-at-time handle.  ← Q070
 Why: options as offered.
 Affects: W031 (card #6), fcn_plotRoad_plotDriveOnMap, script_demo_plotRoad's demo list.
+
+## D039 · 2026-12-19 approx. 01:10 ET (answers not timed; recorded 02:03) · Sean Brennan
+Sean, 01:04: "our goal should be to try to finish out cards 1 and 2. Once that's done, we should merge and probably restart the session fresh, before doing anything on 6." Cards reordered as he said (demo 8 to #3; the DebugTools and Templates cards to #4 to #6).
+- Q071 "A, but Sean will need to give a "go" to start this": Claude may run demo 7 and demo 4 overnight in a MATLAB with windows on screen, clicking buttons from code and timing; only after Sean's "go".  ← Q071
+- Q072 "A: Yes, window area only": screen pictures of only the demo figure's rectangle (java.awt.Robot), kept in Project_PlotRoad\scratch, not committed.  ← Q072
+- Q073 "B: In the morning": Sean merges the release-notes branch and makes the release in the morning.  ← Q073
+- Q074 "A: Sean reviews evidence": if Claude's on-screen runs show neither bug, Claude's timings and pictures go in a review file; Sean merges MRG7 on that evidence without rerunning T007.  ← Q074
+- Q075 "A: Yes, then stop": at most two more fix attempts per bug, each tested the same way; then stop and write a new plan.  ← Q075
+- Q076 "A: One, if #2 is ready": one release in the morning with both cards if card #2's evidence satisfies Sean; otherwise card #1 alone.  ← Q076
+Sean, 02:02: "When you are ready to start unattended mode, please state so clearly and wait for Sean to give "go" confirmation."
+Affects: W021 (release), W028 (card #2, T007, B006, B007).
