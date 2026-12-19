@@ -80,6 +80,14 @@ IVSG template: README v1.0 (2026-11-29)
           <li><a href="#fcn_plotroad_reducecolormap">fcn_plotRoad_reduceColorMap - produces a reduced colorMap matrix</li>
           <li><a href="#fcn_plotroad_zoomtoregion">fcn_plotRoad_zoomToRegion - zooms into a pre-specified region</li>
         </ul>
+        <li><a href="#drive-on-a-map-functions">Drive-on-a-map functions</a></li>
+        <ul>
+          <li><a href="#fcn_plotroad_plotdriveonmap">fcn_plotRoad_plotDriveOnMap - draws a drive on a map, with a camera that follows the vehicle</li>
+          <li><a href="#fcn_plotroad_calcobjectll">fcn_plotRoad_calcObjectLL - places an outline measured in an object's own frame onto latitude and longitude</li>
+          <li><a href="#fcn_plotroad_plotobjectll">fcn_plotRoad_plotObjectLL - draws an object's outline on a map, as a marker when zoomed out</li>
+          <li><a href="#fcn_plotroad_colorramp">fcn_plotRoad_colorRamp - gives a named color ramp</li>
+          <li><a href="#fcn_plotroad_writegifframe">fcn_plotRoad_writeGifFrame - adds a figure's picture to an animated GIF</li>
+        </ul>
         <li><a href="#demo-functions">Demo functions</a></li>
         <ul>
           <li><a href="#fcn_plotroad_demopanels">fcn_plotRoad_demoPanels - plays a demo as a list of panels in one figure</li>
@@ -616,6 +624,104 @@ given scenario (e.g., Test Track)
   <img src="./Images/fcn_plotRoad_zoomToRegion.png" alt="fcn_plotRoad_zoomToRegion picture" width="800" height="400">
   <figcaption>Example of fcn_plotRoad_zoomToRegion</figcaption>
 </pre>
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
+
+### Drive-on-a-map functions
+
+These draw a vehicle's drive, and objects measured in their own frame, on a map. They were made for VDClass's drive-on-a-map plot, in general form (no VDClass structures or units). `fcn_plotRoad_plotLL` and `fcn_plotRoad_plotLLI` also take `Axes=` (the map axes to plot into, so one figure can hold several maps), and `fcn_plotRoad_plotLLI` takes `IntensityRange=` and `IntensityLabel=` (a fixed color scale in the data's units, with a colorbar).
+
+#### **fcn_plotRoad_plotDriveOnMap**
+
+draws a drive on a map: the whole route colored by a value, a camera that follows the vehicle (drawn to scale, its front wheels steering), or both with a panel of the value against distance; as a still picture, an animated GIF, a PNG, or played live
+
+ **FORMAT:**
+
+  ```Matlab
+  plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, ...
+      (View=...), (ColorRamp=...), (ValueRange=...), (ValueLabel=...), ...
+      (Basemap=...), (RouteLatLon=...), (Places=...), ...
+      (VehicleSize=...), (SteeringDrawGain=...), (WindowSize=...), ...
+      (FrameStep=...), (FrameDelay=...), (TileWait=...), (ShowTime=...), ...
+      (TitleString=...), (CreditText=...), (GifFile=...), (PngFile=...), ...
+      (ShowPanel=...), (ReferenceCurves=...), (DistanceMarkStep=...), ...
+      (Animate=...), (PlaySpeed=...), (TrailPixels=...), (FramePixels=...), ...
+      (ShowPlayClock=...), (FigNum=...))
+  ```
+
+<pre align="center">
+  <img src="./Images/fcn_plotRoad_plotDriveOnMap_all.png" alt="fcn_plotRoad_plotDriveOnMap picture" width="800" height="500">
+  <figcaption>Example of fcn_plotRoad_plotDriveOnMap, View="all"</figcaption>
+  <img src="./Images/fcn_plotRoad_plotDriveOnMap_follow.gif" alt="fcn_plotRoad_plotDriveOnMap follow view" width="400" height="430">
+  <figcaption>The follow view as a GIF</figcaption>
+</pre>
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
+
+#### **fcn_plotRoad_calcObjectLL**
+
+places an outline measured in an object's own frame (meters, x forward, y left) onto latitude and longitude, from one known point of the object and the direction it faces; exact anywhere, since it converts about the object's own point
+
+ **FORMAT:**
+
+  ```Matlab
+  objectLL = fcn_plotRoad_calcObjectLL(objectXY, anchorLL, (heading), (FigNum=...))
+  ```
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
+
+#### **fcn_plotRoad_plotObjectLL**
+
+draws an object's outline on a map; when zoomed out until the object is only a few pixels across, it shows a marker instead (or hides, or stays), chosen again each time the map is redrawn
+
+ **FORMAT:**
+
+  ```Matlab
+  h_object = fcn_plotRoad_plotObjectLL(objectLL, (plotFormat), ...
+      (ZoomedOut=...), (ZoomedOutPixels=...), (Axes=...), (FigNum=...))
+  ```
+
+<pre align="center">
+  <img src="./Images/fcn_plotRoad_plotObjectLL_zoom.png" alt="fcn_plotRoad_plotObjectLL picture" width="800" height="380">
+  <figcaption>Example of fcn_plotRoad_plotObjectLL, zoomed in and zoomed out</figcaption>
+</pre>
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
+
+#### **fcn_plotRoad_colorRamp**
+
+gives a named colormap (color ramp) for coloring data by value: "redYellowGreen" (or green to red with Flip=true) and "blue"
+
+ **FORMAT:**
+
+  ```Matlab
+  colorRamp = fcn_plotRoad_colorRamp(rampName, (NColors=...), (Flip=...), (FigNum=...))
+  ```
+
+<p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
+
+***
+
+#### **fcn_plotRoad_writeGifFrame**
+
+adds the picture in a figure, as one frame, to an animated GIF file; the colors are fixed by frame 1, so they do not flicker; works with hidden figures
+
+ **FORMAT:**
+
+  ```Matlab
+  gifColors = fcn_plotRoad_writeGifFrame(figHandle, gifFile, frameNumber, ...
+      (ColorMap=...), (NColors=...), (DelayTime=...), (FirstDelayTime=...), ...
+      (IsLastFrame=...), (LastDelayTime=...), (FirstWait=...), (TileWait=...), ...
+      (FigNum=...))
+  ```
 
 <p align="right">(<a href="#fielddatacollection_visualizingfielddata_plotroad">Back to top</a>)</p>
 

@@ -41,6 +41,14 @@ function h_geoplot = fcn_plotRoad_plotLL(LLdata, plotFormat, figNum, options)
 %      given and no figure number is given at all, nothing is plotted and
 %      no figure is opened.
 %
+%      Axes (Name=Value option): map axes (geoaxes) to plot into, for a
+%      figure that holds more than one map or a map beside other plots.
+%      The data is added to those axes; if they are empty, they are set up
+%      as a new map first (as a new figure is). No figure is opened or
+%      brought to the front. FigNum may be left out; if given, it must be
+%      the number of the figure that holds the axes (-1 still means fast
+%      mode: nothing is plotted).
+%
 % OUTPUTS:
 %
 %      h_geoplot: the handle to the geoplot result (0 when nothing is
@@ -56,6 +64,11 @@ function h_geoplot = fcn_plotRoad_plotLL(LLdata, plotFormat, figNum, options)
 %                                     RGB color or a structure
 %      plotRoad:plotLL:figNumTwice    the figure number was given both as
 %                                     the 3rd input and as FigNum=
+%      plotRoad:plotLL:badAxes        Axes is not one set of map axes
+%                                     (geoaxes)
+%      plotRoad:plotLL:axesNotInFigure  Axes and a figure number were both
+%                                     given, and the axes are in another
+%                                     figure
 %
 % DEPENDENCIES:
 %
@@ -114,6 +127,12 @@ function h_geoplot = fcn_plotRoad_plotLL(LLdata, plotFormat, figNum, options)
 %   % * No change to what is plotted
 % - LLdata with no figure number plots nothing and opens no figure; before,
 %   % it called figure([]) and stopped with an error (bug B008, Q054 A)
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - New Name=Value option Axes: plots into the map axes given, so one
+%   % figure can hold several maps (W021, Q062 B, D034). No figure is
+%   % opened or brought to the front then. Every existing call works as
+%   % before
 
 % TO-DO:
 %
@@ -129,11 +148,13 @@ function h_geoplot = fcn_plotRoad_plotLL(LLdata, plotFormat, figNum, options)
 % template: this function treats a figure number given as [] (open a new
 % figure) differently from no figure number at all, so it must know
 % whether FigNum= was given. nargin counts only the positional inputs.
+% Axes is safe as an option name: no format string starts with "a".
 arguments
     LLdata = []             % [Latitude Longitude ...] points; [] for none
     plotFormat = []         % Plot style; [] for the default, black
     figNum = []             % Older form of FigNum, kept for existing calls
     options.FigNum          % Figure to plot into; [] for a new figure, -1 for fast mode
+    options.Axes = []       % Map axes to plot into; [] to use the figure's
 end
 
 % Use the figure number from whichever form was given. nInputs is the
@@ -148,6 +169,10 @@ if isfield(options,'FigNum')
     figNum = options.FigNum;
     nInputs = 3;
 end
+
+% Map axes given? Then they are the place to plot, whatever the figure
+axesTarget = options.Axes;
+flag_use_axes = ~isempty(axesTarget);
 
 %% Debugging and Input checks
 
@@ -227,6 +252,20 @@ if (0==flag_max_speed) && (1==flag_check_inputs) && ~isempty(dataToPlot)
     end
 end
 
+% Check the Axes input: one set of map axes, still open, and in the figure
+% named by the figure number if one was given too
+if (0==flag_max_speed) && (1==flag_check_inputs) && flag_use_axes
+    if ~isscalar(axesTarget) || ~isgraphics(axesTarget) || ~isa(axesTarget,'matlab.graphics.axis.GeographicAxes')
+        error('plotRoad:plotLL:badAxes', ...
+            'Axes must be one set of open map axes (made by geoaxes).');
+    end
+    axesFigure = ancestor(axesTarget,'figure');
+    if nInputs>=3 && ~isempty(figNum) && ~isequal(figNum, axesFigure.Number) && ~isequal(figNum, axesFigure)
+        error('plotRoad:plotLL:axesNotInFigure', ...
+            'The Axes given are not in the figure given as the figure number.');
+    end
+end
+
 
 % Set plotting defaults
 formatting_type = 1;  % Plot type in an integer to save the type of formatting. The numbers refer to 1: a string is given or 2: a color is given, or 3: a structure is given
@@ -255,7 +294,11 @@ if 1==flag_max_speed
 end
 temp = figNum;
 figNum = []; % Initialize the figure number to be empty
-if (0==flag_max_speed) && (3<= nInputs)
+if (0==flag_max_speed) && flag_use_axes
+    % Map axes given: plot into them; no figure is opened. The figure that
+    % holds them stands in for the figure number
+    figNum = ancestor(axesTarget,'figure');
+elseif (0==flag_max_speed) && (3<= nInputs)
     if ~isempty(temp)
         figNum = temp;
     else % An empty figure number is given by user, so we have to open a new one
@@ -319,8 +362,14 @@ if flag_do_plots == 1
     % check whether the figure already has data. The figure's current axes
     % are used by handle (was gca); if the figure has no axes yet, or only
     % empty ones, it is set up as a new map
-    figHandle = figure(figNum);
-    axesHandle = get(figHandle,'CurrentAxes');
+    if flag_use_axes
+        % The map axes given; figure() is not called, so no figure is
+        % brought to the front
+        axesHandle = axesTarget;
+    else
+        figHandle = figure(figNum);
+        axesHandle = get(figHandle,'CurrentAxes');
+    end
     if isempty(axesHandle) || isempty(axesHandle.Children)
         flag_make_new_plot = 1;
     end

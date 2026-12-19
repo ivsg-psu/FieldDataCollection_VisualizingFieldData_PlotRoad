@@ -191,3 +191,50 @@ Affects: W025, the 19 remaining functions and their tests.
 - Q054 "A: Plot nothing": fcn_plotRoad_plotLL(LLdata) with data and no figure number plots nothing and opens no figure, as the other PlotRoad functions do (bug B008); fixed on the MRG5 branch before the merge.  ← Q054, B008
 Why: options as offered.
 Affects: fcn_plotRoad_plotTraces, fcn_plotRoad_plotLL and its test, style_exceptions.md, release notes PlotRoad_v2026_12_17b.
+
+## D032 · 2026-12-17 18:14 ET · Sean Brennan
+- Q057 "A, yes": a small non-MATLAB ingest step is acceptable for the OSM work (the osmium command-line tool plus one short Python script, run as separate programs that write table files MATLAB reads), with the study's week-1 gate experiment deciding whether it holds.  ← Q057
+- Q055 "A: Approve, read only" (17:20) and Q056 "A: Yes, I'll give the path" (17:24): read-only folder approvals for the study; their one home is the Approved folders list in CLAUDE.local.md.  ← Q055, Q056
+Why: option as offered (Q057 A was the study's recommendation; B, MATLAB only, would own a text parser at state scale).
+Affects: Documents/Documentation_PlotRoad_OSMPlacementStudy_2026-12-17.md (sections 1, 4, 8); no PlotRoad code. The OSM repo itself is not PlotRoad's to create.
+
+## D033 · 2026-12-18 00:07 and 00:34 ET · Sean Brennan
+- Q059 (both): "Can we do both? The reason: the drive structure can show the car drifting, spinning, steering, etc. whereas the plain array basically makes a car act like an icon". Primitives take arrays; the drive-level function takes a structure with general field names (design file section 5.1).  ← Q059
+- Q060 "(A)": with FigNum empty and a GIF or PNG asked for, draw in a hidden figure, write the files, close it. Rule, agreed 00:34 ("Yes, totally agree."): a function with a file output (GifFile=, PngFile=) draws in a hidden figure of its own when FigNum is empty and closes it at the end; every other function keeps "empty FigNum, no plot".  ← Q060
+Why: options as offered; the rule answers Sean's question whether to adopt Q060 A elsewhere.
+Affects: W021's new functions and their headers; release notes.
+
+## D034 · 2026-12-18 00:34 ET · Sean Brennan
+- Q061 "(A), then (B) if time permits tonight": release A first (section 6 of Documents/Documentation_PlotRoad_DriveOnMap.md), then release B.  ← Q061
+- Q062 "(B)": Axes= is added to fcn_plotRoad_plotLL and fcn_plotRoad_plotLLI too, in this card.  ← Q062
+- Q063 "(A) - there are other libraries we have that already do this (Path, for example)": PlotRoad takes distance along a path as an input.  ← Q063
+- P2 (vehicle outline in XY): "this exact item is already completed in another repo. And it's simply a matter of standardizing the format so that it can be ingested here." Sean arranges a handoff copy with that repo's session; PlotRoad builds only the ingestion.
+Why: Sean's review of the design file, 00:34.
+Affects: W021, design file sections 3, 5, 6; plotLL and plotLLI (new Axes= option, both-form kept, D030/Q051).
+
+## D035 · 2026-12-18 approx. 00:40 ET (recorded 00:41) · Sean Brennan
+Q064 "Options A, B, and C exposed as optional inputs, with A as default": the object-to-map helper (P3) takes an optional input for its zoomed-out behaviour: marker (default, below a caller-set pixel size), hide, or nothing.  ← Q064
+Why: Sean's choice; all three kept as options.
+Affects: W021, design file section 9.3, the P3 helper and its test.
+
+## D036 · 2026-12-18 approx. 00:55 ET (recorded 00:56) · Sean Brennan
+Asked before Sean stepped away for the night (00:54: "I'm planning to step away from the computer for the rest of the night").
+- Q065 "A: Yes, separate branch": after release A, Claude writes the card #2 fix the background check proposed (demo 7's replay draws once then moves handles; a guard so a click cannot start a second redraw; drawing moved out of the button's callback) on its own claude/ branch, with hidden tests; Sean checks B006 and B007 on screen.  ← Q065
+- Q066 "A: Go on to B": after release A's tests pass, Claude starts release B on the same branch; Sean reviews both in the morning.  ← Q066
+Why: options as offered.
+Affects: W021 (releases A and B), card #2 (B006, B007).
+
+## D037 · 2026-12-18 23:38 ET · Sean Brennan
+Defaults of live play in fcn_plotRoad_plotDriveOnMap, from Sean's on-screen trials (T006 step 4, 22:34 to 23:37).
+- Q067 "A: Inf, by the clock": FramePixels defaults to Inf; the option stays for a cap. Sean, 22:55, on caps of 3 to 16 pixels: smooth but "driving in slow motion", and at 16 "doesn't seem like car is "speeding up""; Inf "seems smooth in comparison to all of the above, and seems like it is speeding up."  ← Q067
+- Q068 "A: 1, real time": PlaySpeed defaults to 1 (was 4). Sean, 23:37: "The 1.0 ratio visual was quite realistic - very smooth." The ratio was "Steady" with the play clock on screen (ShowPlayClock).  ← Q068
+- Kept from 22:41: the drive is filled in so trail dots are at most TrailPixels (default 4) apart on the camera map.
+Why: realism; Sean's guess (22:55) that a changing drive-to-wall ratio spoils it, checked with the clock.
+Affects: W021, fcn_plotRoad_plotDriveOnMap and its header, the design file's T006 record; VDClass's wrapper should pass PlaySpeed=4 if it wants its old pace.
+
+## D038 · 2026-12-18 approx. 23:41 ET · Sean Brennan
+Sean, 23:40: "it would be possible for a user to select this in, for example, a replay speed setting on one of the demo menus." 
+- Q069 "A: New demo 8, after MRG6": a new menu demo "A drive on a map", on a new branch after the drive-on-map branch is merged.  ← Q069
+- Q070 "A: Navigator speed button": the replay is a panel played by the navigator, whose speed button sets the replay speed; plotDriveOnMap gains drawing into given axes and a quick draw-at-time handle.  ← Q070
+Why: options as offered.
+Affects: W031 (card #6), fcn_plotRoad_plotDriveOnMap, script_demo_plotRoad's demo list.
