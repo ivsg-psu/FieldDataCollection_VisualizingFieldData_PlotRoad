@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q088 · S001 · W034 · D045 · T009 · B009 · L009 · R001
+Next IDs: Q089 · S001 · W035 · D046 · T009 · B009 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -36,6 +36,19 @@ Next IDs: Q088 · S001 · W034 · D045 · T009 · B009 · L009 · R001
 - **Waits on:** nothing (the drive-on-a-map and navigator cards were released 2026-12-19 10:46).
 - **As of:** 2026-12-19 10:47
 - **ID:** W031
+
+### #1b Replay frames: tiles loaded ahead, and MATLAB's per-frame work trimmed
+*Sean, 2026-12-20, Q088 B (D045), after the draw-time profile (Q087 A): a general method for faster map animations, which the kit and Templates may copy as standard practice (Q086 B).*
+- **Status:** Next (starts after Sean merges card #1's branch)
+- **Goal:** G2
+- **What:** (1) plotDriveOnMap loads the camera's map tiles along the route ahead (the camera visits the route once while building), with a test; (2) then try trimming MATLAB's per-frame work (axes toolbars, legend and colorbar relayout, the basemap credit line), measured with the frame-rate probe before and after.
+- **Why:** the profile found PlotRoad's code about 5 ms a frame and MATLAB's graphics about 90 ms; fresh tiles cause the map jumps (loaded tiles: none over 200 ms, 11.1 frames/s against 9.0).
+- **Then:** Sean judges the replay on screen; the Templates request for FrameFcn goes with the findings.
+- **Next by:** Claude
+- **Duration:** Claude about 1.5 to 2 h for (1), 2 to 4 h for (2), uncertain (estimate); Sean 15 min
+- **Waits on:** the merge of claude/2026-12-19-card1-demo8
+- **As of:** 2026-12-20 02:31
+- **ID:** W034
 
 ### #2 DebugTools' release check stops warning about dependencies PlotRoad does not have
 *The release test (2026-12-17 06:38) warned about dependencies.json: it counted other repos' function prefixes found only in comments and revision histories, and said GPSClass is never called, though PlotRoad uses it through its class `GPS(...)`. A false alarm in DebugTools' check, not a PlotRoad problem. Request REQ_PlotRoad_W030 sent to DebugTools 2026-12-17 12:02 (Sean's Q049 A).*

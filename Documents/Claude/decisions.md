@@ -279,3 +279,8 @@ Card #1, W031, after T008b passed (01:47, "T008b pass overall").
 - Q085 not answered: Sean asked for an effort estimate and a short test first ("is this a 10+ hour run?"); asked again as Q087 with Claude's estimate (3 to 6 h, a guess from the code, with a 30-minute profile first).
 - Q087 "A: Profile now, decide": Claude profiles DrawAtTime now (hidden) and reports where the time goes, with a fix and estimate per part; Sean then decides go or stop.  ← Q087
 Affects: W031.
+
+## D045 · 2026-12-20 between 02:18 and 02:31 ET (answer not timed; recorded 02:31) · Sean Brennan
+After the profile (PlotRoad's drawing about 5 ms a frame; MATLAB's graphics about 90 ms; fresh tiles cause the jumps):
+- Q088 "B": preload the camera's tiles along the route (about 1.5 to 2 h), then try trimming MATLAB's per-frame layout work (uncertain, 2 to 4 h more), on a new branch after card #1's merge. New card W034.  ← Q088
+Affects: W031, W034.
