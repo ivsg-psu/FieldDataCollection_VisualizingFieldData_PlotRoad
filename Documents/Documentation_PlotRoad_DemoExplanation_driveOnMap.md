@@ -2,11 +2,11 @@
 
 *Script `DemoScripts/script_demo_plotRoad_driveOnMap.m`, menu option 8 of `script_demo_plotRoad`. Shows `fcn_plotRoad_plotDriveOnMap` in each of its views, its options for drawing inside another window (`Parent=`, `Position=`, `AxesTag=`, `Compact=`) with its output `plotInfo.DrawAtTime`, and the navigator's frames by the clock (`FrameFcn`), a method any panel demo can use for a smooth animation. The rules every demo follows are in the Templates repo, `Documents/Documentation_Templates_DemoScripts.md` (template v1.6).*
 
-**Status:** REWORKED 2026-12-20 after T008, Claude (W031; Sean's Q081 B, Q082 A, Q083 B, Q084 A; D042, D043). Checked hidden; the rework not yet seen on screen by Sean (T008b).
+**Status:** REVIEWED 2026-12-20 01:47: Sean's on-screen test T008b passed (W031; Sean's Q081 B, Q082 A, Q083 B, Q084 A; D042, D043).
 
 ## Review now
 **(Claude to user)**
-- T008b (below): Sean watches the reworked replay on screen: the campus drive, and how smooth it is at 0.25x, 1x and 4x. Sean's evaluation decides whether the draw-time work (Q082's C) comes next.
+- Nothing open. Next, Sean's call: whether the draw-time work (Q082's C) comes next.
 
 ## How to run it
 
@@ -64,6 +64,8 @@ Sean's goal for this rework (Q082, 2026-12-19): "The goal is to demonstrate a pr
 
 One `DrawAtTime` with a `drawnow` took a median of 117 to 147 ms (about 70 to 100 ms of it setting the plot's data, the rest drawing), the same with 1187 or 2966 rows, with or without a basemap. That draw time is now the limit on smoothness at every speed: making it shorter is the next step (Q082's C), after Sean's evaluation. **[Measured hidden; on screen the drawing may take longer.]**
 
+**On screen** (Sean's T008b, 2026-12-20 01:47): 7, 8 and 8 of 10 at 0.25x, 1x and 4x, against 2, 6 and 8 or 9 before: "all are pretty good, and seem to be better than before. Not completely smooth, a few map-loading jumps here/there, but good enough to seem like a live playback in areas where not jumping." 4x "is a little slow, but not bad."
+
 ## The picture
 
 The summary (panel 5). The grey box stands in for the navigator's buttons: a hidden window with buttons cannot be saved as a picture, so the picture is a copy of the window's plots and text at their own places.
@@ -85,22 +87,13 @@ The summary (panel 5). The grey box stands in for the navigator's buttons: a hid
 
 ## Tests for the user
 
-### T008b: the reworked replay on screen
-Setup, in MATLAB from the repo root (the branch `claude/2026-12-19-card1-demo8`):
-```
-script_demo_plotRoad
-```
-then click "A drive on a map" (option 8) in the menu.
-- Panels 1 to 3: does the campus drive look right (on the roads, the two places, the 15 mph limit against the model's speed)?
-- Panel 4 at 0.25x, 1x and 4x: how smooth is the car's motion, on Sean's 0 to 10 scale (T008: 2, 6, and 8 or 9)?
-- Panel 4: does each speed feel like the speed shown (expected: close at 0.25x and 1x, slower than 4x at 4x)?
-
-### T008: the first version on screen (answered 2026-12-19 22:54)
-Panels 1 to 3 clear; window 1100 x 900 "Works perfectly"; the made-up drive went through buildings; the replay jumped (0.25x a 2, 1x a 6, 4x an 8 or 9 of 10). Led to D042 and D043.
+None open. To watch the demo again: run `script_demo_plotRoad` from the repo root, then click "A drive on a map" (option 8).
 
 ## Change log
 - 2026-12-19, Claude: first written (W031), in the template's layout, with one picture of the last panel (Q034 A).
 - 2026-12-20, Claude: reworked after T008: the saved campus drive from VDClass (Q081 B, Q083 B, Q084 A), frames by the clock with 1 s steps and the drive resampled to 0.02 s (Q082 A); the method and its measurements written up for other demos; new picture; T008b.
+- 2026-12-19 22:54, T008 (the first version on screen), Sean: panels 1 to 3 clear; window 1100 x 900 "Works perfectly"; the made-up drive went through buildings; the replay jumped (0.25x a 2, 1x a 6, 4x an 8 or 9 of 10). Led to D042 and D043.
+- 2026-12-20 01:47, T008b (the rework on screen: is the campus drive right; smoothness at 0.25x, 1x, 4x on 0 to 10; does each speed feel like the speed shown), Sean: "1: good. 2: 7, 8, 8 - all are pretty good, and seem to be better than before. Not completely smooth, a few map-loading jumps here/there, but good enough to seem like a live playback in areas where not jumping. 3: 4x is a little slow, but not bad." Passed.
 
 ## Sources
 - Sean, 2026-12-18 23:40, the card's origin: "because the speed parameter is exposed, it would be possible for a user to select this in, for example, a replay speed setting on one of the demo menus."
