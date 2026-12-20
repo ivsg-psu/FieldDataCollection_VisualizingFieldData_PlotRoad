@@ -206,10 +206,18 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %                        plotInfo.DrawAtTime(t), that moves the vehicle,
 %                        its trail and the panel's marker to the drive's
 %                        time t (s, as in drive.Time; kept within the
-%                        drive) without drawing the maps again: about 0.1
-%                        s a call (W031 test panel). Does nothing once the
-%                        maps are gone. [] when the figure is not left
-%                        open (a hidden figure of the function's own).
+%                        drive) without drawing the maps again: about 40
+%                        ms a call with its drawnow, View "all" (W034,
+%                        measured hidden). With a camera map, the first
+%                        call to a second, different time starts a replay:
+%                        the camera's map tiles are first loaded along the
+%                        whole drive (a waitbar says about how long, about
+%                        0.1 s per 22 m of drive at the default
+%                        WindowSize), so the replay does not stop to load
+%                        them. Live play (Animate) loads them first too.
+%                        Does nothing once the maps are gone. [] when the
+%                        figure is not left open (a hidden figure of the
+%                        function's own).
 %
 % ERRORS (each with its own ID, so a test or a caller can tell them apart):
 %
@@ -313,6 +321,22 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %   %   by the space when not given), and the output
 %   %   plotInfo.DrawAtTime(t), which moves the drive to time t without
 %   %   drawing the maps again
+%
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_plotRoad_plotDriveOnMap
+%   % * Faster replay frames (W034; Sean's Q088 B, Q089 B, Q090 B; measured
+%   %   hidden in demo 8's View "all", tiles loaded: 79 ms a frame before,
+%   %   42 ms after): the panel's legend shows a stand-in dot, not the
+%   %   growing dots (an entry linked to them was redrawn every frame), and
+%   %   the camera reads the map's shown limits back only once (reading
+%   %   them made MATLAB lay out the whole figure every frame)
+%   % * The camera's map tiles are loaded along the drive before a replay
+%   %   (DrawAtTime's second, different time; Animate on screen), with a
+%   %   waitbar: tiles loaded on the fly made the replay jump (Sean, T008b)
+%   % * Place names in the map's right half are written on the left of
+%   %   their point, and a distance mark near a place keeps its dot but not
+%   %   its label (Sean's Q092 A: in demo 8 "Berkey Creamery" ran off the
+%   %   map's edge, and "1400 m" sat on it)
 
 % TO-DO:
 %
@@ -734,12 +758,23 @@ if flag_do_plots
     end
     drawRow = @(row) fcn_INTERNAL_drawRow(scene, row, drive, driveLatLon, valueHistory, steeringHistory, ...
         timeHistory, options, referenceLLA);
+    % With a camera map: where its tiles are loaded ahead of a replay (live
+    % play, or the second time DrawAtTime is asked for; Sean's Q089 B)
+    followAxes = [];
+    preloadRows = [];
+    if ~isempty(scene.Follow)
+        followAxes = scene.Follow.MapAxes;
+        preloadRows = fcn_INTERNAL_preloadRows(driveLatLon, options.WindowSize);
+    end
 
     % Played live, once per color ramp: each frame is the moment the clock
     % has reached, so a slow computer drops frames instead of playing in
     % slow motion
     if options.Animate
         flagVisible = strcmp(get(figHandle,'Visible'),'on') && usejava('desktop');
+        if flagVisible && ~isempty(followAxes)
+            fcn_INTERNAL_preloadTiles(drawRow, preloadRows, followAxes);   % no stops to load tiles while it plays
+        end
         drawRow(1);
         if flagVisible
             drawnow; pause(2);   % the first map pictures arrive
@@ -805,7 +840,7 @@ if flag_do_plots
         % maps again: plotInfo.DrawAtTime(t) moves the vehicle, trail and
         % panel to the drive's time t (s, as in drive.Time). A caller such
         % as a demo's navigator calls it at each step (W031)
-        plotInfo.DrawAtTime = @(t) fcn_INTERNAL_drawAtTime(t, drawRow, timeHistory, sceneAxes);
+        plotInfo.DrawAtTime = @(t) fcn_INTERNAL_drawAtTime(t, drawRow, timeHistory, sceneAxes, followAxes, preloadRows);
     end
 
 end % Ends check if plotting
@@ -889,6 +924,18 @@ if contains(basemapName, ["dark" "satellite"])
     labelColor = 'w';
     markColor = [0.78 0.78 0.78];
 end
+% Where labels fit (Sean's Q092 A: in demo 8 the end's name ran off the
+% map's right edge, and the "1400 m" mark sat on it): the map's limits as
+% shown, read once here; a place in the map's right half has its name on
+% the left of its point; a distance mark closer to a place than a tenth of
+% the map's width keeps its dot but not its label
+[~, shownLongitudes] = geolimits(mapAxes);
+middleLongitude = mean(shownLongitudes);
+mapWidthMeters = diff(shownLongitudes)*111320*cosd(mean(allLatLon(:,1)));
+placeLatLon = zeros(0,2);
+if ~isempty(options.Places)
+    placeLatLon = vertcat(options.Places.LatLon);
+end
 % Distance marks along the drive: light dots, each labelled "120 m", at
 % the same distances as the panel's x ticks
 if ~isempty(distanceMarks)
@@ -896,12 +943,25 @@ if ~isempty(distanceMarks)
     markLL = interp1(uniqueStations, driveLatLon(uniqueRows,:), distanceMarks(:), 'linear', NaN);
     geoplot(mapAxes, markLL(:,1), markLL(:,2), 'o', 'MarkerSize', 4, 'MarkerFaceColor', markColor, 'MarkerEdgeColor', 'none');
     labelled = distanceMarks(:)>0 | isempty(options.Places);   % at 0 m, the start's name is the label
+    for ith_place = 1:size(placeLatLon,1)
+        metersToPlace = hypot((markLL(:,1) - placeLatLon(ith_place,1))*111320, ...
+            (markLL(:,2) - placeLatLon(ith_place,2))*111320*cosd(placeLatLon(ith_place,1)));
+        labelled = labelled & ~(metersToPlace < 0.1*mapWidthMeters);
+    end
     text(mapAxes, markLL(labelled,1), markLL(labelled,2), compose("    %g m", distanceMarks(labelled)'), ...
         'FontSize', 8, 'Color', markColor, 'VerticalAlignment', 'middle', 'Tag', 'distanceMark');
 end
 for ith_place = 1:numel(options.Places)
-    text(mapAxes, options.Places(ith_place).LatLon(1), options.Places(ith_place).LatLon(2), "     " + string(options.Places(ith_place).Name), ...
-        'FontWeight', 'bold', 'FontSize', 11, 'Color', labelColor);
+    placeName = string(options.Places(ith_place).Name);
+    if placeLatLon(ith_place,2) > middleLongitude
+        placeText = placeName + "     ";   % name on the left of the point
+        placeAlignment = 'right';
+    else
+        placeText = "     " + placeName;   % name on the right of the point
+        placeAlignment = 'left';
+    end
+    text(mapAxes, placeLatLon(ith_place,1), placeLatLon(ith_place,2), placeText, ...
+        'FontWeight', 'bold', 'FontSize', 11, 'Color', labelColor, 'HorizontalAlignment', placeAlignment, 'Tag', 'placeName');
 end
 mapAxes.LatitudeAxis.TickLabelFormat = 'dd';
 mapAxes.LongitudeAxis.TickLabelFormat = 'dd';
@@ -1019,7 +1079,12 @@ scene.Dots = scatter(panelAxes, panelX(1), valueHistory(1), 12, valueHistory(1),
 if ~flagHasValue
     scene.Dots.CData = colorMap(round(end/2),:);
 end
-legendHandles(end+1) = scene.Dots;
+% The legend shows a stand-in dot that never changes, not the growing dots
+% themselves: a legend entry linked to the dots is redrawn every time their
+% data change, which cost about 15 to 28 ms a frame in demo 8's replay
+% (W034, measured hidden). The stand-in has no points, so only the legend
+% shows it, in the color of the first value.
+legendHandles(end+1) = scatter(panelAxes, NaN, NaN, 12, scene.Dots.CData(1,:), 'filled');
 legendNames{end+1} = char(options.ValueLabel);
 scene.Car = plot(panelAxes, panelX(1), valueHistory(1), 'o', 'MarkerSize', 10, 'MarkerFaceColor', '#f2a600', ...
     'MarkerEdgeColor', '#191919', 'LineWidth', 1.5);
@@ -1180,17 +1245,72 @@ end
 end % Ends fcn_INTERNAL_credit
 
 %% fcn_INTERNAL_drawAtTime
-function fcn_INTERNAL_drawAtTime(timeWanted, drawRow, timeHistory, sceneAxes)
+function fcn_INTERNAL_drawAtTime(timeWanted, drawRow, timeHistory, sceneAxes, followAxes, preloadRows)
 % plotInfo.DrawAtTime: the drive shown at the time nearest timeWanted
 % (kept within the drive's times). Does nothing once the maps are gone
-% (the figure closed, or a demo's navigator moved to another panel)
+% (the figure closed, or a demo's navigator moved to another panel).
+% With a camera map (followAxes), the first call that moves to a second,
+% different time is the start of a replay: the camera's map tiles are
+% loaded along the whole drive first (fcn_INTERNAL_preloadTiles, Sean's
+% Q089 B), so the replay does not stop to load them
 if isempty(sceneAxes) || ~all(isgraphics(sceneAxes))
     return;
 end
 timeWanted = min(max(timeWanted, timeHistory(1)), timeHistory(end));
 row = interp1(timeHistory, (1:numel(timeHistory))', timeWanted, 'nearest');
+if ~isempty(followAxes) && ~isappdata(followAxes, 'plotDriveOnMap_tilesLoaded')
+    if isappdata(followAxes, 'plotDriveOnMap_firstRow') && getappdata(followAxes, 'plotDriveOnMap_firstRow')~=row
+        fcn_INTERNAL_preloadTiles(drawRow, preloadRows, followAxes);
+    else
+        setappdata(followAxes, 'plotDriveOnMap_firstRow', row);
+    end
+end
 drawRow(row);
 end % Ends fcn_INTERNAL_drawAtTime
+
+%% fcn_INTERNAL_preloadRows
+function preloadRows = fcn_INTERNAL_preloadRows(driveLatLon, windowSize)
+% The rows where the camera stops to load its map tiles ahead of a replay:
+% one every half camera window of travel (windowSize/2 m), so the windows
+% overlap and every tile the replay will show is loaded, plus the last row
+metersPerDegreeLatitude = 111320;
+metersPerDegreeLongitude = 111320*cosd(mean(driveLatLon(:,1)));
+stepMeters = hypot(diff(driveLatLon(:,1))*metersPerDegreeLatitude, diff(driveLatLon(:,2))*metersPerDegreeLongitude);
+travelled = [0; cumsum(stepMeters)];
+spacing = windowSize/2;
+[~, preloadRows] = unique(floor(travelled/spacing), 'first');
+preloadRows = unique([preloadRows(:); numel(travelled)]);
+end % Ends fcn_INTERNAL_preloadRows
+
+%% fcn_INTERNAL_preloadTiles
+function fcn_INTERNAL_preloadTiles(drawRow, preloadRows, followAxes)
+% Loads the camera's map tiles along the drive before a replay (Sean's
+% Q089 B: map tiles loaded on the fly made the replay jump; with them
+% loaded first, no frame of demo 8's replay took over 200 ms, W034). The
+% camera visits each preload row once. A waitbar says about how long it
+% takes (0.1 s a stop, measured hidden); in a hidden run (no desktop, or
+% a hidden figure) the waitbar is made hidden, as IVSG demos do.
+setappdata(followAxes, 'plotDriveOnMap_tilesLoaded', true);
+secondsGuess = ceil(0.1*numel(preloadRows));
+figHandle = ancestor(followAxes, 'figure');
+flagShowWaitbar = usejava('desktop') && ~batchStartupOptionUsed && strcmp(get(figHandle, 'Visible'), 'on');
+waitbarHandle = waitbar(0, sprintf('Loading the camera''s map tiles along the drive (about %.0f s)...', secondsGuess), ...
+    'Name', 'plotDriveOnMap', 'Visible', 'off');
+if flagShowWaitbar
+    set(waitbarHandle, 'Visible', 'on');
+end
+waitbarGuard = onCleanup(@() delete(waitbarHandle(isgraphics(waitbarHandle)))); %#ok<NASGU>  even if it errors
+for ith_stop = 1:numel(preloadRows)
+    if ~isgraphics(followAxes)
+        return;   % the figure was closed meanwhile
+    end
+    drawRow(preloadRows(ith_stop));
+    drawnow;
+    if isgraphics(waitbarHandle) && mod(ith_stop, 5)==0
+        waitbar(ith_stop/numel(preloadRows), waitbarHandle);
+    end
+end
+end % Ends fcn_INTERNAL_preloadTiles
 
 %% fcn_INTERNAL_vehicleParts
 function vehicleXY = fcn_INTERNAL_vehicleParts(vehicleSize)
@@ -1288,7 +1408,20 @@ metersPerDegreeLongitude = 111320*cosd(referenceLLA(1));
 halfWindow = options.WindowSize/2;
 geolimits(scene.MapAxes, driveLatLon(row,1) + halfWindow/metersPerDegreeLatitude*[-1 1], ...
     driveLatLon(row,2) + halfWindow/metersPerDegreeLongitude*[-1 1]);
-[latitudeLimits, longitudeLimits] = geolimits(scene.MapAxes);
+% The limits the map shows (it widens one direction to fit its shape),
+% for the tick marks. Read back from the map only the first time: reading
+% them makes MATLAB lay out the whole figure at once, which cost about 22
+% ms of a 64 ms frame in demo 8's replay (W034, measured hidden). After
+% that, the shown half-widths are kept on the map axes and used about the
+% vehicle; the map's size does not change while it plays.
+if isappdata(scene.MapAxes, 'plotDriveOnMap_shownHalfSpan')
+    shownHalfSpan = getappdata(scene.MapAxes, 'plotDriveOnMap_shownHalfSpan');
+    latitudeLimits = driveLatLon(row,1) + shownHalfSpan(1)*[-1 1];
+    longitudeLimits = driveLatLon(row,2) + shownHalfSpan(2)*[-1 1];
+else
+    [latitudeLimits, longitudeLimits] = geolimits(scene.MapAxes);
+    setappdata(scene.MapAxes, 'plotDriveOnMap_shownHalfSpan', [diff(latitudeLimits) diff(longitudeLimits)]/2);
+end
 fcn_INTERNAL_steadyTicks(scene.MapAxes.LatitudeAxis, latitudeLimits, 5, 'SN', scene.FlagTickLabels);
 fcn_INTERNAL_steadyTicks(scene.MapAxes.LongitudeAxis, longitudeLimits, 2.5, 'WE', scene.FlagTickLabels);
 

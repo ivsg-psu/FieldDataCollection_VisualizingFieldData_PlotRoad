@@ -23,6 +23,14 @@
 %   %   the compact layout chosen by the space and forced off, and
 %   %   DrawAtTime, also after the figure is closed), and the error IDs
 %   %   badParent, badPosition and badCompact
+%
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_plotRoad_plotDriveOnMap
+%   % * W034: TEST case 20008 also checks that DrawAtTime's second time
+%   %   loads the camera's tiles first, that the camera's ticks stay inside
+%   %   its map with the limits read only once, and that the panel's legend
+%   %   shows a stand-in dot; new TEST case 20009: place names stay inside
+%   %   the route map, and no distance label sits on a place (Q092 A)
 
 % TO-DO:
 %
@@ -369,6 +377,23 @@ assert(max(abs([routeCar.LatitudeData routeCar.LongitudeData] - plotInfo.DriveLa
 % A time past the end shows the end
 plotInfo.DrawAtTime(99);
 assert(max(abs([routeCar.LatitudeData routeCar.LongitudeData] - plotInfo.DriveLatLon(end,:))) < 1E-9);
+% That second, different time started a replay: the camera's map tiles
+% were loaded along the drive first (W034, Sean's Q089 B), and the shown
+% half-widths of the camera's map were read once and kept
+cameraAxes = mapAxesList(cameraIndex);
+assert(isappdata(cameraAxes, 'plotDriveOnMap_tilesLoaded'), 'the tiles were not loaded ahead of the replay');
+assert(isappdata(cameraAxes, 'plotDriveOnMap_shownHalfSpan'));
+% The camera's tick marks still sit inside its map after the move
+[latitudeShown, ~] = geolimits(cameraAxes);
+latitudeTicks = cameraAxes.LatitudeAxis.TickValues;
+assert(~isempty(latitudeTicks) && all(latitudeTicks >= latitudeShown(1)-1E-9 & latitudeTicks <= latitudeShown(2)+1E-9));
+% The panel's legend shows a stand-in dot, not the growing dots (W034: an
+% entry linked to the dots was redrawn every frame)
+panelAxes = findall(callerFigure, 'Type', 'axes', 'Tag', 'driveTile');
+panelLegend = findall(callerFigure, 'Type', 'legend');
+legendDots = findall(panelLegend.PlotChildren, 'Type', 'scatter');
+assert(isscalar(legendDots) && all(isnan(legendDots.XData)), 'the legend is linked to the growing dots');
+assert(ancestor(legendDots, 'axes')==panelAxes);
 % Once the figure is closed, DrawAtTime does nothing (no error)
 close(figNum);
 plotInfo.DrawAtTime(3);
@@ -385,6 +410,54 @@ for ith_map = 1:numel(mapAxesList)
 end
 [~, cameraIndex] = min(mapSpans);
 assert(~all(cellfun(@isempty, mapAxesList(cameraIndex).LatitudeAxis.TickLabels)));
+close(figNum);
+
+%% Test case: place names stay inside the route map, and no distance label sits on a place
+% Sean's Q092 A (W034): in demo 8 the end's name ran off the map's right
+% edge, and the "1400 m" mark sat on it
+
+figNum = 20009;
+titleString = sprintf('Test case: place names stay inside the route map; no distance label on a place');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+times = (0:0.05:10)'; speeds = hypot(2, 3*times+5);
+drive = struct('Time', times, 'X', 2*times, 'Y', 1.5*times.^2 + 5*times, 'Yaw', atan2(3*times+5, 2), ...
+    'Value', speeds/0.44704, 'Station', cumtrapz(times, speeds));
+plotInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="route", ShowPanel=true, Basemap="none", FigNum=figNum);
+% The two places: the start (west, left half of the map) and the end (east)
+places = struct('Name', {"Start building", "End shop"}, 'LatLon', {plotInfo.DriveLatLon(1,:), plotInfo.DriveLatLon(end,:)});
+close(figNum);
+markStep = 20;   % a mark every 20 m: one falls within a few meters of the end
+fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="route", ShowPanel=true, Basemap="none", ...
+    Places=places, DistanceMarkStep=markStep, FigNum=figNum);
+routeAxes = findall(figure(figNum), 'Type', 'geoaxes');
+[~, longitudeShown] = geolimits(routeAxes);
+placeTexts = findall(routeAxes, 'Type', 'text', 'Tag', 'placeName');
+assert(numel(placeTexts)==2);
+startText = placeTexts(contains(string(get(placeTexts, 'String')), "Start"));
+endText = placeTexts(contains(string(get(placeTexts, 'String')), "End"));
+% The end is in the map's right half: its name is on the left of its point
+assert(places(2).LatLon(2) > mean(longitudeShown));
+assert(strcmp(endText.HorizontalAlignment, 'right') && strcmp(startText.HorizontalAlignment, 'left'));
+% No distance label within a tenth of the map's width of either place
+mapWidthMeters = diff(longitudeShown)*111320*cosd(40.793427);
+markTexts = findall(routeAxes, 'Type', 'text', 'Tag', 'distanceMark');
+assert(~isempty(markTexts));
+for ith_mark = 1:numel(markTexts)
+    markPlace = markTexts(ith_mark).Position(1:2);
+    for ith_place = 1:2
+        metersToPlace = hypot((markPlace(1) - places(ith_place).LatLon(1))*111320, ...
+            (markPlace(2) - places(ith_place).LatLon(2))*111320*cosd(40.793427));
+        assert(metersToPlace >= 0.1*mapWidthMeters - 1E-6, 'the label "%s" sits on a place', markTexts(ith_mark).String);
+    end
+end
+% The marks' dots all stay (only labels are left out): one per 20 m
+markDots = findall(routeAxes, 'Type', 'line', 'Marker', 'o', 'MarkerSize', 4);
+assert(isscalar(markDots) && numel(markDots.LatitudeData) == floor(drive.Station(end)/markStep) + 1);
+
+% Make sure plot opened up (judged by its handle, not gcf: skill matlab-from-claude)
+assert(~isempty(findall(groot, 'Type', 'figure', 'Number', figNum)));
 close(figNum);
 
 %% Test case: each bad input gives its own error ID

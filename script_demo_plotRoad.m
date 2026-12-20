@@ -80,6 +80,10 @@
 %   %   % clock between steps, so an animation is smooth at every speed
 %   % * Data/DriveOnMap_ReberToCreamery.mat: a simulated campus drive
 %   %   % (from VDClass), replayed by demo 8
+%   % * plotDriveOnMap: replay frames about twice as fast (the panel's
+%   %   % legend no longer redrawn each frame; the camera's limits read
+%   %   % once), the camera's tiles loaded before a replay (with a
+%   %   % waitbar), and place names kept inside the route map (W034)
 
 
 % TO-DO:

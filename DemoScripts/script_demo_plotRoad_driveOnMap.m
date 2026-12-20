@@ -57,6 +57,11 @@
 %   % "through" buildings; Q081 B, Q083 B, Q084 A); the replay draws
 %   % frames by the clock between its steps (the navigator's FrameFcn), so
 %   % it is smooth at every speed (Sean: 0.25x was "a 2 out of 10"; Q082 A)
+%
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The replay shows the end first, so plotDriveOnMap loads the camera's
+%   % map tiles along the route while panel 4's first step is drawn (with
+%   % a waitbar), not in the middle of the replay (W034, Sean's Q089 B)
 
 % TO-DO:
 %
@@ -187,7 +192,7 @@ panels = [ ...
     fcn_INTERNAL_makePanel({'Panel 3: View="follow": a camera follows the car, drawn to scale from VehicleSize (the Prius''s own sizes), over a satellite map.'; ...
     'SteeringDrawGain=4 draws the front wheels at 4 times their angle, so the small steering can be seen. Shown: the moment of the most steering.'}, ...
     1, secondsPerStep, drawStage(3), [], []); ...
-    fcn_INTERNAL_makePanel({sprintf('Panel 4: View="all", replayed. Each step is %.1f s of the drive; between steps the navigator keeps drawing the moment its clock has reached (the panel''s FrameFcn), with plotInfo.DrawAtTime(t). The maps are made only once.', replayStep); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 4: View="all", replayed. Each step is %.1f s of the drive; between steps the navigator keeps drawing the moment its clock has reached (the panel''s FrameFcn), with plotInfo.DrawAtTime(t). The maps are made only once, and the camera''s map tiles are loaded along the route first (a waitbar shows it, about 5 to 10 s).', replayStep); ...
     'At 1.0x the replay runs in real time; the slower and faster buttons under Play change its speed (0.25x to 4x) while it plays. The blue ticks mark the most steering and the top speed.'}, ...
     numberOfReplaySteps, replayStep, drawStage(4), replayMarks, drawReplayFrame); ...
     fcn_INTERNAL_makePanel({'Panel 5 (summary): one call, fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View=...), draws a drive as a route, a camera on the car, or both with a speed panel.'; ...
@@ -281,6 +286,14 @@ if isempty(built) || built.Stage~=stage || ~tilesKept
         'Parent', demoFigure, 'Position', drawSpace, 'AxesTag', tileTag);
     built = struct('Stage', stage, 'DrawAtTime', plotInfo.DrawAtTime);
     setappdata(demoFigure, 'driveOnMapScene', built);
+    if stage==4
+        % The replay: show the end first, so that the move to the step's
+        % time below is DrawAtTime's second, different time, which loads
+        % the camera's map tiles along the whole drive now (a waitbar says
+        % about how long), while the step is drawn, rather than in the
+        % middle of the first frames (Sean's Q089 B)
+        built.DrawAtTime(sceneData.Drive.Time(end));
+    end
 end
 
 % The moment shown: the replay's step, or the panel's still moment
