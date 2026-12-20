@@ -652,7 +652,7 @@ draws a drive on a map: the whole route colored by a value, a camera that follow
       (Compact=...), (FigNum=...))
   ```
 
-  `Parent=` and `Position=` draw the drive inside part of another window (a figure as it is: nothing cleared, no `figure()` call), `Compact=` fits it to a small space, and the output `plotInfo.DrawAtTime(t)` moves the vehicle to time `t` without drawing the maps again. Menu demo 8 (`script_demo_plotRoad_driveOnMap`) uses them to replay a drive at the navigator's speed.
+  `Parent=` and `Position=` draw the drive inside part of another window (a figure as it is: nothing cleared, no `figure()` call), `Compact=` fits it to a small space, and the output `plotInfo.DrawAtTime(t)` moves the vehicle to time `t` without drawing the maps again. Menu demo 8 (`script_demo_plotRoad_driveOnMap`) uses them to replay a drive at the navigator's speed. Before a replay with the camera view (the second, different time given to `DrawAtTime`, or `Animate=true` on screen), the camera's map tiles are loaded along the whole drive, with a waitbar saying about how long, so the replay does not stop to load them.
 
 <pre align="center">
   <img src="./Images/fcn_plotRoad_plotDriveOnMap_all.png" alt="fcn_plotRoad_plotDriveOnMap picture" width="800" height="500">

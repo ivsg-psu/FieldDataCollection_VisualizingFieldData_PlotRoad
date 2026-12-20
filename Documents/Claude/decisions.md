@@ -284,3 +284,11 @@ Affects: W031.
 After the profile (PlotRoad's drawing about 5 ms a frame; MATLAB's graphics about 90 ms; fresh tiles cause the jumps):
 - Q088 "B": preload the camera's tiles along the route (about 1.5 to 2 h), then try trimming MATLAB's per-frame layout work (uncertain, 2 to 4 h more), on a new branch after card #1's merge. New card W034.  ← Q088
 Affects: W031, W034.
+
+## D046 · 2026-12-20 between 02:39 and 02:41 ET (answers not timed; recorded 02:41) · Sean Brennan
+Card W034, for unattended work overnight (Sean, 02:39: "Sean is heading to sleep soon").
+- Q089, Sean's words: "B, but add a waitbar at start of demo to warn user of how long the load delay might be (approximately)". So plotDriveOnMap always loads the camera's tiles ahead when a replay handle (DrawAtTime) or Animate is used, with a waitbar saying about how long it takes (hidden in hidden runs, as SHOULD 9 says).  ← Q089
+- Q090 "B: Yes, everywhere": a per-frame trim that saves 10% or more of a frame's time is kept in every view, even if the plain function window loses its toolbar buttons; each trim is listed in the morning report.  ← Q090
+- Q092 "A: Yes, fix tonight": the route map's place labels are kept inside the map (limits widened, or a label moved inside when it would be cut), with a test case, on the W034 branch.  ← Q092
+- Q091 "A: Push, report, stop": commit and push claude/2026-12-20-w034-frames with tests passing, write the morning report (merge box and a T-step for the replay on screen), and stop; a trim that fails twice is dropped and reported; nothing merged or sent to Templates without Sean.  ← Q091
+Affects: W034.
