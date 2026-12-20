@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q085 · S001 · W034 · D044 · T009 · B009 · L009 · R001
+Next IDs: Q088 · S001 · W034 · D045 · T009 · B009 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -21,7 +21,7 @@ Next IDs: Q085 · S001 · W034 · D044 · T009 · B009 · L009 · R001
 
 ### #1 The demo menu has a drive-on-a-map replay whose speed is set by the navigator's speed button
 *Sean, 2026-12-18 23:40: "because the speed parameter is exposed, it would be possible for a user to select this in, for example, a replay speed setting on one of the demo menus. I'm wondering if we could try this up with one of the demo menu options for script_demo_plotRoad?" Q069 A, Q070 A (D038). Sean, 2026-12-19 01:04: ranked after card #2; "Sean considers number 6 the new work"; started only after cards #1 and #2 are finished and merged, in a fresh session.*
-- **Status:** Review (T008b passed 2026-12-20 01:47: 7, 8, 8 of 10; the merge waits on Sean)
+- **Status:** Review (T008b passed 2026-12-20 01:47: 7, 8, 8 of 10; the merge waits on Sean). Draw-time profile done 02:17 (Q087 A, D044): PlotRoad's code about 5 ms a frame; fresh satellite tiles cause the jumps (loaded tiles: 0 frames over 200 ms against 3, 11.1 frames/s against 9.0); the rest is MATLAB's graphics work. Sean decides next (Q088); the Templates request for FrameFcn waits on that (Q086 B).
 - **Fixes after T008 (D042, D043), done 2026-12-20 00:57:** (1) frames by the clock: fcn_plotRoad_demoPanels' optional FrameFcn (TEST 20017; test script passed 33.1 s); demo 8 uses 1 s steps and the drive resampled to 0.02 s; hidden: 10.9 frames/s at 0.25x, 9.5 at 1x, 6.3 (+3 steps) at 4x, against 1, 4 and about 8 pictures/s before; the method written up in the demo's explanation file (Q082 A). (2) the saved campus drive from VDClass (W033 closed: REQ_PlotRoad_W033 Done 23:14, receipt seen), copied to Data/DriveOnMap_ReberToCreamery.mat (Q083 B, Q084 A). Next after T008b: Sean decides on the draw-time work (Q082's C); a request to Templates for FrameFcn waits on that evaluation. Seen in the new picture: the "Berkey Creamery" label is cut at the route map's right edge (plotDriveOnMap's label placement; for T008b).
 - **Goal:** G2
 - **What:** menu demo 8, "A drive on a map": a DemoScripts script and its explanation file; its replay panel steps through moments of the drive, played by the navigator, so the navigator's speed button (0.25x to 4x) sets the replay speed.

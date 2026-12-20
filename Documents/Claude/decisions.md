@@ -272,3 +272,10 @@ Card #1, W031. VDClass answered REQ_PlotRoad_W033 (Done, 23:14): the Reber Build
 - Q083 "B: Use 91 mph drive": demo 8 replays the file as sent; the narration says it is a simulation of the fastest the tires allow against a 15 mph limit, and the speed panel shows the limit.  ← Q083
 - Q084 "A: Yes, copy it": the file is copied into PlotRoad's Data/ (committed, 85 kB) as Data/DriveOnMap_ReberToCreamery.mat, listed in Data/README_DATA.md with its source and the OpenStreetMap ODbL credit (a copy between repos, approved by the repo owner).  ← Q084
 Affects: W031, W033.
+
+## D044 · 2026-12-20 between 01:48 and 01:51 ET (answer not timed; recorded 01:51) · Sean Brennan
+Card #1, W031, after T008b passed (01:47, "T008b pass overall").
+- Q086 "B" (send Templates the FrameFcn request after the merge), Sean's words: "let's see if and how we can speed up the animation. It may be that we find something that is helpful for kit to copy as standard practice. Sending a change request now could require us sending another change soon later, for basically the same features and issues." So the Templates request waits until the draw-time question is settled, and then carries both.  ← Q086
+- Q085 not answered: Sean asked for an effort estimate and a short test first ("is this a 10+ hour run?"); asked again as Q087 with Claude's estimate (3 to 6 h, a guess from the code, with a 30-minute profile first).
+- Q087 "A: Profile now, decide": Claude profiles DrawAtTime now (hidden) and reports where the time goes, with a fix and estimate per part; Sean then decides go or stop.  ← Q087
+Affects: W031.

@@ -64,6 +64,12 @@ Sean's goal for this rework (Q082, 2026-12-19): "The goal is to demonstrate a pr
 
 One `DrawAtTime` with a `drawnow` took a median of 117 to 147 ms (about 70 to 100 ms of it setting the plot's data, the rest drawing), the same with 1187 or 2966 rows, with or without a basemap. That draw time is now the limit on smoothness at every speed: making it shorter is the next step (Q082's C), after Sean's evaluation. **[Measured hidden; on screen the drawing may take longer.]**
 
+**Where a frame's time goes** (Claude's hidden profile, 2026-12-20, Sean's Q087 A; `claudeRun_W031_profileDraw.m`, `claudeRun_W031_limitsRead.m`, `claudeRun_W031_warmTiles.m` in `Project_PlotRoad\scratch\`):
+- PlotRoad's own drawing code is quick: the route, the panel, the car's outline and the ticks take about 5 ms a frame together.
+- The camera map's new satellite tiles cost the most. The profiler put 72 ms a frame on reading the map's limits back, but a test showed the read is only where the wait lands: on paths with fresh tiles, moving a bare satellite map took a median of 34 to 98 ms with or without the read, with single moves of 0.6 to 1.8 s (the map-loading jumps); over tiles already loaded, 25 ms.
+- With the tiles already loaded, a demo 8 frame took a median of 90 ms (101 ms on fresh tiles), none over 200 ms (3 of 120 on fresh tiles), 11.1 frames a second (9.0). So loading the route's tiles ahead would remove the jumps, but add only about 20% more frames.
+- The rest of the 90 ms is MATLAB's own graphics work each frame: drawing (about 37 ms), the basemap's credit line recomputed for each new map view (about 18 ms), and the layout of the axes, toolbars, legend and colorbar (about 15 to 20 ms). Whether that can be trimmed is not yet known.
+
 **On screen** (Sean's T008b, 2026-12-20 01:47): 7, 8 and 8 of 10 at 0.25x, 1x and 4x, against 2, 6 and 8 or 9 before: "all are pretty good, and seem to be better than before. Not completely smooth, a few map-loading jumps here/there, but good enough to seem like a live playback in areas where not jumping." 4x "is a little slow, but not bad."
 
 ## The picture
