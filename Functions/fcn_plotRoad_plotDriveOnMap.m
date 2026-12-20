@@ -35,7 +35,8 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %          (TitleString=...), (CreditText=...), (GifFile=...), (PngFile=...), ...
 %          (ShowPanel=...), (ReferenceCurves=...), (DistanceMarkStep=...), ...
 %          (Animate=...), (PlaySpeed=...), (TrailPixels=...), (FramePixels=...), ...
-%          (ShowPlayClock=...), (FigNum=...))
+%          (ShowPlayClock=...), (Parent=...), (Position=...), (AxesTag=...), ...
+%          (Compact=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -160,6 +161,30 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %      and their ratio, to check that play keeps a steady pace. Default
 %      false.
 %
+%      Parent: [] (default) or an open figure to draw into as it is: it is
+%      not cleared, moved or brought forward (no figure() call), so the
+%      caller's own buttons and plots stay. Used with Position, it puts
+%      the drive inside another program's window, such as a demo's panel
+%      (W031). Given, it is used in place of FigNum (FigNum=-1 still means
+%      fast mode).
+%
+%      Position: [] (default: the whole figure) or [left bottom width
+%      height], shares of the figure from 0 to 1: the space the maps, the
+%      panel, the credit line and the play clock are laid out in.
+%
+%      AxesTag: "" (default) or a Tag given to the maps and the panel this
+%      call makes, and to its text boxes (the camera's line, the credit
+%      line), so a caller can find them: a demo's navigator keeps axes
+%      tagged 'demoPanels_panelTile' between its steps and deletes them at
+%      the next panel; the text boxes are the caller's to delete.
+%
+%      Compact: true for a layout that fits a small space: smaller text,
+%      no axis names, no tick labels on the camera map, a taller panel.
+%      false for the full layout. Default []: compact when the space is
+%      under 80% of the view's own window (660 x 600 pixels for "route",
+%      660 x 720 with the panel, 520 x 560 for "follow", 1240 x 800 for
+%      "all") in either direction.
+%
 %      FigNum: the figure to draw in; it is left open, showing the still
 %      picture. A figure already open keeps its place and size. If empty
 %      ([], the default): with GifFile or PngFile, a hidden figure of its
@@ -177,6 +202,14 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %          GifFile, PngFile : the files written ("" if none)
 %          Closed      : true if the figure was closed during Animate
 %                        (then no file is written)
+%          DrawAtTime  : a function handle, called as
+%                        plotInfo.DrawAtTime(t), that moves the vehicle,
+%                        its trail and the panel's marker to the drive's
+%                        time t (s, as in drive.Time; kept within the
+%                        drive) without drawing the maps again: about 0.1
+%                        s a call (W031 test panel). Does nothing once the
+%                        maps are gone. [] when the figure is not left
+%                        open (a hidden figure of the function's own).
 %
 % ERRORS (each with its own ID, so a test or a caller can tell them apart):
 %
@@ -205,6 +238,12 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %                                              (FramePixels may be Inf)
 %      plotRoad:plotDriveOnMap:badShowPlayClock  ShowPlayClock is not true
 %                                              or false
+%      plotRoad:plotDriveOnMap:badParent       Parent is not an open figure
+%      plotRoad:plotDriveOnMap:badPosition     Position is not [left bottom
+%                                              width height] inside the
+%                                              figure (shares 0 to 1)
+%      plotRoad:plotDriveOnMap:badCompact      Compact is not [], true or
+%                                              false
 %
 % DEPENDENCIES:
 %
@@ -263,6 +302,17 @@ function plotInfo = fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, options)
 %   %   during play, to check the pace stays steady. Defaults from Sean's
 %   %   trials (23:37): FramePixels Inf (by the clock), PlaySpeed 1 (real
 %   %   time)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_plotRoad_plotDriveOnMap
+%   % * For menu demo 8 (W031; Sean's Q079 A and Q080 C): Parent= (draw
+%   %   into a figure as it is, no figure() call), Position= (lay out
+%   %   inside a part of the figure, credit line and play clock included),
+%   %   AxesTag= (tag the maps and panel), Compact= (small text, no axis
+%   %   names, no tick labels on the camera map, a taller panel; chosen
+%   %   by the space when not given), and the output
+%   %   plotInfo.DrawAtTime(t), which moves the drive to time t without
+%   %   drawing the maps again
 
 % TO-DO:
 %
@@ -303,6 +353,10 @@ arguments
     options.TrailPixels = 4
     options.FramePixels = Inf
     options.ShowPlayClock = false
+    options.Parent = []         % A figure to draw into as it is (no figure() call, nothing cleared)
+    options.Position = []       % [left bottom width height], shares of the figure, to draw in
+    options.AxesTag = ""        % Tag given to the maps and the panel
+    options.Compact = []        % true for small text and fewer labels; [] decides by the space
     options.FigNum = []         % Figure to plot into; [] for a hidden one when files are asked for, -1 for fast mode
 end
 figNum = options.FigNum;
@@ -422,6 +476,27 @@ if 0==flag_max_speed
             error('plotRoad:plotDriveOnMap:badShowPlayClock', ...
                 'ShowPlayClock must be true or false.');
         end
+
+        % Parent: [] or an open figure
+        if ~isempty(options.Parent) && (~isscalar(options.Parent) || ~isgraphics(options.Parent, 'figure'))
+            error('plotRoad:plotDriveOnMap:badParent', ...
+                'Parent must be the handle of an open figure.');
+        end
+
+        % Position: [] or [left bottom width height], inside the figure
+        if ~isempty(options.Position) && (~isnumeric(options.Position) || numel(options.Position)~=4 ...
+                || any(~isfinite(options.Position)) || any(options.Position(3:4)<=0) ...
+                || any(options.Position(1:2)<0) || any(options.Position(1:2)+options.Position(3:4) > 1+1E-9))
+            error('plotRoad:plotDriveOnMap:badPosition', ...
+                'Position must be [left bottom width height], shares of the figure from 0 to 1, inside it.');
+        end
+
+        % Compact: [] or true or false
+        if ~isempty(options.Compact) && (~isscalar(options.Compact) ...
+                || ~(islogical(options.Compact) || isnumeric(options.Compact)) || ~any(double(options.Compact)==[0 1]))
+            error('plotRoad:plotDriveOnMap:badCompact', ...
+                'Compact must be [], true or false.');
+        end
     end
 end
 
@@ -430,12 +505,13 @@ gifFile = string(options.GifFile);
 pngFile = string(options.PngFile);
 flag_files = strlength(gifFile)>0 || strlength(pngFile)>0;
 
-% Draw? A figure number asks for it; with none, files ask for a hidden
-% figure of the function's own (D033). Fast mode draws nothing.
+% Draw? A figure number or a Parent figure asks for it; with neither,
+% files ask for a hidden figure of the function's own (D033). Fast mode
+% draws nothing.
 flag_do_plots = 0;
 flag_own_figure = 0;
 if 0==flag_max_speed
-    if ~isempty(figNum)
+    if ~isempty(figNum) || ~isempty(options.Parent)
         flag_do_plots = 1;
     elseif flag_files
         flag_do_plots = 1;
@@ -461,7 +537,7 @@ driveLLA = fcn_GPS_enu2lla([drive.X(:) drive.Y(:) zeros(numberOfTimes,1)], refer
 driveLatLon = driveLLA(:,1:2);
 
 plotInfo = struct('DriveLatLon', driveLatLon, 'FrameTimes', [], 'FrameCount', 0, ...
-    'GifFile', "", 'PngFile', "", 'Closed', false);
+    'GifFile', "", 'PngFile', "", 'Closed', false, 'DrawAtTime', []);
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -554,19 +630,57 @@ if flag_do_plots
             'Follow', [0.55 0.43 0.37 0.5], 'Shared', true);
     end
 
-    % The figure
+    % The figure: the Parent as it is (no figure() call, nothing cleared, so
+    % a caller's buttons and plots stay), or a figure of the function's own,
+    % or the one numbered FigNum
     windowSizes = struct('route', [660 600], 'follow', [520 560], 'all', [1240 800]);
     if view=="route" && flag_panel
         windowSizes.route = [660 720];
     end
-    figHandle = fcn_INTERNAL_figure(flag_own_figure, figNum, windowSizes.(view));
+    if ~isempty(options.Parent)
+        figHandle = options.Parent;
+    else
+        figHandle = fcn_INTERNAL_figure(flag_own_figure, figNum, windowSizes.(view));
+    end
+
+    % The space to draw in (Position, shares of the figure), and whether
+    % it is small: under 80% of the view's own window in either direction
+    % (W031, Sean's Q080 C: the views squeezed into a demo's panel area had
+    % overlapping labels). Compact: smaller text, no axis names, no tick
+    % labels on the camera map, a taller panel
+    drawArea = [0 0 1 1];
+    if ~isempty(options.Position)
+        drawArea = reshape(options.Position, 1, 4);
+    end
+    figurePixels = getpixelposition(figHandle);
+    areaPixels = drawArea(3:4).*figurePixels(3:4);
+    flagCompact = options.Compact;
+    if isempty(flagCompact)
+        flagCompact = any(areaPixels < 0.8*windowSizes.(view));
+    end
+    layout.Compact = logical(flagCompact);
+    if layout.Compact && view=="all"
+        layout.Route = [0.075 0.50 0.39 0.43];
+        layout.Follow = [0.55 0.50 0.37 0.43];
+        layout.Panel = [0.075 0.13 0.845 0.28];
+    elseif layout.Compact && view=="route" && flag_panel
+        layout.Route = [0.09 0.47 0.78 0.48];
+        layout.Panel = [0.09 0.13 0.78 0.26];
+    end
+    % Every part's place, from shares of the space to shares of the figure
+    layout.Area = drawArea;
+    toFigure = @(share) [drawArea(1)+share(1)*drawArea(3), drawArea(2)+share(2)*drawArea(4), share(3)*drawArea(3), share(4)*drawArea(4)];
+    for partName = ["Route" "Panel" "Follow"]
+        if ~isempty(layout.(partName))
+            layout.(partName) = toFigure(layout.(partName));
+        end
+    end
 
     % Fill in the drive between its times, so no step is longer on screen
     % than the trail's dot gap (TrailPixels) or a frame's move
     % (FramePixels). The scale is the camera map's: WindowSize meters across
     % its width. Without a camera it is the route map's, whose width in
     % meters is estimated from the drive's size and the map's margins
-    figurePixels = getpixelposition(figHandle);
     if view=="route"
         mapWidthPixels = layout.Route(3)*figurePixels(3);
         mapWidthMeters = max(max(drive.X)-min(drive.X), max(drive.Y)-min(drive.Y)) + 150;
@@ -600,6 +714,24 @@ if flag_do_plots
         scene.Panel = fcn_INTERNAL_panelScene(figHandle, valueHistory, flag_has_value, options, colorMap, valueRange, ...
             timeHistory, stationHistory, distanceMarks, layout);
     end
+    % The maps and the panel this function made, and its text boxes (the
+    % camera's line, the credit line), tagged if asked: a demo's navigator
+    % keeps axes tagged 'demoPanels_panelTile' between its steps, and a
+    % caller can find the text boxes to remove them with the axes
+    sceneAxes = gobjects(0);
+    sceneBoxes = gobjects(0);
+    if ~isempty(scene.Route)
+        sceneAxes(end+1) = scene.Route.MapAxes;
+        sceneBoxes = [sceneBoxes scene.Route.CreditBox];
+    end
+    if ~isempty(scene.Follow)
+        sceneAxes(end+1) = scene.Follow.MapAxes;
+        sceneBoxes = [sceneBoxes scene.Follow.Info scene.Follow.CreditBox];
+    end
+    if ~isempty(scene.Panel), sceneAxes(end+1) = ancestor(scene.Panel.Dots, 'axes'); end
+    if strlength(string(options.AxesTag))>0
+        set([sceneAxes sceneBoxes], 'Tag', char(options.AxesTag));
+    end
     drawRow = @(row) fcn_INTERNAL_drawRow(scene, row, drive, driveLatLon, valueHistory, steeringHistory, ...
         timeHistory, options, referenceLLA);
 
@@ -615,7 +747,7 @@ if flag_do_plots
         for ith_ramp = 1:numel(colorMaps)
             fcn_INTERNAL_recolor(figHandle, colorMaps{ith_ramp});
             fcn_INTERNAL_play(figHandle, drawRow, timeHistory, options.PlaySpeed, options.FrameRows, flagVisible, ...
-                isequal(double(options.ShowPlayClock), 1));
+                isequal(double(options.ShowPlayClock), 1), layout.Area);
             if ~isgraphics(figHandle)
                 break;   % the figure was closed
             end
@@ -668,6 +800,12 @@ if flag_do_plots
     end
     if flag_own_figure
         close(figHandle);
+    else
+        % A quick way to show another moment later, without drawing the
+        % maps again: plotInfo.DrawAtTime(t) moves the vehicle, trail and
+        % panel to the drive's time t (s, as in drive.Time). A caller such
+        % as a demo's navigator calls it at each step (W031)
+        plotInfo.DrawAtTime = @(t) fcn_INTERNAL_drawAtTime(t, drawRow, timeHistory, sceneAxes);
     end
 
 end % Ends check if plotting
@@ -771,13 +909,20 @@ titleString = string(options.TitleString);
 if strlength(titleString)==0
     titleString = sprintf('The drive: %.1f s', timeHistory(end) - timeHistory(1));
 end
-title(mapAxes, titleString, 'FontSize', 10);
+title(mapAxes, titleString, 'FontSize', 10 - layout.Compact);
+if layout.Compact
+    % Small space: smaller tick labels, no axis names (the degree signs
+    % and N/W say what the numbers are)
+    set(mapAxes, 'FontSize', 8);
+    mapAxes.LatitudeAxis.Label.String = '';
+    mapAxes.LongitudeAxis.Label.String = '';
+end
 scene.TimeText = text(mapAxes, 0.01, 0.97, '', 'Units', 'normalized', 'FontSize', 10, 'FontWeight', 'bold', ...
     'Color', labelColor, 'VerticalAlignment', 'top');
 if layout.Shared
     set(scene.TimeText, 'Visible', 'off');   % the camera's line shows the time
 end
-fcn_INTERNAL_credit(figHandle, options.CreditText);
+scene.CreditBox = fcn_INTERNAL_credit(figHandle, options.CreditText, layout.Area);
 % The dots no more than TrailPixels apart (closer still on this map when
 % the camera's sets the scale)
 scene.TraceRows = (1:options.TrailStep:numel(valueHistory))';
@@ -811,16 +956,26 @@ if flagHasValue
 else
     scene.Trail.CData = colorMap(round(end/2),:);
 end
+if layout.Compact
+    % Small space: no axis names and no tick labels on the camera map (its
+    % scale bar gives the size); they would run into the route map beside
+    % it (W031 test panel, 2026-12-19)
+    set(mapAxes, 'FontSize', 8);
+    mapAxes.LatitudeAxis.Label.String = '';
+    mapAxes.LongitudeAxis.Label.String = '';
+end
+scene.FlagTickLabels = ~layout.Compact;
 mapAxes.InnerPosition = mapPosition;
 scene.Body = geoplot(mapAxes, NaN, NaN, '-', 'Color', '#191919', 'LineWidth', 5);
 scene.BodyFill = geoplot(mapAxes, NaN, NaN, '-', 'Color', '#f2a600', 'LineWidth', 3);
 scene.Wheels = geoplot(mapAxes, NaN, NaN, '-', 'Color', '#191919', 'LineWidth', 6);
 % Lined up on the left, so the title does not slide as its numbers change
 scene.Info = annotation(figHandle, 'textbox', [mapPosition(1)-0.02 mapPosition(2)+mapPosition(4)+0.005 min(0.78, 1-mapPosition(1)) 0.05], ...
-    'String', string(options.TitleString), 'EdgeColor', 'none', 'FontSize', 11, 'FontWeight', 'bold', ...
+    'String', string(options.TitleString), 'EdgeColor', 'none', 'FontSize', 11 - 2*layout.Compact, 'FontWeight', 'bold', ...
     'HorizontalAlignment', 'left', 'VerticalAlignment', 'bottom');
+scene.CreditBox = [];
 if ~layout.Shared   % with "all", the route map has written the credit
-    fcn_INTERNAL_credit(figHandle, options.CreditText);
+    scene.CreditBox = fcn_INTERNAL_credit(figHandle, options.CreditText, layout.Area);
 end
 scene.TrailRows = (1:options.TrailStep:numel(valueHistory))';   % dots TrailPixels apart
 scene.FlagHasValue = flagHasValue;
@@ -876,7 +1031,12 @@ ylabel(panelAxes, char(options.ValueLabel));
 if ~isempty(distanceMarks)
     xticks(panelAxes, distanceMarks);
 end
-legend(panelAxes, legendHandles, legendNames, 'Location', 'southoutside', 'Orientation', 'horizontal', 'AutoUpdate', 'off');
+panelLegend = legend(panelAxes, legendHandles, legendNames, 'Location', 'southoutside', 'Orientation', 'horizontal', 'AutoUpdate', 'off');
+if layout.Compact
+    % Small space: smaller text, so the panel keeps room for its curve
+    set(panelAxes, 'FontSize', 8);
+    set(panelLegend, 'FontSize', 7);
+end
 scene.TimeText = text(panelAxes, 0.01, 0.9, '', 'Units', 'normalized', 'FontSize', 10, 'FontWeight', 'bold', 'Color', '#191919');
 if layout.Shared
     set(scene.TimeText, 'Visible', 'off');   % the camera's line shows the time
@@ -907,7 +1067,7 @@ distanceMarks = markStep*(ceil(pathStart/markStep):floor(max(stationHistory)/mar
 end % Ends fcn_INTERNAL_distanceMarks
 
 %% fcn_INTERNAL_play
-function fcn_INTERNAL_play(figHandle, drawRow, timeHistory, playSpeed, frameRows, flagVisible, flagShowClock)
+function fcn_INTERNAL_play(figHandle, drawRow, timeHistory, playSpeed, frameRows, flagVisible, flagShowClock, drawArea)
 % Plays the drive in the open figure. Shown: each frame moves the drive on
 % by the time the clock has run (times playSpeed), but by no more than
 % frameRows rows, so the map never jumps more than FramePixels; where the
@@ -915,10 +1075,11 @@ function fcn_INTERNAL_play(figHandle, drawRow, timeHistory, playSpeed, frameRows
 % pictures arrive and lets a click on the window's close button through.
 % Hidden (a test): 20 frames, no waiting. With flagShowClock, a large line
 % at the top shows the drive's time, the wall clock's since play began,
-% and their ratio, each frame
+% and their ratio, each frame (at the top of drawArea, the space drawn in)
 clockText = [];
 if flagShowClock
-    clockText = annotation(figHandle, 'textbox', [0.25 0.94 0.5 0.06], 'String', '', 'EdgeColor', 'none', ...
+    clockPosition = [drawArea(1)+0.25*drawArea(3), drawArea(2)+0.94*drawArea(4), 0.5*drawArea(3), 0.06*drawArea(4)];
+    clockText = annotation(figHandle, 'textbox', clockPosition, 'String', '', 'EdgeColor', 'none', ...
         'FontSize', 20, 'FontWeight', 'bold', 'HorizontalAlignment', 'center', 'Color', '#c00000', ...
         'BackgroundColor', 'w', 'Tag', 'playClock');
 end
@@ -1007,13 +1168,29 @@ end
 end % Ends fcn_INTERNAL_recolor
 
 %% fcn_INTERNAL_credit
-function fcn_INTERNAL_credit(figHandle, creditText)
-% A line of small text at the bottom, if any
+function creditBox = fcn_INTERNAL_credit(figHandle, creditText, drawArea)
+% A line of small text at the bottom of drawArea (the space drawn in,
+% shares of the figure), if any; its handle ([] if none)
+creditBox = [];
 if strlength(string(creditText))>0
-    annotation(figHandle, 'textbox', [0.01 0.0 0.98 0.03], 'String', char(creditText), 'EdgeColor', 'none', ...
+    creditPosition = [drawArea(1)+0.01*drawArea(3), drawArea(2), 0.98*drawArea(3), 0.03*drawArea(4)];
+    creditBox = annotation(figHandle, 'textbox', creditPosition, 'String', char(creditText), 'EdgeColor', 'none', ...
         'FontSize', 8, 'HorizontalAlignment', 'left');
 end
 end % Ends fcn_INTERNAL_credit
+
+%% fcn_INTERNAL_drawAtTime
+function fcn_INTERNAL_drawAtTime(timeWanted, drawRow, timeHistory, sceneAxes)
+% plotInfo.DrawAtTime: the drive shown at the time nearest timeWanted
+% (kept within the drive's times). Does nothing once the maps are gone
+% (the figure closed, or a demo's navigator moved to another panel)
+if isempty(sceneAxes) || ~all(isgraphics(sceneAxes))
+    return;
+end
+timeWanted = min(max(timeWanted, timeHistory(1)), timeHistory(end));
+row = interp1(timeHistory, (1:numel(timeHistory))', timeWanted, 'nearest');
+drawRow(row);
+end % Ends fcn_INTERNAL_drawAtTime
 
 %% fcn_INTERNAL_vehicleParts
 function vehicleXY = fcn_INTERNAL_vehicleParts(vehicleSize)
@@ -1112,8 +1289,8 @@ halfWindow = options.WindowSize/2;
 geolimits(scene.MapAxes, driveLatLon(row,1) + halfWindow/metersPerDegreeLatitude*[-1 1], ...
     driveLatLon(row,2) + halfWindow/metersPerDegreeLongitude*[-1 1]);
 [latitudeLimits, longitudeLimits] = geolimits(scene.MapAxes);
-fcn_INTERNAL_steadyTicks(scene.MapAxes.LatitudeAxis, latitudeLimits, 5, 'SN');
-fcn_INTERNAL_steadyTicks(scene.MapAxes.LongitudeAxis, longitudeLimits, 2.5, 'WE');
+fcn_INTERNAL_steadyTicks(scene.MapAxes.LatitudeAxis, latitudeLimits, 5, 'SN', scene.FlagTickLabels);
+fcn_INTERNAL_steadyTicks(scene.MapAxes.LongitudeAxis, longitudeLimits, 2.5, 'WE', scene.FlagTickLabels);
 
 if ~scene.FlagOwnTitle
     % Short numbers are padded with a space as wide as a digit (character
@@ -1134,11 +1311,13 @@ end
 end % Ends fcn_INTERNAL_drawFollowRow
 
 %% fcn_INTERNAL_steadyTicks
-function fcn_INTERNAL_steadyTicks(mapRuler, limits, aboutHowMany, hemispheres)
+function fcn_INTERNAL_steadyTicks(mapRuler, limits, aboutHowMany, hemispheres, flagLabels)
 % Tick marks at a round spacing that depends only on the size of the
 % window, every label with the same number of decimals ("77.8680" and
 % "77.8682", never "77.868"), so labels slide with the map and the axis
-% names beside them stay in place (VDClass bug B012)
+% names beside them stay in place (VDClass bug B012). With flagLabels
+% false (the compact layout), the marks and grid stay but the labels are
+% blank
 roughStep = diff(limits)/aboutHowMany;
 decade = 10^floor(log10(roughStep));
 roundSteps = [1 2 5 10]*decade;
@@ -1150,6 +1329,9 @@ mapRuler.TickValues = tickValues;
 tickLabels = cell(numel(tickValues),1);
 for ith_tick = 1:numel(tickValues)
     tickLabels{ith_tick} = [num2str(abs(tickValues(ith_tick)), sprintf('%%.%df', decimals)) char(176) hemispheres(1 + (tickValues(ith_tick) >= 0))];
+    if ~flagLabels
+        tickLabels{ith_tick} = '';
+    end
 end
 mapRuler.TickLabels = tickLabels;
 end % Ends fcn_INTERNAL_steadyTicks

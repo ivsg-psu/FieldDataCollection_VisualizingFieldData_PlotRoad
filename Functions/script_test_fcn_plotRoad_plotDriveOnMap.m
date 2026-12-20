@@ -16,6 +16,13 @@
 %   %   curves, distance marks), TEST cases 20005 (the route view's panel,
 %   %   against time and against distance; automatic marks and their color)
 %   %   and 20006 (Animate in each color ramp), and three error IDs
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_plotRoad_plotDriveOnMap
+%   % * W031 (menu demo 8): TEST case 20008 (Parent, Position, AxesTag,
+%   %   the compact layout chosen by the space and forced off, and
+%   %   DrawAtTime, also after the figure is closed), and the error IDs
+%   %   badParent, badPosition and badCompact
 
 % TO-DO:
 %
@@ -306,6 +313,80 @@ for trailPixels = [2 4 8]
     close(figNum);
 end
 
+%% Test case: drawn into part of a caller's figure (Parent, Position, AxesTag), then moved with DrawAtTime
+
+figNum = 20008;
+titleString = sprintf('Test case: Parent, Position, AxesTag and DrawAtTime (a demo''s panel, W031)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+times = (0:0.05:10)'; speeds = hypot(2, 3*times+5);
+drive = struct('Time', times, 'X', 2*times, 'Y', 1.5*times.^2 + 5*times, 'Yaw', atan2(3*times+5, 2), ...
+    'Value', speeds/0.44704, 'SteeringAngle', 0.1*sin(times), 'Station', cumtrapz(times, speeds));
+carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31);
+% The caller's figure, with its own button and plot that must stay
+callerFigure = figure(figNum);
+set(callerFigure, 'Position', [100 100 760 720]);
+callerButton = uicontrol(callerFigure, 'Style', 'pushbutton', 'String', 'Caller', 'Position', [10 10 80 30]);
+callerAxes = axes(callerFigure, 'Position', [0.1 0.05 0.3 0.15]);
+plot(callerAxes, 1:3, 1:3);
+numberOfFigures = numel(findall(groot, 'Type', 'figure'));
+drawSpace = [0.1 0.35 0.8 0.55];
+plotInfo = fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleSize=carSize, ...
+    Basemap="none", Parent=callerFigure, Position=drawSpace, AxesTag="driveTile");
+
+% Check results: no new figure; the caller's button and plot stay; the two
+% maps and the panel carry the tag and sit inside the space; the space is
+% small (608 x 396 pixels), so the layout is compact: no tick labels on
+% the camera map
+assert(numel(findall(groot, 'Type', 'figure')) == numberOfFigures);
+assert(isgraphics(callerButton) && isgraphics(callerAxes));
+taggedAxes = [findall(callerFigure, 'Type', 'geoaxes', 'Tag', 'driveTile'); findall(callerFigure, 'Type', 'axes', 'Tag', 'driveTile')];
+assert(numel(taggedAxes) == 3);
+% The camera's line (a text box) carries the tag too, for the caller to remove
+assert(isscalar(findall(callerFigure, 'Type', 'textboxshape', 'Tag', 'driveTile')));
+for ith_axes = 1:numel(taggedAxes)
+    axesPlace = get(taggedAxes(ith_axes), 'Position');
+    assert(axesPlace(1) >= drawSpace(1)-0.01 && axesPlace(2) >= drawSpace(2)-0.01 ...
+        && axesPlace(1)+axesPlace(3) <= drawSpace(1)+drawSpace(3)+0.01 ...
+        && axesPlace(2)+axesPlace(4) <= drawSpace(2)+drawSpace(4)+0.01, 'axes %.0f outside the space', ith_axes);
+end
+mapAxesList = findall(callerFigure, 'Type', 'geoaxes');
+mapSpans = zeros(numel(mapAxesList),1);
+for ith_map = 1:numel(mapAxesList)
+    [~, longitudeLimits] = geolimits(mapAxesList(ith_map));
+    mapSpans(ith_map) = diff(longitudeLimits);
+end
+[~, cameraIndex] = min(mapSpans);
+[~, routeIndex] = max(mapSpans);
+assert(all(cellfun(@isempty, mapAxesList(cameraIndex).LatitudeAxis.TickLabels)));
+
+% DrawAtTime: the route map's car marker goes to the drive's place at t = 2 s
+plotInfo.DrawAtTime(2);
+routeCar = findall(mapAxesList(routeIndex), 'Type', 'line', 'Marker', 'o', 'MarkerSize', 13);
+assert(isscalar(routeCar));
+assert(max(abs([routeCar.LatitudeData routeCar.LongitudeData] - plotInfo.DriveLatLon(times==2,:))) < 1E-9);
+% A time past the end shows the end
+plotInfo.DrawAtTime(99);
+assert(max(abs([routeCar.LatitudeData routeCar.LongitudeData] - plotInfo.DriveLatLon(end,:))) < 1E-9);
+% Once the figure is closed, DrawAtTime does nothing (no error)
+close(figNum);
+plotInfo.DrawAtTime(3);
+
+% Compact=false: the full layout even in the small space
+callerFigure = figure(figNum);
+set(callerFigure, 'Position', [100 100 760 720]);
+fcn_plotRoad_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleSize=carSize, ...
+    Basemap="none", Parent=callerFigure, Position=drawSpace, Compact=false);
+mapAxesList = findall(callerFigure, 'Type', 'geoaxes');
+for ith_map = 1:numel(mapAxesList)
+    [~, longitudeLimits] = geolimits(mapAxesList(ith_map));
+    mapSpans(ith_map) = diff(longitudeLimits);
+end
+[~, cameraIndex] = min(mapSpans);
+assert(~all(cellfun(@isempty, mapAxesList(cameraIndex).LatitudeAxis.TickLabels)));
+close(figNum);
+
 %% Test case: each bad input gives its own error ID
 
 figNum = 20004;
@@ -333,6 +414,10 @@ badCases = {
     {goodDrive, [40.79 -77.86], 'TrailPixels', Inf},        'plotRoad:plotDriveOnMap:badPixels';       % only FramePixels may be Inf
     {goodDrive, [40.79 -77.86], 'FramePixels', [2 3]},      'plotRoad:plotDriveOnMap:badPixels';       % two numbers
     {goodDrive, [40.79 -77.86], 'ShowPlayClock', "yes"},    'plotRoad:plotDriveOnMap:badShowPlayClock';  % not true or false
+    {goodDrive, [40.79 -77.86], 'Parent', -3},              'plotRoad:plotDriveOnMap:badParent';       % not a figure
+    {goodDrive, [40.79 -77.86], 'Position', [0.5 0.5 0.6 0.2]}, 'plotRoad:plotDriveOnMap:badPosition'; % past the figure's edge
+    {goodDrive, [40.79 -77.86], 'Position', [0 0 1]},       'plotRoad:plotDriveOnMap:badPosition';     % three numbers
+    {goodDrive, [40.79 -77.86], 'Compact', "yes"},          'plotRoad:plotDriveOnMap:badCompact';      % not true or false
     };
 for ith_case = 1:size(badCases,1)
     errorID = '';

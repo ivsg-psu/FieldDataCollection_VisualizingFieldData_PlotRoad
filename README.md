@@ -648,8 +648,11 @@ draws a drive on a map: the whole route colored by a value, a camera that follow
       (TitleString=...), (CreditText=...), (GifFile=...), (PngFile=...), ...
       (ShowPanel=...), (ReferenceCurves=...), (DistanceMarkStep=...), ...
       (Animate=...), (PlaySpeed=...), (TrailPixels=...), (FramePixels=...), ...
-      (ShowPlayClock=...), (FigNum=...))
+      (ShowPlayClock=...), (Parent=...), (Position=...), (AxesTag=...), ...
+      (Compact=...), (FigNum=...))
   ```
+
+  `Parent=` and `Position=` draw the drive inside part of another window (a figure as it is: nothing cleared, no `figure()` call), `Compact=` fits it to a small space, and the output `plotInfo.DrawAtTime(t)` moves the vehicle to time `t` without drawing the maps again. Menu demo 8 (`script_demo_plotRoad_driveOnMap`) uses them to replay a drive at the navigator's speed.
 
 <pre align="center">
   <img src="./Images/fcn_plotRoad_plotDriveOnMap_all.png" alt="fcn_plotRoad_plotDriveOnMap picture" width="800" height="500">
@@ -736,6 +739,8 @@ The demo menu and the demos in DemoScripts use these three functions. They come 
 plays a demo as a list of panels in one figure
 
 Each panel is one step of the demo's story (the goal, the setup, each step, the summary); a panel may have several steps of its own, such as the frames of an animation. A shaded strip along the bottom holds the controls: a status line, a progress bar (a click jumps to a step), back and forward one step, Play / Pause, back and forward one panel, slower and faster, and Close; the keyboard does the same. Each panel's drawing function draws its whole scene from scratch, so the reader can step back and forward, and any panel can be shown again. In a hidden run it plays every panel once and returns.
+
+For a smooth animation at every speed, a panel may also give a frame function (`FrameFcn`): while playing, the navigator calls it again and again between one step and the next, with how far its clock has gone through the step, so the animation shows the moment the clock has reached, as fast as it draws (frames by the clock). Menu demo 8 uses it for its replay; its explanation file, `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, describes the method and its measurements.
 
  **FORMAT:**
 

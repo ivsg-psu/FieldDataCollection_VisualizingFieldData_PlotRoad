@@ -68,6 +68,18 @@
 %   %   % IntensityLabel=
 %   % * Fixed: demo 7 no longer leaves the next demo window unpainted;
 %   %   % the Play button no longer turns blank white (W028, B006, B007)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude) -
+% next release, in progress:
+%   % * New: menu demo 8, script_demo_plotRoad_driveOnMap (a drive on a
+%   %   % map in each view, replayed at the navigator's speed; W031)
+%   % * plotDriveOnMap: Parent=, Position=, AxesTag=, Compact= and the
+%   %   % output DrawAtTime (draw inside part of another window, and move
+%   %   % to a time without drawing the maps again)
+%   % * demoPanels: an optional FrameFcn per panel draws frames by the
+%   %   % clock between steps, so an animation is smooth at every speed
+%   % * Data/DriveOnMap_ReberToCreamery.mat: a simulated campus drive
+%   %   % (from VDClass), replayed by demo 8
 
 
 % TO-DO:
@@ -247,6 +259,7 @@ demoList = {
     'script_demo_plotRoad_lanes',           'Lanes from a path: lane edges and the lane polygon', 'about 20 s';
     'script_demo_plotRoad_animation',       'Animating road data: trail, car outline, comet, rings', 'about 40 s';
     'script_demo_plotRoad_testTrackDrive',  'A Test Track drive: map, radio rings, distance color, replay', 'about 40 s';
+    'script_demo_plotRoad_driveOnMap',      'A drive on a map: route, camera on the car, replay at your speed', 'about 30 s';
     };
 
 if flagShowDemoMenu

@@ -248,4 +248,39 @@ Sean, 01:04: "our goal should be to try to finish out cards 1 and 2. Once that's
 - Q075 "A: Yes, then stop": at most two more fix attempts per bug, each tested the same way; then stop and write a new plan.  ← Q075
 - Q076 "A: One, if #2 is ready": one release in the morning with both cards if card #2's evidence satisfies Sean; otherwise card #1 alone.  ← Q076
 Sean, 02:02: "When you are ready to start unattended mode, please state so clearly and wait for Sean to give "go" confirmation."
+
+## D040 · 2026-12-19 between 12:47 and 15:11 ET (answers not timed; recorded 15:11) · Sean Brennan
+Card #1, W031 (menu demo 8, "A drive on a map"):
+- Q077 "A: Synthetic drive": the demo replays the made-up curving drive (speed and steering) from plotDriveOnMap's test, rebuilt in the demo script; no new data file.  ← Q077
+- Q078 "A: View "all"": the replay panel plays the route map, follow camera and speed panel together.  ← Q078
+- Q079 (Parent=/Position=/AxesTag= options and a DrawAtTime output in plotDriveOnMap, or a demo-only scene): Sean asked for a fuller explanation; asked again.
+
+## D041 · 2026-12-19 between 15:24 and 15:28 ET (answers not timed; recorded 15:28) · Sean Brennan
+Card #1, W031. Sean first asked for a test (about 15:11): "Let's try a single test panel for A, to answer this question [...] Based on the results, we may then decide A or B." Claude's scratch spike (Project_PlotRoad\scratch\claudeRun_W031_spikePanel.m) drew View "all" in the navigator's 608 x 296 px panel area: maps built once (1.7 s), each step 0.09 to 0.17 s, labels overlapping and the speed panel 45 px tall; the crowding comes from the area, so B would need the same fixes.
+- Q079 "A: Yes, as drafted": plotDriveOnMap gains Parent=, Position=, AxesTag= and the output plotInfo.DrawAtTime, documented and tested.  ← Q079
+- Q080 "C: Both": demo 8 opens a somewhat larger navigator window, and plotDriveOnMap uses a compact layout (smaller text, fewer axis labels, a taller speed panel) when its drawing area is small.  ← Q080
 Affects: W021 (release), W028 (card #2, T007, B006, B007).
+
+## D042 · 2026-12-19 between 22:56 and 23:11 ET (answers not timed; recorded 23:11) · Sean Brennan
+Card #1, W031, after T008 (Sean, 22:54: the synthetic drive goes "through" buildings, "very (very) unrealistic"; 0.25x "jumping from position to position more slowly ... a 2 out of 10"; 4x "an 8 or 9").
+- Q081 "B: Ask VDClass": demo 8's saved drive (Reber Building to the Berkey Creamery, on roads, saved in advance, not queried live) comes from VDClass's session as a .mat of its dt7dof drive, by a change request (W033). Supersedes Q077 A (D040).  ← Q081
+- Q082, Sean's words: "Let's try A, and then evaluate this before trying C. The main point of trying C is to establish a method that can be used by others. Our goal is not to get the demo, specifically, working well. The goal is to demonstrate a process that would work well for others, generally." So: the navigator draws frames by the clock within a step (A), built as a general method other demos and repos can use; Sean evaluates it before any draw-time work (C).  ← Q082
+Affects: W031, W033, T008.
+
+## D043 · 2026-12-19 23:16 to 2026-12-20 00:43 ET (answers not timed; recorded 00:43) · Sean Brennan
+Card #1, W031. VDClass answered REQ_PlotRoad_W033 (Done, 23:14): the Reber Building to Berkey Creamery drive, 59.3 s at 0.05 s, from VDClass commit af1d5b3; top speed 91.4 mph (the fastest the tires allow; posted limit 15 mph).
+- Q083 "B: Use 91 mph drive": demo 8 replays the file as sent; the narration says it is a simulation of the fastest the tires allow against a 15 mph limit, and the speed panel shows the limit.  ← Q083
+- Q084 "A: Yes, copy it": the file is copied into PlotRoad's Data/ (committed, 85 kB) as Data/DriveOnMap_ReberToCreamery.mat, listed in Data/README_DATA.md with its source and the OpenStreetMap ODbL credit (a copy between repos, approved by the repo owner).  ← Q084
+Affects: W031, W033.
+
+## D044 · 2026-12-20 between 01:48 and 01:51 ET (answer not timed; recorded 01:51) · Sean Brennan
+Card #1, W031, after T008b passed (01:47, "T008b pass overall").
+- Q086 "B" (send Templates the FrameFcn request after the merge), Sean's words: "let's see if and how we can speed up the animation. It may be that we find something that is helpful for kit to copy as standard practice. Sending a change request now could require us sending another change soon later, for basically the same features and issues." So the Templates request waits until the draw-time question is settled, and then carries both.  ← Q086
+- Q085 not answered: Sean asked for an effort estimate and a short test first ("is this a 10+ hour run?"); asked again as Q087 with Claude's estimate (3 to 6 h, a guess from the code, with a 30-minute profile first).
+- Q087 "A: Profile now, decide": Claude profiles DrawAtTime now (hidden) and reports where the time goes, with a fix and estimate per part; Sean then decides go or stop.  ← Q087
+Affects: W031.
+
+## D045 · 2026-12-20 between 02:18 and 02:31 ET (answer not timed; recorded 02:31) · Sean Brennan
+After the profile (PlotRoad's drawing about 5 ms a frame; MATLAB's graphics about 90 ms; fresh tiles cause the jumps):
+- Q088 "B": preload the camera's tiles along the route (about 1.5 to 2 h), then try trimming MATLAB's per-frame layout work (uncertain, 2 to 4 h more), on a new branch after card #1's merge. New card W034.  ← Q088
+Affects: W031, W034.

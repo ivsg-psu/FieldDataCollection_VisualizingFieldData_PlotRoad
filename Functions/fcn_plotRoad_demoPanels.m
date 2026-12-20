@@ -98,6 +98,25 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %                    (measured, hidden), so an animation's frames are
 %                    best drawn without one (label things in the plot,
 %                    and give the legend in a still panel before it).
+%         FrameFcn - (optional field) frames by the clock, for a smooth
+%                    animation at every speed. A function handle, called
+%                    as
+%                       frameLines = FrameFcn(axesHandle, stepIndex, fraction)
+%                    only while playing, again and again between one
+%                    step and the next, as fast as it draws. fraction
+%                    (above 0, below 1) is how far the clock has gone
+%                    through the step's Seconds at the playing speed, so
+%                    an animation shows the moment between step k and
+%                    step k+1 that the clock has reached (for a replay:
+%                    time(k) + fraction*(time(k+1)-time(k))). The step's
+%                    own picture (fraction 0) is still drawn by DrawFcn,
+%                    which is all a paused or stepped reader sees. It
+%                    must only move what moves (the axes are not cleared
+%                    between frames): use panel tiles. It returns {} or
+%                    new narration lines for the moment shown. Without
+%                    it, a step is one still picture shown for Seconds,
+%                    so a slow speed shows the same jumps, only longer
+%                    apart (PlotRoad T008, Sean's Q082 A).
 %
 %     (OPTIONAL INPUTS, given as Name=Value pairs)
 %
@@ -269,6 +288,12 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %   % half a second after demo 7 had run (PlotRoad bug B006: reproduced
 %   % by Claude's on-screen runs 2026-12-19, and gone in a run where the
 %   % picture was never changed; Sean's Q075 A)
+% - An optional FrameFcn field per panel: while playing, the loop draws
+%   % frames by the clock between one step and the next, as fast as they
+%   % draw, so an animation is smooth at every speed. Before, a step was
+%   % one still picture, and 0.25x showed the same jumps four times as
+%   % far apart (PlotRoad T008, Sean, 2026-12-19 22:54: "a 2 out of 10";
+%   % Q082 A, D042). The state counts the frames drawn (FrameCount).
 
 % TO-DO:
 %
@@ -364,6 +389,9 @@ if 0==flag_max_speed
                     error('plotRoad:demoPanels:badPanels','panels(%.0f).Marks must be step numbers from 1 to %.0f (its Nsteps).', ith_panel, thisPanel.Nsteps);
                 end
             end
+            if isfield(thisPanel,'FrameFcn') && ~isempty(thisPanel.FrameFcn) && ~isa(thisPanel.FrameFcn,'function_handle')
+                error('plotRoad:demoPanels:badPanels','panels(%.0f).FrameFcn must be a function handle, or empty.', ith_panel);
+            end
         end
 
         % Check the options
@@ -452,6 +480,7 @@ if isequal(options.PlaySpeed, 1) && isappdata(groot, 'demoPanelsSessionSpeed')
     state.PlaySpeed = getappdata(groot, 'demoPanelsSessionSpeed');
 end
 state.ChangeCount = 0; % goes up whenever a button moves the reader
+state.FrameCount = 0;  % frames drawn by panels' FrameFcn (frames by the clock), for tests
 state.RenderedAt = []; % when the step shown was drawn (tic), set by fcn_INTERNAL_render
 state.RenderedPanel = 0; % the panel drawn last: its 'demoPanels_panelTile' axes are kept while it stays
 % Drawing is done in one place at a time (PlotRoad card #2, B006 and
@@ -491,11 +520,18 @@ while ishghandle(demoFigure)
         % fast animation keeps its pace (Seconds is then the time from
         % one frame to the next, as long as drawing takes less)
         countBefore = state.ChangeCount;
-        secondsLeft = fcn_INTERNAL_secondsOf(state.Panels(state.Panel), state.Step)/state.PlaySpeed;
-        if isfield(state, 'RenderedAt') && ~isempty(state.RenderedAt)
-            secondsLeft = secondsLeft - toc(state.RenderedAt);
+        thisPanel = state.Panels(state.Panel);
+        if isfield(thisPanel, 'FrameFcn') && ~isempty(thisPanel.FrameFcn)
+            % Frames by the clock: draw the moments between this step and
+            % the next until the step's time is up (Q082 A)
+            fcn_INTERNAL_playFrames(demoFigure, countBefore);
+        else
+            secondsLeft = fcn_INTERNAL_secondsOf(thisPanel, state.Step)/state.PlaySpeed;
+            if isfield(state, 'RenderedAt') && ~isempty(state.RenderedAt)
+                secondsLeft = secondsLeft - toc(state.RenderedAt);
+            end
+            fcn_INTERNAL_waitOrWake(demoFigure, secondsLeft);
         end
-        fcn_INTERNAL_waitOrWake(demoFigure, secondsLeft);
         if ~ishghandle(demoFigure)
             break
         end
@@ -974,6 +1010,59 @@ if secondsToWait <= 0
     pause(0);   % still let waiting callbacks run, as pause(0) did before
 end
 end % Ends fcn_INTERNAL_waitOrWake
+
+%% fcn_INTERNAL_playFrames
+function fcn_INTERNAL_playFrames(demoFigure, countBefore)
+% Frames by the clock (PlotRoad T008, Q082 A): while the step shown is
+% playing, calls the panel's FrameFcn again and again with how far the
+% clock has gone through the step (fraction, above 0 and below 1), so the
+% animation moves smoothly between one step and the next at any speed.
+% The fraction grows by the time each frame took times the speed, read
+% again every frame, so a speed change takes effect at once. Stops when
+% the step's time is up, the figure is closed, a button asks for a
+% redraw, or playing stops. Frames come at most 60 per second; each one
+% also lets waiting button presses run (drawnow).
+maxFramesPerSecond = 60;
+state = getappdata(demoFigure, 'demoPanelsState');
+thisPanel = state.Panels(state.Panel);
+stepIndex = state.Step;
+stepSeconds = fcn_INTERNAL_secondsOf(thisPanel, stepIndex);
+if stepSeconds <= 0
+    pause(0);   % no time to fill: let waiting callbacks run, then move on
+    return
+end
+% The drawing of the step itself already used part of its time
+if isfield(state, 'RenderedAt') && ~isempty(state.RenderedAt)
+    fraction = toc(state.RenderedAt)*state.PlaySpeed/stepSeconds;
+else
+    fraction = 0;
+end
+frameClock = tic;
+while fraction < 1
+    % Draw the moment the clock has reached
+    frameLines = thisPanel.FrameFcn(state.Axes, stepIndex, fraction);
+    if ~isempty(frameLines)
+        set(findall(demoFigure, 'Tag', 'demoPanels_narration'), 'String', [thisPanel.Lines(:); frameLines(:)]);
+    end
+    drawnow;   % shows the frame and runs any button press waiting
+    if ~ishghandle(demoFigure)
+        return
+    end
+    state = getappdata(demoFigure, 'demoPanelsState');
+    state.FrameCount = state.FrameCount + 1;
+    setappdata(demoFigure, 'demoPanelsState', state);
+    if state.NeedsRender || ~state.IsPlaying || state.ChangeCount~=countBefore
+        return
+    end
+    % Not faster than maxFramesPerSecond: a quick frame waits the rest
+    secondsUsed = toc(frameClock);
+    if secondsUsed < 1/maxFramesPerSecond
+        pause(1/maxFramesPerSecond - secondsUsed);
+    end
+    fraction = fraction + toc(frameClock)*state.PlaySpeed/stepSeconds;
+    frameClock = tic;
+end
+end % Ends fcn_INTERNAL_playFrames
 
 %% fcn_INTERNAL_keyPressed
 function fcn_INTERNAL_keyPressed(demoFigure, keyEvent)
