@@ -38,6 +38,9 @@
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - BUG case 90002: Play / Pause swaps two stacked buttons; no button's
 %   % picture changes (bug B006, Sean's Q075 A)
+% - TEST 20017: frames by the clock (a panel's FrameFcn) fill each step
+%   % while playing, with growing fractions; none while paused or when a
+%   % step's time is used up (PlotRoad T008, Sean's Q082 A)
 
 % TO-DO:
 %
@@ -686,6 +689,66 @@ assert(isscalar(findall(demoFigure,'Type','geoaxes','Tag','demoPanels_panelTile'
 % Make sure plot opened up
 assert(~isempty(findobj(demoFigure,'Type','axes')));
 
+%% TEST case: Frames by the clock fill each step of a panel with a FrameFcn
+% PlotRoad T008 (Sean, 2026-12-19 22:54): at 0.25x a replay "jumping from
+% position to position more slowly ... a 2 out of 10", because a step was
+% one still picture. With FrameFcn, the loop draws frames between one
+% step and the next, with the fraction of the step the clock has reached
+% (Q082 A).
+figNum = 20017;
+titleString = sprintf('TEST case: Frames by the clock fill each step of a panel with a FrameFcn');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+drawCounter = containers.Map('KeyType','char','ValueType','double');
+frameLog = containers.Map('KeyType','char','ValueType','any');
+frameLog('frames') = zeros(0,2);   % one row per frame: [stepIndex fraction]
+panels = fcn_INTERNAL_threePanels(drawCounter);
+panels(2).Seconds = 0.3;
+panels(2).FrameFcn = @(axesHandle, stepIndex, fraction) fcn_INTERNAL_recordFrame(frameLog, stepIndex, fraction);
+% Played at 1x from panel 2 (4 steps of 0.3 s), then panel 3 (no FrameFcn)
+demoFigure = fcn_plotRoad_demoPanels(panels, StartPanel=2, PlaySpeed=1, WaitAtEnd=false, FigNum=figNum);
+frames = frameLog('frames');
+state = getappdata(demoFigure, 'demoPanelsState');
+assert(state.FrameCount==size(frames,1), 'FrameCount does not match the frames drawn');
+fprintf(1,'   frames per step of panel 2: %s\n', mat2str(arrayfun(@(k) sum(frames(:,1)==k), 1:4)));
+for ith_step = 1:4
+    stepFractions = frames(frames(:,1)==ith_step, 2);
+    % Several frames in each 0.3 s step (hidden frames draw quickly). Not
+    % checked for step 1: the first drawing of a new figure may take the
+    % whole step's time, and drawing time counts toward the step
+    if ith_step>1
+        assert(numel(stepFractions)>=3, 'step %.0f had only %.0f frames', ith_step, numel(stepFractions));
+    end
+    % Fractions between 0 and 1, and growing with the clock
+    assert(all(stepFractions>0 & stepFractions<1), 'a fraction was outside 0 to 1');
+    assert(all(diff(stepFractions)>0), 'the fractions did not grow with the clock');
+end
+% Panel 3 has no FrameFcn: no frames logged for any step past panel 2's 4
+assert(all(frames(:,1)<=4));
+% Each step's own drawing (DrawFcn) still happens once per step
+assert(4==drawCounter('2'));
+% A paused reader stepping gets DrawFcn only, no frames
+fcn_INTERNAL_press(demoFigure, 'demoPanels_previousPanel');
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+assert(size(frameLog('frames'),1)==size(frames,1), 'stepping while paused drew frames');
+% At a very high speed the step's time is used up by its drawing: no frames
+frameLog('frames') = zeros(0,2);
+demoFigure = fcn_plotRoad_demoPanels(panels, StartPanel=2, PlaySpeed=1000, WaitAtEnd=false, FigNum=figNum);
+state = getappdata(demoFigure, 'demoPanelsState');
+assert(0==state.FrameCount && isempty(frameLog('frames')));
+% A FrameFcn that is not a function handle is an error
+flag_errored = false;
+try
+    fcn_plotRoad_demoPanels(fcn_INTERNAL_setField(panels,2,'FrameFcn','draw'), AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+catch ME
+    flag_errored = true;
+    assert(strcmp(ME.identifier, 'plotRoad:demoPanels:badPanels'));
+end
+assert(flag_errored);
+
+% Make sure plot opened up
+assert(~isempty(findobj(demoFigure,'Type','axes')));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -996,6 +1059,15 @@ if flagLegend
 end
 stepLines = {};
 end % Ends fcn_INTERNAL_drawWithLegend
+
+%% fcn_INTERNAL_recordFrame
+function frameLines = fcn_INTERNAL_recordFrame(frameLog, stepIndex, fraction)
+% A FrameFcn for the tests: adds [stepIndex fraction] to frameLog (a
+% containers.Map, a handle, so the caller sees the rows) and says what it
+% drew
+frameLog('frames') = [frameLog('frames'); stepIndex fraction]; %#ok<NASGU>
+frameLines = {sprintf('frame: step %.0f, fraction %.2f', stepIndex, fraction)};
+end % Ends fcn_INTERNAL_recordFrame
 
 %% fcn_INTERNAL_press
 function fcn_INTERNAL_press(demoFigure, buttonTag)

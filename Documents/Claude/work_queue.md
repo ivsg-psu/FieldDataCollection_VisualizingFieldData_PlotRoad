@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q081 · S001 · W033 · D042 · T009 · B009 · L009 · R001
+Next IDs: Q085 · S001 · W034 · D044 · T009 · B009 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -21,7 +21,8 @@ Next IDs: Q081 · S001 · W033 · D042 · T009 · B009 · L009 · R001
 
 ### #1 The demo menu has a drive-on-a-map replay whose speed is set by the navigator's speed button
 *Sean, 2026-12-18 23:40: "because the speed parameter is exposed, it would be possible for a user to select this in, for example, a replay speed setting on one of the demo menus. I'm wondering if we could try this up with one of the demo menu options for script_demo_plotRoad?" Q069 A, Q070 A (D038). Sean, 2026-12-19 01:04: ranked after card #2; "Sean considers number 6 the new work"; started only after cards #1 and #2 are finished and merged, in a fresh session.*
-- **Status:** Review (built 2026-12-19 15:52; T008 and the merge wait on Sean)
+- **Status:** Review (reworked 2026-12-20 00:57 after T008; T008b and the merge wait on Sean)
+- **Fixes after T008 (D042, D043), done 2026-12-20 00:57:** (1) frames by the clock: fcn_plotRoad_demoPanels' optional FrameFcn (TEST 20017; test script passed 33.1 s); demo 8 uses 1 s steps and the drive resampled to 0.02 s; hidden: 10.9 frames/s at 0.25x, 9.5 at 1x, 6.3 (+3 steps) at 4x, against 1, 4 and about 8 pictures/s before; the method written up in the demo's explanation file (Q082 A). (2) the saved campus drive from VDClass (W033 closed: REQ_PlotRoad_W033 Done 23:14, receipt seen), copied to Data/DriveOnMap_ReberToCreamery.mat (Q083 B, Q084 A). Next after T008b: Sean decides on the draw-time work (Q082's C); a request to Templates for FrameFcn waits on that evaluation. Seen in the new picture: the "Berkey Creamery" label is cut at the route map's right edge (plotDriveOnMap's label placement; for T008b).
 - **Goal:** G2
 - **What:** menu demo 8, "A drive on a map": a DemoScripts script and its explanation file; its replay panel steps through moments of the drive, played by the navigator, so the navigator's speed button (0.25x to 4x) sets the replay speed.
 - **Why:** shows the drive-on-a-map functions in the menu, with a speed a student can change while it plays.
@@ -102,7 +103,8 @@ Next IDs: Q081 · S001 · W033 · D042 · T009 · B009 · L009 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- T008 (card #1, W031) OPEN since 2026-12-19 15:52: menu demo 8 on screen: each view's look, the replay's pace at 0.25x, 1x and 4x, the window's size and place. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
+- T008b (card #1, W031) OPEN since 2026-12-20 00:57: the reworked demo 8 on screen: the campus drive, and the replay's smoothness and pace at 0.25x, 1x and 4x on Sean's 0 to 10 scale. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
+- T008 (card #1, W031) answered 2026-12-19 22:54, two fixes needed (fixed 2026-12-20, retest T008b): menu demo 8 on screen. Sean: route "quite absurd as the vehicle is driving 'through' buildings ... Can we fix a route - saved in advance, not queried live - actually has the vehicle move on roads?" (the original example: the engineers' building to a nearby ice-cream shop). Panels 1 to 3: "Yes, all clear". 1.0x: "more like jumping from image to image on the map view ... a 6" (of 10). 0.25x: "jumping from position to position more slowly ... probably a 2 out of 10. Looks really bad." 4x: "looks surprisingly good ... an 8 or 9". Window 1100 x 900: "Works perfectly." Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 - T006 (card #1, W021) passed 2026-12-19 00:13: steps 1, 2, 3, 5, 6 passed; step 4 was tuned (TrailPixels, FramePixels, ShowPlayClock; defaults FramePixels Inf, PlaySpeed 1, D037) and passed at real time ("quite realistic - very smooth"). Record: `Documents/Documentation_PlotRoad_DriveOnMap.md`, "Tests for the user".
 - T007 (W028) CLOSED 2026-12-19 10:46: Sean read the evidence and merged (pull request #16). Was replaced 2026-12-19 by Claude's on-screen runs (Q074 A: Sean reviews the evidence in `C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\card2_onScreen_REVIEW.md` instead of rerunning). Kept for reference, if Sean wants to look himself, on branch `claude/2026-12-19-card2-onscreen`, from the repo root: `close all; clear functions; clc; script_demo_plotRoad`. (A) Run demo 7 to its end and close it: MATLAB stays responsive (B007). (B) In demo 4, click Play/Pause about 10 times on panel 1 and 10 times on panel 4, by mouse and by space bar: the button never turns blank white (B006). (C) While demo 7's replay plays, click the next-step and back buttons quickly: each click shows at once, with no freeze.
 - T003 (the three README pictures: the rings GIF, the two head-and-tail pictures) passed 2026-12-17 07:01 (Sean: "T003 is pass. All are clear").

@@ -740,6 +740,8 @@ plays a demo as a list of panels in one figure
 
 Each panel is one step of the demo's story (the goal, the setup, each step, the summary); a panel may have several steps of its own, such as the frames of an animation. A shaded strip along the bottom holds the controls: a status line, a progress bar (a click jumps to a step), back and forward one step, Play / Pause, back and forward one panel, slower and faster, and Close; the keyboard does the same. Each panel's drawing function draws its whole scene from scratch, so the reader can step back and forward, and any panel can be shown again. In a hidden run it plays every panel once and returns.
 
+For a smooth animation at every speed, a panel may also give a frame function (`FrameFcn`): while playing, the navigator calls it again and again between one step and the next, with how far its clock has gone through the step, so the animation shows the moment the clock has reached, as fast as it draws (frames by the clock). Menu demo 8 uses it for its replay; its explanation file, `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, describes the method and its measurements.
+
  **FORMAT:**
 
   ```Matlab

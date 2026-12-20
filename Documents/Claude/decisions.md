@@ -260,3 +260,15 @@ Card #1, W031. Sean first asked for a test (about 15:11): "Let's try a single te
 - Q079 "A: Yes, as drafted": plotDriveOnMap gains Parent=, Position=, AxesTag= and the output plotInfo.DrawAtTime, documented and tested.  ← Q079
 - Q080 "C: Both": demo 8 opens a somewhat larger navigator window, and plotDriveOnMap uses a compact layout (smaller text, fewer axis labels, a taller speed panel) when its drawing area is small.  ← Q080
 Affects: W021 (release), W028 (card #2, T007, B006, B007).
+
+## D042 · 2026-12-19 between 22:56 and 23:11 ET (answers not timed; recorded 23:11) · Sean Brennan
+Card #1, W031, after T008 (Sean, 22:54: the synthetic drive goes "through" buildings, "very (very) unrealistic"; 0.25x "jumping from position to position more slowly ... a 2 out of 10"; 4x "an 8 or 9").
+- Q081 "B: Ask VDClass": demo 8's saved drive (Reber Building to the Berkey Creamery, on roads, saved in advance, not queried live) comes from VDClass's session as a .mat of its dt7dof drive, by a change request (W033). Supersedes Q077 A (D040).  ← Q081
+- Q082, Sean's words: "Let's try A, and then evaluate this before trying C. The main point of trying C is to establish a method that can be used by others. Our goal is not to get the demo, specifically, working well. The goal is to demonstrate a process that would work well for others, generally." So: the navigator draws frames by the clock within a step (A), built as a general method other demos and repos can use; Sean evaluates it before any draw-time work (C).  ← Q082
+Affects: W031, W033, T008.
+
+## D043 · 2026-12-19 23:16 to 2026-12-20 00:43 ET (answers not timed; recorded 00:43) · Sean Brennan
+Card #1, W031. VDClass answered REQ_PlotRoad_W033 (Done, 23:14): the Reber Building to Berkey Creamery drive, 59.3 s at 0.05 s, from VDClass commit af1d5b3; top speed 91.4 mph (the fastest the tires allow; posted limit 15 mph).
+- Q083 "B: Use 91 mph drive": demo 8 replays the file as sent; the narration says it is a simulation of the fastest the tires allow against a 15 mph limit, and the speed panel shows the limit.  ← Q083
+- Q084 "A: Yes, copy it": the file is copied into PlotRoad's Data/ (committed, 85 kB) as Data/DriveOnMap_ReberToCreamery.mat, listed in Data/README_DATA.md with its source and the OpenStreetMap ODbL credit (a copy between repos, approved by the repo owner).  ← Q084
+Affects: W031, W033.

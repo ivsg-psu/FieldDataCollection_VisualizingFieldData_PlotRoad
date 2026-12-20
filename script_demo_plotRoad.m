@@ -76,6 +76,10 @@
 %   % * plotDriveOnMap: Parent=, Position=, AxesTag=, Compact= and the
 %   %   % output DrawAtTime (draw inside part of another window, and move
 %   %   % to a time without drawing the maps again)
+%   % * demoPanels: an optional FrameFcn per panel draws frames by the
+%   %   % clock between steps, so an animation is smooth at every speed
+%   % * Data/DriveOnMap_ReberToCreamery.mat: a simulated campus drive
+%   %   % (from VDClass), replayed by demo 8
 
 
 % TO-DO:

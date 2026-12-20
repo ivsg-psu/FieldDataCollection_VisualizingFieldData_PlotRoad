@@ -1,11 +1,17 @@
 %% script_demo_plotRoad_driveOnMap
-% Demo: a drive on a map. One 10 s drive (made up, so every value is
-% known: a car speeding up through a curve, steering a little) is drawn
-% with fcn_plotRoad_plotDriveOnMap in each of its views: the whole route
-% colored by speed, the route with speed against distance under it, a
-% camera that follows the car drawn to scale, and all three together. The
-% last is replayed in time, and the navigator's speed buttons (0.25x to
-% 4x) set how fast: at 1.0x the replay runs in real time.
+% Demo: a drive on a map. A simulated drive on Penn State's campus roads,
+% from the Reber Building (where the team's engineers work) to the Berkey
+% Creamery (ice cream), saved in Data/DriveOnMap_ReberToCreamery.mat, is
+% drawn with fcn_plotRoad_plotDriveOnMap in each of its views: the whole
+% route colored by speed, the route with speed against distance under it,
+% a camera that follows the car drawn to scale, and all three together.
+% The last is replayed in time, and the navigator's speed buttons (0.25x
+% to 4x) set how fast: at 1.0x the replay runs in real time. Between one
+% replay step and the next, the navigator draws frames by the clock
+% (the panel's FrameFcn), so the car moves smoothly at every speed. The
+% drive is VDClass's 7-degree-of-freedom model driving as fast as its
+% tires allow (91 mph at the top), a simulation only: the posted limit is
+% 15 mph, and the speed panel shows it.
 %
 % How to run: first run script_demo_plotRoad from the repo root (it puts
 % this repo's folders on the path), then either choose this demo from its
@@ -23,7 +29,8 @@
 % speed. Each panel draws into the navigator's own figure, in the space
 % between the text and the buttons, through plotDriveOnMap's Parent= and
 % Position= options; the replay builds its maps once and then moves the
-% car with plotInfo.DrawAtTime(t) at each step. The figure opens larger
+% car with plotInfo.DrawAtTime(t) at each step and each frame between
+% steps. The figure opens larger
 % than the other demos' (Sean's Q080 C), so the three views have room. It
 % prints nothing to the Command Window. It ends when the reader presses
 % Close (or q, or Escape) or closes the figure. Each panel is explained in
@@ -44,6 +51,12 @@
 %   % (Q077 A); the replay shows all three views (Q078 A); plotDriveOnMap
 %   % draws into the navigator's figure (Q079 A) in a larger window with
 %   % its compact layout (Q080 C)
+% - After Sean's on-screen test T008 (2026-12-19 22:54): the drive is now
+%   % VDClass's simulated drive on campus roads, Reber Building to the
+%   % Berkey Creamery, saved in Data/ (Sean: the made-up drive went
+%   % "through" buildings; Q081 B, Q083 B, Q084 A); the replay draws
+%   % frames by the clock between its steps (the navigator's FrameFcn), so
+%   % it is smooth at every speed (Sean: 0.25x was "a 2 out of 10"; Q082 A)
 
 % TO-DO:
 %
@@ -53,13 +66,21 @@
 
 %% Settings for this demo
 secondsPerStep = 4;        % how long each still panel shows while playing
-replayStep = 0.25;         % the replay: seconds of the drive per step; shown for the same time at 1.0x (real time)
+replayStep = 1;            % the replay: seconds of the drive per step; shown for the same time at 1.0x (real time).
+                           % Long steps, because a step's full drawing (about 0.18 s, measured hidden) costs more
+                           % than a frame between steps (about 0.12 s): at 4x a 1 s step still leaves room for frames
+
+resampleStep = 0.02;       % s: the drive resampled this finely, so each frame between steps shows a new moment
 windowSize = [1100 900];   % the demo's window, pixels (smaller if the screen is)
+driveFile = fullfile('Data', 'DriveOnMap_ReberToCreamery.mat');   % from the repo root
 
 %% Check that this repo is set up
 % Demo scripts use the repo's functions, so the path must be set first.
 if ~exist('fcn_plotRoad_plotDriveOnMap','file') || ~exist('fcn_plotRoad_demoPanels','file') || ~exist('fcn_GPS_enu2lla','file')
     error('Run script_demo_plotRoad first, from the repo root: it puts this repo''s folders and libraries on the path.');
+end
+if ~isfile(driveFile)
+    error('The saved drive %s was not found: run this demo from the repo root.', driveFile);
 end
 
 %% The goal, and the panel to start at
@@ -81,41 +102,63 @@ else
 end
 
 %% The work: the drive, and everything the panels show
-% A made-up 10 s drive near the Reber Building at Penn State, in meters
-% East (X) and North (Y) of a reference point: the car heads north-east,
-% speeding up from about 12 to 78 mph through a gentle curve
-times = (0:0.05:10)';                               % s
-speeds = hypot(2, 3*times+5);                       % m/s
-drive = struct('Time', times, 'X', 2*times, 'Y', 1.5*times.^2 + 5*times, ...
-    'Yaw', atan2(3*times+5, 2), ...                 % rad, the way the nose points
-    'Value', speeds/0.44704, ...                    % mph, the color
-    'SteeringAngle', 0.1*sin(times), ...            % rad, the front wheels
-    'Station', cumtrapz(times, speeds));            % m, distance along the route
-referenceLLA = [40.793427 -77.864420];              % the point X = 0, Y = 0
-% The car's sizes (m): center of gravity to front axle A and rear axle B,
-% track width, tire radius (a 2013 Toyota Prius, roughly)
-carSize = struct('A', 1.07, 'B', 1.63, 'TrackWidth', 1.53, 'TireRadius', 0.31);
-% Curves behind the speed on the panel: a plan, and a limit
-speedLimit = 50;                                    % mph
-referenceCurves = struct('Name', {'speed plan', 'speed limit'}, ...
-    'X', {[0 drive.Station(end)], []}, 'Y', {[10 70], speedLimit}, 'Style', {'-', '--'});
+% The saved drive (Data/README_DATA.md says where it came from): a
+% simulated 2013 Toyota Prius on campus roads from the Reber Building to
+% the Berkey Creamery, every 0.05 s, in meters East (X) and North (Y) of
+% referenceLLA. VDClass's dt7dof model drove it as fast as the tires allow
+% (a simulation only; the posted limit is 15 mph). It holds drive,
+% referenceLLA, routeLatLon (the road route from OpenStreetMap), places,
+% speedLimitMph and speedPlanMph ([station mph] rows), vehicleParameters
+% and source.
+saved = load(driveFile);
+referenceLLA = saved.referenceLLA;
+% Resampled finely, so that each frame drawn between the replay's steps
+% (frames by the clock) shows a new moment, even at 0.25x: a frame then
+% moves the drive on only about 0.03 s, less than the saved 0.05 s. The
+% yaw is unwrapped first, so no turn is averaged across -pi and pi.
+times = (saved.drive.Time(1):resampleStep:saved.drive.Time(end))';
+drive.Time = times;
+drive.X = interp1(saved.drive.Time, saved.drive.X, times);
+drive.Y = interp1(saved.drive.Time, saved.drive.Y, times);
+drive.Yaw = interp1(saved.drive.Time, unwrap(saved.drive.Yaw), times);
+drive.Value = interp1(saved.drive.Time, saved.drive.Value, times);                 % mph, the color
+drive.SteeringAngle = interp1(saved.drive.Time, saved.drive.SteeringAngle, times); % rad, the front wheels
+drive.Station = interp1(saved.drive.Time, saved.drive.Station, times);             % m along the route
+% The car's sizes (m), from the saved vehicle's parameters: center of
+% gravity to front axle A and rear axle B, track width, tire radius (from
+% its P195/65R15 tires: half of 15 inches plus 65% of 195 mm)
+vehicle = saved.vehicleParameters;
+carSize = struct('A', vehicle.DistancesWheelbase - vehicle.DistancesCGFromRearAxle, ...
+    'B', vehicle.DistancesCGFromRearAxle, 'TrackWidth', vehicle.DistancesFrontTrack, ...
+    'TireRadius', (15*0.0254/2 + 0.65*0.195), ...
+    'FrontOverhang', vehicle.DistancesFrontOverhang, 'RearOverhang', vehicle.DistancesRearOverhang, ...
+    'BodyWidth', vehicle.DistancesWidth);
+% Curves behind the speed on the panel: the model's plan, and the posted limit
+speedLimit = max(saved.speedLimitMph(:,2));         % mph (15 everywhere on this route)
+referenceCurves = struct('Name', {'planned (fastest the tires allow)', 'posted limit'}, ...
+    'X', {saved.speedPlanMph(:,1), saved.speedLimitMph(:,1)}, ...
+    'Y', {saved.speedPlanMph(:,2), saved.speedLimitMph(:,2)}, 'Style', {'-', '--'});
+creditText = ['Map data ' char(169) ' OpenStreetMap contributors (ODbL)'];
 
 % The options each panel passes to plotDriveOnMap
-commonOptions = {'VehicleSize', carSize, 'ValueLabel', "Speed (mph)", 'SteeringDrawGain', 4};
+commonOptions = {'VehicleSize', carSize, 'ValueLabel', "Speed (mph)", 'SteeringDrawGain', 4, ...
+    'RouteLatLon', saved.routeLatLon, 'Places', saved.places, 'CreditText', creditText};
 viewOptions = { ...
     {'View', "route"}; ...                                                              % panel 1
-    {'View', "route", 'ShowPanel', true, 'ReferenceCurves', referenceCurves, 'DistanceMarkStep', 50}; ...   % panel 2
+    {'View', "route", 'ShowPanel', true, 'ReferenceCurves', referenceCurves, 'DistanceMarkStep', 200}; ...  % panel 2
     {'View', "follow"}; ...                                                             % panel 3
-    {'View', "all", 'ReferenceCurves', referenceCurves, 'DistanceMarkStep', 50}};       % panels 4 and 5
+    {'View', "all", 'ReferenceCurves', referenceCurves, 'DistanceMarkStep', 200}};      % panels 4 and 5
 
 % The replay's steps: the drive's time at each, replayStep apart
 replayTimes = (times(1):replayStep:times(end))';
 numberOfReplaySteps = numel(replayTimes);
-% A mark on the progress bar: the step where the car first passes the
-% speed limit. A click near it lands there.
-overLimitStep = find(interp1(times, drive.Value, replayTimes) > speedLimit, 1, 'first');
-% The moment of the largest steering, for the follow view's still picture
+% Marks on the progress bar (a click near one lands there): the moment of
+% the most steering, and the top speed
 [~, mostSteeringRow] = max(abs(drive.SteeringAngle));
+[topSpeed, topSpeedRow] = max(drive.Value);
+[~, steeringStep] = min(abs(replayTimes - times(mostSteeringRow)));
+[~, topSpeedStep] = min(abs(replayTimes - times(topSpeedRow)));
+replayMarks = unique([steeringStep topSpeedStep]);
 
 % What the drawing function needs, in one structure
 sceneData.Drive = drive;
@@ -124,29 +167,33 @@ sceneData.CommonOptions = commonOptions;
 sceneData.ViewOptions = viewOptions;
 sceneData.StillTimes = [times(end) times(end) times(mostSteeringRow)];   % panels 1, 2, 3
 sceneData.ReplayTimes = replayTimes;
+sceneData.ReplayStep = replayStep;
 sceneData.SpeedLimit = speedLimit;
 
 %% The panels: one per view
 % Each panel's drawing function builds its view the first time it is
-% shown, and the replay moves it at each step.
+% shown, and the replay moves it at each step; between the replay's
+% steps, its frame function moves the car to the moment the clock has
+% reached (frames by the clock).
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+drawReplayFrame = @(demoAxes, stepIndex, fraction) fcn_INTERNAL_drawFrame(demoAxes, sceneData, stepIndex, fraction);
 panels = [ ...
     fcn_INTERNAL_makePanel({'Panel 1 (goal): draw one drive on a map, in each of fcn_plotRoad_plotDriveOnMap''s views, then replay it at a speed you choose.'; ...
-    'View="route": the whole route on a street map, each position colored by the car''s speed; the orange circle is the car at the end.'}, ...
-    1, secondsPerStep, drawStage(1), []); ...
-    fcn_INTERNAL_makePanel({'Panel 2: ShowPanel=true adds speed against distance under the map, with ReferenceCurves (a speed plan and a 50 mph limit) behind it.'; ...
-    'DistanceMarkStep=50: a mark every 50 m along the route on the map, matched by the panel''s ticks.'}, ...
-    1, secondsPerStep, drawStage(2), []); ...
-    fcn_INTERNAL_makePanel({'Panel 3: View="follow": a camera follows the car, drawn to scale from VehicleSize, over a satellite map.'; ...
+    sprintf('View="route": a simulated drive on campus roads from the Reber Building to the Berkey Creamery (%.0f s), each position colored by speed. Places= names them; RouteLatLon= draws the road route.', times(end))}, ...
+    1, secondsPerStep, drawStage(1), [], []); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 2: ShowPanel=true adds speed against distance under the map. ReferenceCurves= draws the model''s plan (the fastest its tires allow) and the posted %.0f mph limit behind it.', speedLimit); ...
+    sprintf('A simulation only: the model reaches %.0f mph. DistanceMarkStep=200 puts a mark every 200 m along the route, matched by the panel''s ticks.', topSpeed)}, ...
+    1, secondsPerStep, drawStage(2), [], []); ...
+    fcn_INTERNAL_makePanel({'Panel 3: View="follow": a camera follows the car, drawn to scale from VehicleSize (the Prius''s own sizes), over a satellite map.'; ...
     'SteeringDrawGain=4 draws the front wheels at 4 times their angle, so the small steering can be seen. Shown: the moment of the most steering.'}, ...
-    1, secondsPerStep, drawStage(3), []); ...
-    fcn_INTERNAL_makePanel({sprintf('Panel 4: View="all", replayed: each step moves the car %.2f s on with plotInfo.DrawAtTime(t); the maps are made only once.', replayStep); ...
-    'At 1.0x the replay runs in real time; the slower and faster buttons under Play change its speed (0.25x to 4x) while it plays. The blue tick marks where the car passes 50 mph.'}, ...
-    numberOfReplaySteps, replayStep, drawStage(4), overLimitStep); ...
+    1, secondsPerStep, drawStage(3), [], []); ...
+    fcn_INTERNAL_makePanel({sprintf('Panel 4: View="all", replayed. Each step is %.1f s of the drive; between steps the navigator keeps drawing the moment its clock has reached (the panel''s FrameFcn), with plotInfo.DrawAtTime(t). The maps are made only once.', replayStep); ...
+    'At 1.0x the replay runs in real time; the slower and faster buttons under Play change its speed (0.25x to 4x) while it plays. The blue ticks mark the most steering and the top speed.'}, ...
+    numberOfReplaySteps, replayStep, drawStage(4), replayMarks, drawReplayFrame); ...
     fcn_INTERNAL_makePanel({'Panel 5 (summary): one call, fcn_plotRoad_plotDriveOnMap(drive, referenceLLA, View=...), draws a drive as a route, a camera on the car, or both with a speed panel.'; ...
-    'Notice: Parent= and Position= put the drawing inside another window (here, the demo''s), and DrawAtTime replays it step by step.'; ...
+    'Notice: Parent= and Position= put the drawing inside another window (here, the demo''s), and DrawAtTime, called from the navigator''s FrameFcn, replays it smoothly at any speed.'; ...
     ['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
-    1, secondsPerStep, drawStage(5), [])];
+    1, secondsPerStep, drawStage(5), [], [])];
 
 %% The window: larger than the other demos', so the three views have room
 % fcn_plotRoad_demoPanels reuses an open figure with this demo's Tag, so
@@ -176,14 +223,17 @@ fcn_plotRoad_demoPanels(panels, Goal=goalText, FigureTag=figureTag, StartPanel=s
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_makePanel
-function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction, markSteps)
+function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction, markSteps, frameFunction)
 % One panel, with the fields fcn_plotRoad_demoPanels reads. markSteps
-% lists the steps worth jumping to ([] for none).
+% lists the steps worth jumping to ([] for none); frameFunction draws the
+% frames between steps while playing ([] for none: each step is one still
+% picture).
 panel.Lines = lines;
 panel.Nsteps = numSteps;
 panel.Seconds = secondsPerStep;
 panel.DrawFcn = drawFunction;
 panel.Marks = markSteps;
+panel.FrameFcn = frameFunction;
 end % Ends fcn_INTERNAL_makePanel
 
 %% fcn_INTERNAL_drawScene
@@ -196,7 +246,8 @@ function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepInde
 % then only moves the car (plotInfo.DrawAtTime): nothing is made or
 % deleted and no figure() is called, as the navigator needs (card #2).
 % Stages: 1 route, 2 route with the speed panel, 3 follow, 4 all three
-% replayed, 5 all three at the end (the summary).
+% replayed (frames between its steps: fcn_INTERNAL_drawFrame), 5 all
+% three at the end (the summary).
 demoFigure = ancestor(demoAxes, 'figure');
 set(demoAxes, 'Visible', 'off');
 tileTag = 'demoPanels_panelTile';
@@ -245,8 +296,34 @@ built.DrawAtTime(timeShown);
 % The step's narration line: the replay's time and speed
 stepLines = {};
 if stage==4
-    speedNow = interp1(sceneData.Drive.Time, sceneData.Drive.Value, timeShown);
-    stepLines = {sprintf('t = %.2f s of %.0f s: %.0f mph%s', timeShown, sceneData.Drive.Time(end), speedNow, ...
-        repmat(' (over the limit)', 1, speedNow > sceneData.SpeedLimit))};
+    stepLines = fcn_INTERNAL_replayLine(sceneData, timeShown);
 end
 end % Ends fcn_INTERNAL_drawScene
+
+%% fcn_INTERNAL_drawFrame
+function frameLines = fcn_INTERNAL_drawFrame(demoAxes, sceneData, stepIndex, fraction)
+% One frame between the replay's steps (frames by the clock, called by the
+% navigator while it plays): moves the car to the moment the clock has
+% reached, fraction of the way from this step's time to the next, with the
+% DrawAtTime the step's drawing stored. Nothing is made or deleted. If the
+% scene is gone (the panel changed), it draws nothing.
+frameLines = {};
+demoFigure = ancestor(demoAxes, 'figure');
+if ~isappdata(demoFigure, 'driveOnMapScene')
+    return
+end
+built = getappdata(demoFigure, 'driveOnMapScene');
+if built.Stage~=4
+    return
+end
+timeShown = min(sceneData.ReplayTimes(stepIndex) + fraction*sceneData.ReplayStep, sceneData.Drive.Time(end));
+built.DrawAtTime(timeShown);
+frameLines = fcn_INTERNAL_replayLine(sceneData, timeShown);
+end % Ends fcn_INTERNAL_drawFrame
+
+%% fcn_INTERNAL_replayLine
+function lines = fcn_INTERNAL_replayLine(sceneData, timeShown)
+% The replay's narration line: the time, and the speed against the limit
+speedNow = interp1(sceneData.Drive.Time, sceneData.Drive.Value, timeShown);
+lines = {sprintf('t = %.1f s of %.0f s: %.0f mph (posted limit %.0f mph)', timeShown, sceneData.Drive.Time(end), speedNow, sceneData.SpeedLimit)};
+end % Ends fcn_INTERNAL_replayLine
