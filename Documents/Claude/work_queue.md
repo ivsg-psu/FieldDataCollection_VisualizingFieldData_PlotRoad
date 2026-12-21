@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q093 · S001 · W035 · D047 · T009 · B009 · L009 · R001
+Next IDs: Q093 · S001 · W036 · D047 · T010 · B009 · L009 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -17,23 +17,9 @@ Next IDs: Q093 · S001 · W035 · D047 · T009 · B009 · L009 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-20 02:38. Card W031 (demo 8) finished: Sean merged pull request #20 (02:37); its follow-up W034 is now card #1. Earlier, 2026-12-19 10:47: Cards #1 (W021) and #2 (W028) are finished: Sean merged pull requests #16 and #17 and released PlotRoad_v2026_12_19 (10:46; tag on 41b100d, seen by Claude's fetch); moved to Done, the cards below moved up two. Next: a fresh session for card #1, demo 8 (Sean, 01:04). Earlier, 02:52, night (D039): cards #1 and #2 done on Claude's side; Sean merges MRG7 and MRG8 in the morning and makes one release; then a fresh session for card #3. Earlier, 00:35: Card #1 passed its on-screen review (T006) and is merged (pull request #15); its release is being prepared. Card #2 waits on T007. Order changed by Sean, 2026-12-19 01:04: demo 8 (W031) moved to #3, after card #2; the three cards waiting on DebugTools and Templates moved to the bottom (#4 to #6), "hold items that are non-blocking". Goal tonight: finish cards #1 and #2, merge, then a fresh session before card #3. Order is Sean's (12:41, card sorter; D026); statuses and comments are Sean's (12:53, card editor; D027). Cards W014 and W025 are done (W025 released as PlotRoad_v2026_12_17b); the rest moved up one number. No receipts yet from DebugTools or Templates (checked 16:23).*
+*As of: 2026-12-20 06:09. Card W034 (faster replay frames) finished: T009 passed on screen (Sean, 06:09) and Sean merged pull request #21 (65893b9); the three cards waiting on DebugTools and Templates moved up one. Next: the Templates request for FrameFcn with W034's findings (Q086 B), and the next release. Earlier, 02:38: Card W031 (demo 8) finished: Sean merged pull request #20 (02:37); its follow-up W034 is now card #1. Earlier, 2026-12-19 10:47: Cards #1 (W021) and #2 (W028) are finished: Sean merged pull requests #16 and #17 and released PlotRoad_v2026_12_19 (10:46; tag on 41b100d, seen by Claude's fetch); moved to Done, the cards below moved up two. Next: a fresh session for card #1, demo 8 (Sean, 01:04). Earlier, 02:52, night (D039): cards #1 and #2 done on Claude's side; Sean merges MRG7 and MRG8 in the morning and makes one release; then a fresh session for card #3. Earlier, 00:35: Card #1 passed its on-screen review (T006) and is merged (pull request #15); its release is being prepared. Card #2 waits on T007. Order changed by Sean, 2026-12-19 01:04: demo 8 (W031) moved to #3, after card #2; the three cards waiting on DebugTools and Templates moved to the bottom (#4 to #6), "hold items that are non-blocking". Goal tonight: finish cards #1 and #2, merge, then a fresh session before card #3. Order is Sean's (12:41, card sorter; D026); statuses and comments are Sean's (12:53, card editor; D027). Cards W014 and W025 are done (W025 released as PlotRoad_v2026_12_17b); the rest moved up one number. No receipts yet from DebugTools or Templates (checked 16:23).*
 
-### #1 Replay frames: tiles loaded ahead, and MATLAB's per-frame work trimmed
-*Sean, 2026-12-20, Q088 B (D045), after the draw-time profile (Q087 A): a general method for faster map animations, which the kit and Templates may copy as standard practice (Q086 B).*
-- **Status:** Review (built 2026-12-20 03:07 on branch claude/2026-12-20-w034-frames; T009 and the merge wait on Sean)
-- **Done overnight (D046):** generic trims (toolbars, interactions, legend AutoUpdate, inner position, drawnow limitrate) measured and dropped: none saved 10%. Kept, everywhere (Q090 B): the panel's legend shows a stand-in dot (was redrawn every frame), and the camera reads the map's limits back once (it forced a full layout every frame): 79 → 42 ms a frame, View "all", tiles loaded. Tiles loaded before a replay with a waitbar (Q089 B). Place names kept inside the route map; no distance label on a place (Q092 A). Hidden: 18.6 / 16.9 / 12.2 frames/s at 0.25x / 1x / 4x (was 10.9 / 9.5 / 6.3). Tests pass (plotDriveOnMap 26.3 s, checkReadme 1.7 s); demo check clean. Note for the next release: Animate on screen and a replay via DrawAtTime now wait a few seconds first while the tiles load (VDClass uses plotDriveOnMap). Next: the Templates request for FrameFcn with these findings, after the merge (Q086 B).
-- **Goal:** G2
-- **What:** (1) plotDriveOnMap loads the camera's map tiles along the route ahead (the camera visits the route once while building), with a test; (2) then try trimming MATLAB's per-frame work (axes toolbars, legend and colorbar relayout, the basemap credit line), measured with the frame-rate probe before and after.
-- **Why:** the profile found PlotRoad's code about 5 ms a frame and MATLAB's graphics about 90 ms; fresh tiles cause the map jumps (loaded tiles: none over 200 ms, 11.1 frames/s against 9.0).
-- **Then:** Sean judges the replay on screen; the Templates request for FrameFcn goes with the findings.
-- **Next by:** Sean
-- **Duration:** Claude about 1.5 to 2 h for (1), 2 to 4 h for (2), uncertain (estimate; took about 25 min, 02:42 to 03:07); Sean 15 min
-- **Waits on:** nothing (card W031 merged 2026-12-20, pull request #20)
-- **As of:** 2026-12-20 02:38
-- **ID:** W034
-
-### #2 DebugTools' release check stops warning about dependencies PlotRoad does not have
+### #1 DebugTools' release check stops warning about dependencies PlotRoad does not have
 *The release test (2026-12-17 06:38) warned about dependencies.json: it counted other repos' function prefixes found only in comments and revision histories, and said GPSClass is never called, though PlotRoad uses it through its class `GPS(...)`. A false alarm in DebugTools' check, not a PlotRoad problem. Request REQ_PlotRoad_W030 sent to DebugTools 2026-12-17 12:02 (Sean's Q049 A).*
 - **Status:** Blocked
 - **Goal:** G3
@@ -50,7 +36,7 @@ Next IDs: Q093 · S001 · W035 · D047 · T009 · B009 · L009 · R001
 - **As of:** 2026-12-17 12:05
 - **ID:** W030
 
-### #3 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
+### #2 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
 *Sean found problems in the v1.6 demo tools (bugs B004, B005, B006, B007, 2026-12-17); PlotRoad fixed its copies. Requests sent to Templates: REQ_PlotRoad_W026 (04:12, Q045 A: labels, the menu's Close, placement) and REQ_PlotRoad_W027 (05:48: panel tiles, the Play button's redraw); W027 is tracked on this card too. Sean, 12:53: "Need to send this to Templates agent now, if not already done." Checked 13:04: both requests are in the Templates mailbox (sent), with no receipt yet; no Templates session was open to ring (Sean, 13:02: "Templates is closed"), so its next session start lists them.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -63,11 +49,12 @@ Next IDs: Q093 · S001 · W035 · D047 · T009 · B009 · L009 · R001
 - **Sean's part:** Unattended: nothing here.
 - **Duration:** Claude 5 min to check the receipt
 - **Can start:** after Templates' receipt
-- **Waits on:** Templates (REQ_PlotRoad_W026, REQ_PlotRoad_W027, REQ_PlotRoad_W032).
+- **Waits on:** Templates (REQ_PlotRoad_W026, REQ_PlotRoad_W027, REQ_PlotRoad_W032, REQ_PlotRoad_W035).
+- **W035 (2026-12-20 06:09, Q086 B):** request sent to Templates: the navigator's FrameFcn (frames by the clock), its test, and W034's method for fast map animations as advice.
 - **As of:** 2026-12-19 10:47 (W032 sent: the navigator draws only in its play loop, and Play/Pause are two stacked buttons, as released in PlotRoad_v2026_12_19; it replaces W027's Play-button part)
-- **ID:** W026 (with W027, W032)
+- **ID:** W026 (with W027, W032, W035)
 
-### #4 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
+### #3 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
 *PlotRoad's copy of the demo navigator deletes leftover map axes (geoaxes) between steps; the template's own copy deletes only Cartesian axes (Sean's Q033 A). Request REQ_PlotRoad_W024 sent to Templates 2026-12-17 02:16. Sean, 12:53: "Need to send this to Templates agent now, if not already done." Checked 13:04: in the Templates mailbox, no receipt yet; its next session start lists it.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -98,7 +85,7 @@ Next IDs: Q093 · S001 · W035 · D047 · T009 · B009 · L009 · R001
 
 
 ### Tests to run
-- T009 (card #1, W034) OPEN since 2026-12-20 03:07: the sped-up demo 8 replay on screen: the waitbar while the camera's tiles load, smoothness at 0.25x, 1x and 4x (T008b: 7, 8, 8), any map jumps left, the place names on the route map. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
+- T009 (card W034) PASSED 2026-12-20 06:09: Sean: "1: waitbar good. 2: all of them smooth - 8 to 9's", then "Pass" (T008b was 7, 8, 8). Was: the sped-up demo 8 replay on screen: the waitbar while the camera's tiles load, smoothness at 0.25x, 1x and 4x (T008b: 7, 8, 8), any map jumps left, the place names on the route map. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 *T-step ranges and the design file they are in.*
 - T008b (card #1, W031) PASSED 2026-12-20 01:47: Sean: "1: good. 2: 7, 8, 8 - all are pretty good, and seem to be better than before. Not completely smooth, a few map-loading jumps here/there, but good enough to seem like a live playback in areas where not jumping. 3: 4x is a little slow, but not bad." (T008 was 2, 6, 8 or 9 at 0.25x, 1x, 4x.) The reworked demo 8 on screen: the campus drive, and the replay's smoothness and pace at 0.25x, 1x and 4x on Sean's 0 to 10 scale. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 - T008 (card #1, W031) answered 2026-12-19 22:54, two fixes needed (fixed 2026-12-20, retest T008b): menu demo 8 on screen. Sean: route "quite absurd as the vehicle is driving 'through' buildings ... Can we fix a route - saved in advance, not queried live - actually has the vehicle move on roads?" (the original example: the engineers' building to a nearby ice-cream shop). Panels 1 to 3: "Yes, all clear". 1.0x: "more like jumping from image to image on the map view ... a 6" (of 10). 0.25x: "jumping from position to position more slowly ... probably a 2 out of 10. Looks really bad." 4x: "looks surprisingly good ... an 8 or 9". Window 1100 x 900: "Works perfectly." Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
@@ -176,6 +163,7 @@ Next IDs: Q093 · S001 · W035 · D047 · T009 · B009 · L009 · R001
 
 ## Done (last two weeks)
 *Finished items, newest first.*
+- 2026-12-20 06:09 W034 (was card #1) Replay frames about twice as fast: the panel's legend shows a stand-in dot (was redrawn every frame) and the camera reads the map's limits once (79 → 42 ms a frame, hidden); the camera's tiles load before a replay, with a waitbar; place names stay inside the route map. Generic trims measured and dropped (none saved 10%). Hidden: 18.6 / 16.9 / 12.2 frames/s at 0.25x / 1x / 4x (was 10.9 / 9.5 / 6.3). T009 passed on screen (8 to 9 of 10 at every speed). Merged by Sean, pull request #21 (65893b9). Not yet released. Release note: Animate on screen and DrawAtTime replays now wait a few seconds for tiles (VDClass uses plotDriveOnMap).
 - 2026-12-20 02:37 W031 (was card #1) Menu demo 8, "A drive on a map": VDClass's simulated campus drive, Reber Building to the Berkey Creamery (W033, saved in Data/), in each view of plotDriveOnMap, replayed at the navigator's speed with frames by the clock (demoPanels' new FrameFcn). plotDriveOnMap gained Parent=, Position=, AxesTag=, Compact= and DrawAtTime. T008b passed on screen (7, 8, 8 of 10 at 0.25x, 1x, 4x; T008 was 2, 6, 8 or 9). Draw-time profile done (D044): the follow-up is card W034. Merged by Sean, pull request #20 (a4a7bf3). Not yet released.
 - 2026-12-19 10:46 W028 (was card #2) Demo 7 no longer leaves the next demo window unpainted (B007), and the Play button never goes blank (B006). Both were reproduced on screen by Claude with real mouse clicks; both needed demo 7 to have run first. Fixes: the replay makes its map plots once; the navigator draws only in its play loop; Play and Pause are two stacked buttons. Sean reviewed the evidence (Q074 A) and merged pull request #16 (89552f7); released in PlotRoad_v2026_12_19. Sent to Templates as REQ_PlotRoad_W032.
 - 2026-12-19 10:46 W021 (was card #1) PlotRoad has a general "drive on a map" plot and animation: plotDriveOnMap, calcObjectLL, plotObjectLL, colorRamp, writeGifFrame; Axes= in plotLL and plotLLI; IntensityRange= and IntensityLabel= in plotLLI. T006 passed on screen (00:13). Merged in pull request #15 (59599a5), with release notes in #17 (41b100d); released by Sean as PlotRoad_v2026_12_19 (tag seen on 41b100d). Done written in the receipt to VDClass (REQ_VDClass_W097), with the option table and PlaySpeed=4 for VDClass's old pace. Left: piece P2, the vehicle outline from another repo (design file section 8); Sean's further map tools (Item notes) each become their own card.

@@ -56,7 +56,7 @@
 %   % figNum last: release PlotRoad_v2026_12_17b
 %
 % 2026_12_18 to 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with
-% Claude) - release PlotRoad_v2026_12_19, in progress:
+% Claude) - release PlotRoad_v2026_12_19:
 %   % * New: fcn_plotRoad_plotDriveOnMap (a drive on a map: the route
 %   %   % colored by a value, a camera following the vehicle drawn to
 %   %   % scale, a panel against distance, distance marks, live play in
@@ -69,8 +69,8 @@
 %   % * Fixed: demo 7 no longer leaves the next demo window unpainted;
 %   %   % the Play button no longer turns blank white (W028, B006, B007)
 %
-% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude) -
-% next release, in progress:
+% 2026_12_19 to 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with
+% Claude) - release PlotRoad_v2026_12_20:
 %   % * New: menu demo 8, script_demo_plotRoad_driveOnMap (a drive on a
 %   %   % map in each view, replayed at the navigator's speed; W031)
 %   % * plotDriveOnMap: Parent=, Position=, AxesTag=, Compact= and the
