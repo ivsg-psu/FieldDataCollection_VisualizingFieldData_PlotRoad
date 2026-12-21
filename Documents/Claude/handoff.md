@@ -1,4 +1,5 @@
-# Handoff — 2026-12-20 19:28 ET
+# Handoff — 2026-12-20 19:28 ET (top line updated 21:47)
+Update 2026-12-20 21:47: Sean merged the cards branch (#24, d27a745). New rule L009 / D047 (CLAUDE.md, Conventions): no merge requests for records or minor code. Records now go on claude/2026-12-20-records (pushed, no merge request); the next code branch starts from it. Lines 2 to 7 below are the 19:28 state.
 Was doing: nothing open. Cards W031 (menu demo 8, "A drive on a map") and W034 (replay frames about twice as fast, tiles loaded before a replay, place names kept on the map) are merged (pull requests #20, #21), passed on screen (T008b, T009) and released by Sean as PlotRoad_v2026_12_20 (tag on 60a60e2, pull request #22; release test passed 19:15, 29 of 29). Records merged (#23). This branch, claude/2026-12-20-cards, only tidies the work queue (cards current; passed tests, closed bugs and L-items moved below Item notes so the start-up text shows every card).
 Files touched (uncommitted): none after this branch's commit.
 Running now: nothing (no MATLAB, no background jobs, no agents).
