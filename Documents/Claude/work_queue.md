@@ -17,7 +17,7 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-20 19:24. Sean released PlotRoad_v2026_12_20 (demo 8 and the faster replay; tag on 60a60e2). VDClass's mailbox has a note about the tile wait (W036, information only). Open cards: only the three waiting on DebugTools and Templates. Earlier, 06:09: Card W034 (faster replay frames) finished: T009 passed on screen (Sean, 06:09) and Sean merged pull request #21 (65893b9); the three cards waiting on DebugTools and Templates moved up one. Next: the Templates request for FrameFcn with W034's findings (Q086 B), and the next release. Earlier, 02:38: Card W031 (demo 8) finished: Sean merged pull request #20 (02:37); its follow-up W034 is now card #1. Earlier, 2026-12-19 10:47: Cards #1 (W021) and #2 (W028) are finished: Sean merged pull requests #16 and #17 and released PlotRoad_v2026_12_19 (10:46; tag on 41b100d, seen by Claude's fetch); moved to Done, the cards below moved up two. Next: a fresh session for card #1, demo 8 (Sean, 01:04). Earlier, 02:52, night (D039): cards #1 and #2 done on Claude's side; Sean merges MRG7 and MRG8 in the morning and makes one release; then a fresh session for card #3. Earlier, 00:35: Card #1 passed its on-screen review (T006) and is merged (pull request #15); its release is being prepared. Card #2 waits on T007. Order changed by Sean, 2026-12-19 01:04: demo 8 (W031) moved to #3, after card #2; the three cards waiting on DebugTools and Templates moved to the bottom (#4 to #6), "hold items that are non-blocking". Goal tonight: finish cards #1 and #2, merge, then a fresh session before card #3. Order is Sean's (12:41, card sorter; D026); statuses and comments are Sean's (12:53, card editor; D027). Cards W014 and W025 are done (W025 released as PlotRoad_v2026_12_17b); the rest moved up one number. No receipts yet from DebugTools or Templates (checked 16:23).*
+*As of: 2026-12-20 19:28. All three open cards are Blocked on other repos' receipts (none yet, checked 19:28); nothing for Claude or Sean to do on them until a receipt arrives. Latest finished: W031 (demo 8) and W034 (faster replay), released by Sean as PlotRoad_v2026_12_20 (Done, below). Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
 
 ### #1 DebugTools' release check stops warning about dependencies PlotRoad does not have
 *The release test (2026-12-17 06:38) warned about dependencies.json: it counted other repos' function prefixes found only in comments and revision histories, and said GPSClass is never called, though PlotRoad uses it through its class `GPS(...)`. A false alarm in DebugTools' check, not a PlotRoad problem. Request REQ_PlotRoad_W030 sent to DebugTools 2026-12-17 12:02 (Sean's Q049 A).*
@@ -32,16 +32,16 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 - **Sean's part:** Unattended: nothing here.
 - **Duration:** Claude 5 min to check the receipt
 - **Can start:** after DebugTools' receipt
-- **Waits on:** DebugTools (REQ_PlotRoad_W030).
-- **As of:** 2026-12-17 12:05
+- **Waits on:** DebugTools (REQ_PlotRoad_W030; no receipt, checked 2026-12-20 19:28). The release test of 2026-12-20 19:15 still gave the same warning.
+- **As of:** 2026-12-20 19:28
 - **ID:** W030
 
-### #2 The Templates demo tools stop on Close, open demos beside the menu, and number panels as the navigator does
-*Sean found problems in the v1.6 demo tools (bugs B004, B005, B006, B007, 2026-12-17); PlotRoad fixed its copies. Requests sent to Templates: REQ_PlotRoad_W026 (04:12, Q045 A: labels, the menu's Close, placement) and REQ_PlotRoad_W027 (05:48: panel tiles, the Play button's redraw); W027 is tracked on this card too. Sean, 12:53: "Need to send this to Templates agent now, if not already done." Checked 13:04: both requests are in the Templates mailbox (sent), with no receipt yet; no Templates session was open to ring (Sean, 13:02: "Templates is closed"), so its next session start lists them.*
+### #2 The Templates demo tools match PlotRoad's fixed copies: stop on Close, open beside the menu, number panels as the navigator does, draw only in the play loop, and draw smooth frames by the clock
+*PlotRoad fixed its copies of the Templates demo menu and navigator (bugs B004 to B007, 2026-12-17 to 12-19) and added frames by the clock (`FrameFcn`, released in PlotRoad_v2026_12_20). Four requests wait in the Templates mailbox, no receipt yet: W026 (labels, the menu's Close, placement), W027 (panel tiles), W032 (draw only in the play loop; Play and Pause as two stacked buttons; replaces W027's Play-button part) and W035 (`FrameFcn` with its test, and W034's method for fast map animations as advice; Sean's Q086 B).*
 - **Status:** Blocked
 - **Goal:** G3
-- **What:** Templates makes the same fixes in its demo menu, navigator, tests, demo rules and example demos, in a release.
-- **Why:** every repo copying the template would otherwise get demos that cannot be stopped and labels that disagree with the navigator.
+- **What:** Templates makes the same fixes and the `FrameFcn` option in its demo menu, navigator, tests, demo rules and example demos, in a release.
+- **Why:** every repo copying the template would otherwise get demos that cannot be stopped, labels that disagree with the navigator, and animations that jump from step to step.
 - **How:** change request through the shared requests folder (skill change-requests).
 - **Then:** when the receipt says Done, check the release; PlotRoad's copies then match the template again.
 - **Next by:** Templates
@@ -49,9 +49,8 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 - **Sean's part:** Unattended: nothing here.
 - **Duration:** Claude 5 min to check the receipt
 - **Can start:** after Templates' receipt
-- **Waits on:** Templates (REQ_PlotRoad_W026, REQ_PlotRoad_W027, REQ_PlotRoad_W032, REQ_PlotRoad_W035).
-- **W035 (2026-12-20 06:09, Q086 B):** request sent to Templates: the navigator's FrameFcn (frames by the clock), its test, and W034's method for fast map animations as advice.
-- **As of:** 2026-12-19 10:47 (W032 sent: the navigator draws only in its play loop, and Play/Pause are two stacked buttons, as released in PlotRoad_v2026_12_19; it replaces W027's Play-button part)
+- **Waits on:** Templates (REQ_PlotRoad_W026, W027, W032, W035; no receipt, checked 2026-12-20 19:28).
+- **As of:** 2026-12-20 19:28
 - **ID:** W026 (with W027, W032, W035)
 
 ### #3 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
@@ -67,8 +66,8 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 - **Sean's part:** Unattended: nothing here.
 - **Duration:** Claude 5 min to check the receipt
 - **Can start:** after Templates' receipt
-- **Waits on:** Templates (REQ_PlotRoad_W024).
-- **As of:** 2026-12-17 02:16
+- **Waits on:** Templates (REQ_PlotRoad_W024; no receipt, checked 2026-12-20 19:28).
+- **As of:** 2026-12-20 19:28
 - **ID:** W024
 
 ## Someday (kit-wide, listed for sight only)
@@ -85,8 +84,20 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 
 
 ### Tests to run
-- T009 (card W034) PASSED 2026-12-20 06:09: Sean: "1: waitbar good. 2: all of them smooth - 8 to 9's", then "Pass" (T008b was 7, 8, 8). Was: the sped-up demo 8 replay on screen: the waitbar while the camera's tiles load, smoothness at 0.25x, 1x and 4x (T008b: 7, 8, 8), any map jumps left, the place names on the route map. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 *T-step ranges and the design file they are in.*
+- None open. Passed and closed tests (T001 to T009): Item notes, "Finished tests".
+
+## Bugs (open)
+- B001 (hidden test figures showed on Sean's screen; fixed with `-noFigureWindows`, D010): closes with Sean's answer to Q027. Full record: Item notes, "Closed and closing bugs". B004 to B008 are closed.
+
+## Rules learned (to place into the kit)
+*L001 to L008 moved below Item notes 2026-12-20 19:28, unchanged, so the start-up text shows every card. New L-items go here.*
+
+## Item notes
+*Longer records by ID: finished tests, bug histories, the rules learned so far, and the old priorities list's text (kept unchanged when it became cards on 2026-12-15, cards.md §4).*
+
+### Finished tests (moved here 2026-12-20 19:28, text unchanged)
+- T009 (card W034) PASSED 2026-12-20 06:09: Sean: "1: waitbar good. 2: all of them smooth - 8 to 9's", then "Pass" (T008b was 7, 8, 8). Was: the sped-up demo 8 replay on screen: the waitbar while the camera's tiles load, smoothness at 0.25x, 1x and 4x (T008b: 7, 8, 8), any map jumps left, the place names on the route map. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 - T008b (card #1, W031) PASSED 2026-12-20 01:47: Sean: "1: good. 2: 7, 8, 8 - all are pretty good, and seem to be better than before. Not completely smooth, a few map-loading jumps here/there, but good enough to seem like a live playback in areas where not jumping. 3: 4x is a little slow, but not bad." (T008 was 2, 6, 8 or 9 at 0.25x, 1x, 4x.) The reworked demo 8 on screen: the campus drive, and the replay's smoothness and pace at 0.25x, 1x and 4x on Sean's 0 to 10 scale. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 - T008 (card #1, W031) answered 2026-12-19 22:54, two fixes needed (fixed 2026-12-20, retest T008b): menu demo 8 on screen. Sean: route "quite absurd as the vehicle is driving 'through' buildings ... Can we fix a route - saved in advance, not queried live - actually has the vehicle move on roads?" (the original example: the engineers' building to a nearby ice-cream shop). Panels 1 to 3: "Yes, all clear". 1.0x: "more like jumping from image to image on the map view ... a 6" (of 10). 0.25x: "jumping from position to position more slowly ... probably a 2 out of 10. Looks really bad." 4x: "looks surprisingly good ... an 8 or 9". Window 1100 x 900: "Works perfectly." Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 - T006 (card #1, W021) passed 2026-12-19 00:13: steps 1, 2, 3, 5, 6 passed; step 4 was tuned (TrailPixels, FramePixels, ShowPlayClock; defaults FramePixels Inf, PlaySpeed 1, D037) and passed at real time ("quite realistic - very smooth"). Record: `Documents/Documentation_PlotRoad_DriveOnMap.md`, "Tests for the user".
@@ -96,7 +107,7 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 - T004 (the panel demos on screen) passed 2026-12-17 03:00 (D020).
 - T001 (MD1 look and pace) passed 2026-12-10 15:47.
 
-## Bugs (open)
+### Closed and closing bugs (moved here 2026-12-20 19:28, text unchanged; B001 closes with Q027)
 - B008 (CLOSED 2026-12-17 16:09, Q054 A, D031: fixed on the MRG5 branch; TEST 20012 failed before the fix and passes after) fcn_plotRoad_plotLL(LLdata), with data and no figure number, stops with an error (found 2026-12-17 15:32 by the W025 conversion, G2; was there before W025).
   - Repro: fcn_plotRoad_plotLL([40.86 -77.83; 40.87 -77.84]) (one input, data given).
   - Expected: as the other PlotRoad functions, no figure number means no plot (or, as this function does with no inputs, a new figure); not an error.
@@ -136,7 +147,7 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
   - Done: run stopped (it had already finished at 16:17); its MATLAB processes exited. The three animate tests that failed with "Invalid or deleted object" may have failed because windows were closed during the run (a guess; rerun after the fix).
   - Fixed (D010): the test MATLAB is started with `-noFigureWindows`; Sean saw no window in a 5-second check (Q010b A). Kit request REQ_PlotRoad_W015 (W015). Full rerun 2026-12-09 00:59–01:03: 20 of 20 passed (testResults_2026-12-09_0103.txt), so the three animate failures came from windows closed mid-run. Closes unless Sean saw a window during that rerun.
 
-## Rules learned (to place into the kit)
+### Rules learned (moved here 2026-12-20 19:28, text unchanged)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
 - L001 (Sean, 2026-12-08 15:21) "Please use GitHub desktop as staging area. It's easiest to see changes for me." Context: Claude had committed and pushed W001 from the command line, so the files never showed in GitHub Desktop's Changes tab and Sean could not find them. → proposed layer: skill (git-workflow: in branch mode, leave changes uncommitted for the owner to see and commit in GitHub Desktop), D003, Q002. Superseded 15:28 by D006 (Sean: "No, please use branch mode. Claude commits and pushes only to branches."); what remains for the kit is the wording: a merge request says where Claude's committed files are seen (W003 item 2).
 - L002 (Sean, 2026-12-08 15:29) "The comment about GitHub desktop is that it's the app that I'm using, not to set a mode. The prior commit by PlotRoad went through a git command, bypassing GitHub desktop. Please do not bypass GitHub." Commits 18da2f7 and 6b0cb7f were both made with the git on Claude's shell path. How to follow it: Q004 A → D007 (GitHub Desktop's own git.exe for every git command). → proposed layer: skill (git-workflow)
@@ -147,8 +158,7 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 - L007 (Sean, 2026-12-15 00:48) "Commit as skill git-workflow section 1 says: check the branch is a claude/ branch, write the message to your commits folder's PASTE_THIS file, then git commit -F <that file>. Never -m." Context: during the handoff Claude tried `git commit -m …` for the card conversion; Sean refused the prompt, nothing was committed, and the commit was then made with `-F` from the PASTE_THIS file (a38cb49). The rule already exists (git-workflow §1); the slip was not reading it again before a quick records commit. → proposed layer: skill (git-workflow §1: say "never -m" in so many words) and the kit's settings (a deny rule for `git commit -m` would stop the slip before the prompt)
 - L008 (Sean, 2026-12-17 12:00) "Instead of referring to W items, can Claude - when possible - use card numbering in to-do list questions such as Q048? Please make this an L item here." Context: Q048 named its choices by W-ID (W029, W030) with the card number only in brackets, and listed only cards #2 and #3, so Sean could not see where card #1 stood. How to follow it: a question about to-do items names each by its card number and title first ("card #2, hidden test runs skip the animation pauses"), the W-ID only after it, and says where every card above the ones asked about stands. → proposed layer: skill (session-handoff cards.md: how questions refer to cards) and the global rules (Questions from Claude)
 
-## Item notes
-*The old priorities list's text, kept unchanged when it became cards on 2026-12-15 (cards.md §4).*
+### The old priorities list's text and other item notes
 - From card W021 (closed 2026-12-19), Sean's future map tools, each a card and release of its own. Sean, 2026-12-17 12:53: "This may evolve into several functions. The one shared by VDClass is a good one. Other functions that would be nice would be: * an XY to LLA converter for vehicle body lines, so that when we plot a vehicle in geoplots, there's lines on the map that outline the vehicle correctly. This is tricky because LLA is not globally cartesian nor scale-preserving across large translations on Earth, so this conversion is just a local approximation. * A plotting toolset that allows fixed-magnification calls to geoplot using offline stored satellite libraries along a known travel route * A confirmation tool that compares different data sources - OSM, satellite, and field-measured data - to confirm a road centerline, lane location, etc. as shown on the map matches likely location. * A tool to extract image in geoplot of a driving area and use it to background - with correct scaling and position - the XY plot of the same area. And if this works, perhaps even two more subtools: ** use close-ups of the geoplot images to infer lane markings that can be used to place lane-lines correctly in the XY plots. As well, texturize the road surface of a travel road so that cracks/markings/etc. of XYZ road match, visually, the real road. ** use the geoplot images as a low-res overlay atop a low-res mesh of the environment, so that near-road features (hills, mountains) "look" right. (many of these functions will evolve over time, and thus this would be a significant feature addition to the toolset). NOTE: these functions would span multiple Cards, after we sort get the first "drive on a map" functionality added. Each Card would be a new release." The first of these (measured outlines to LL) shipped as calcObjectLL/plotObjectLL in PlotRoad_v2026_12_19.
 - (old "Now" section) Unattended batch (Sean, 2026-12-11 02:52) on claude/2026-12-11-unattended: W016, W009 (with B003), W011, W010 — done when: pushed, Sean has looked at T003 and merged it
 - W017 (Sean heavy) A demo menu for script_demo_plotRoad (Sean, 2026-12-10 15:24), template v1.4 menu, demos in DemoScripts/ told in assertion-evidence style, one Documents/Documentation_PlotRoad_Demo<Name>.md each with a picture per step — done when: MD1 to MD7 are in the menu and the 25 example sections have moved into them (Q014 A) — links: D011, D012, B002
