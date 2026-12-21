@@ -2,11 +2,11 @@
 
 *Script `DemoScripts/script_demo_plotRoad_driveOnMap.m`, menu option 8 of `script_demo_plotRoad`. Shows `fcn_plotRoad_plotDriveOnMap` in each of its views, its options for drawing inside another window (`Parent=`, `Position=`, `AxesTag=`, `Compact=`) with its output `plotInfo.DrawAtTime`, and the navigator's frames by the clock (`FrameFcn`), a method any panel demo can use for a smooth animation. The rules every demo follows are in the Templates repo, `Documents/Documentation_Templates_DemoScripts.md` (template v1.6).*
 
-**Status:** SPED UP 2026-12-20 overnight, Claude (W034; Sean's Q088 B, Q089 B, Q090 B, Q092 A; D045, D046): replay frames about twice as fast (hidden), the camera's tiles loaded before the replay, place names kept inside the map. Not yet seen on screen by Sean (T009). Before: T008b passed 2026-12-20 01:47 (W031).
+**Status:** SPED UP 2026-12-20 overnight, Claude (W034; Sean's Q088 B, Q089 B, Q090 B, Q092 A; D045, D046): replay frames about twice as fast (hidden), the camera's tiles loaded before the replay, place names kept inside the map. T009 passed on screen 2026-12-20 06:09 (8 to 9 of 10 at every speed); merged, pull request #21. Before: T008b passed 2026-12-20 01:47 (W031).
 
 ## Review now
 **(Claude to user)**
-- T009 (below): Sean watches the sped-up replay on screen: smoothness at 0.25x, 1x and 4x, the waitbar while the tiles load, the place names.
+- Nothing open. T009 passed (Change log).
 
 ## How to run it
 
@@ -97,16 +97,7 @@ The summary (panel 5). The grey box stands in for the navigator's buttons: a hid
 - Claude's hidden check of the demo (2026-12-20 after W034, `Project_PlotRoad\scratch\claudeRun_W031_checkDemo8.m`, which calls `claudeRun_W023_checkDemos.m`): prints nothing; 5 panels, steps 1, 1, 1, 60, 1; played through in 84 s; draw time per step median 96 ms (216 ms before W034), slowest 3952 ms (panel 4's first step: building the replay's views and loading the tiles); the plot box fixed; at most two map axes at once, and the axes count back to 3 stepping forward and back; no warnings. The pictures' run (`claudeRun_W031_demo8Pictures.m`) found one tagged text box in the route panels and two in the camera panels (the camera's line and the map credit), the same at every step, so none is left behind.
 
 ## Tests for the user
-
-### T009: the sped-up replay on screen (card W034)
-Setup, in MATLAB from the repo root (branch `claude/2026-12-20-w034-frames`):
-```
-script_demo_plotRoad
-```
-then click "A drive on a map" (option 8), and let it play to panel 4.
-- When panel 4 opens: a waitbar says the camera's map tiles are loading and about how long. Is the wait acceptable, and is the message clear?
-- Panel 4 at 0.25x, 1x and 4x: how smooth is the car's motion, on Sean's 0 to 10 scale (T008b: 7, 8, 8)? Any map-loading jumps left?
-- Panels 1, 2 and 5: are both place names fully on the route map, and is nothing written over the Creamery?
+None open.
 
 ## Change log
 - 2026-12-19, Claude: first written (W031), in the template's layout, with one picture of the last panel (Q034 A).
@@ -114,6 +105,7 @@ then click "A drive on a map" (option 8), and let it play to panel 4.
 - 2026-12-19 22:54, T008 (the first version on screen), Sean: panels 1 to 3 clear; window 1100 x 900 "Works perfectly"; the made-up drive went through buildings; the replay jumped (0.25x a 2, 1x a 6, 4x an 8 or 9 of 10). Led to D042 and D043.
 - 2026-12-20 01:47, T008b (the rework on screen: is the campus drive right; smoothness at 0.25x, 1x, 4x on 0 to 10; does each speed feel like the speed shown), Sean: "1: good. 2: 7, 8, 8 - all are pretty good, and seem to be better than before. Not completely smooth, a few map-loading jumps here/there, but good enough to seem like a live playback in areas where not jumping. 3: 4x is a little slow, but not bad." Passed.
 - 2026-12-20 overnight, Claude (W034; Q088 B, Q089 B, Q090 B, Q092 A): the method's steps 6 and 7 (the legend stand-in and the limits read once, about twice as many frames; the tiles loaded before the replay); the measured table extended; place names kept inside the map; new picture; T009.
+- 2026-12-20 06:09, T009 (the sped-up replay on screen: the waitbar while the tiles load; smoothness at 0.25x, 1x, 4x on 0 to 10, against T008b's 7, 8, 8; map jumps left; the place names), Sean: "1: waitbar good. 2: all of them smooth - 8 to 9's", then "Pass". Passed. The place names were not commented on separately.
 
 ## Sources
 - Sean, 2026-12-18 23:40, the card's origin: "because the speed parameter is exposed, it would be possible for a user to select this in, for example, a replay speed setting on one of the demo menus."
