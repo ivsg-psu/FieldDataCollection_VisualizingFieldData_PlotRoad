@@ -17,24 +17,9 @@ Next IDs: Q101 · S001 · W041 · D051 · T012 · B012 · L010 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-24 02:57. One open card, built and passed on screen (T011), waiting on Sean's merge. Release PlotRoad_v2026_12_24 (W037, W038, W039) is made by Sean (tag on fefb314, pull request #26). The release test passes on MATLAB R2025b Update 7 too (2026-12-24 01:39, 29 of 29). Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
+*As of: 2026-12-24 02:59. No open cards. On main but not released yet: W040 (the navigator's color bar fixes), for the next release's notes. Release PlotRoad_v2026_12_24 (W037, W038, W039) is made by Sean (tag on fefb314, pull request #26). The release test passes on MATLAB R2025b Update 7 too (2026-12-24 01:39, 29 of 29). Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
 
-### #1 The template's demo navigator no longer shrinks a plot that has a color bar, as PlotRoad's copy no longer does
-*PlotRoad found this bug (B010) in the template's newer navigator and fixed it in its own copy. Request REQ_PlotRoad_W040 sent to Templates 2026-12-23 23:44, with the fix and its test (Sean's Q098 A).*
-- **Status:** Waiting on Sean
-- **Goal:** G3
-- **What:** Templates made the same fix in release Templates_2026_12_24 (receipt Done, 2026-12-24 02:26); PlotRoad's navigator and its test are now the template's again, line for line apart from names and comments.
-- **Why:** every repo that copies the template got the bug, and PlotRoad's copy differed from the template. Their version also fixes bug B011 and the resize fault, both in PlotRoad_v2026_12_24.
-- **How:** built on branch claude/2026-12-24-navigator. Checked hidden, 2026-12-24 02:44: the stricter test failed on the old navigator (B011) and passes on the new (58 of 58); menu, icon and README tests pass; all 8 demos' pictures are the same, pixel for pixel; no demo is slower.
-- **Then:** after the merge, close this card and B011; it goes out with the next release.
-- **Next by:** Sean
-- **Next:** the merge (MRG18); T011 passed 02:56.
-- **Sean's part:** Sean light: the merge.
-- **Duration:** Sean 1 min
-- **Can start:** now
-- **Waits on:** Sean (MRG18)
-- **As of:** 2026-12-24 02:57
-- **ID:** W040
+*No open cards.*
 
 ## Someday (kit-wide, listed for sight only)
 - SD010 (Sean heavy) rename plotRoad → PlotRoad, SD011 Name=Value both-form functions (kit's someday list; listed here for sight only). SD011 in PlotRoad so far: FigNum= only (W025); a Name=Value option for a text input such as plotFormat is ambiguous with old calls (a shortened name: 'p' reads as PlotFormat), so it needs its own plan.
@@ -51,11 +36,7 @@ Next IDs: Q101 · S001 · W041 · D051 · T012 · B012 · L010 · R001
 - None open. Passed and closed tests (T001 to T011): Item notes, "Finished tests".
 
 ## Bugs (open)
-- B011 (fixed on claude/2026-12-24-navigator; closes with the merge) In a demo window too short for the layout, the plot still shrinks at every step beside a color bar (found by Templates, their receipt for W040; in PlotRoad_v2026_12_24).
-  - Repro: BUG case 90005 of script_test_fcn_plotRoad_demoPanels on the old navigator, window 760 x 300 pixels: plot width 0.689, 0.604, 0.518, 0.432, 0.346, 0.262 over six steps (hidden run, 2026-12-24). Expected: the same width at every step.
-  - Cause: PlotRoad's fix of B010 read the plot's box back from the axes when the layout had not placed the plot.
-  - Fix: the template's: the first box is kept when the axes are made, and never read back. Guard: BUG case 90005, now 0.689 at every step.
-- B001 to B010 are closed; records in Item notes, "Closed bugs", and Done.
+- None open. B001 to B011 are closed; records in Item notes, "Closed bugs", and Done.
 
 ## Rules learned (to place into the kit)
 *L001 to L008 moved below Item notes 2026-12-20 19:28, unchanged, so the start-up text shows every card. New L-items go here.*
@@ -77,7 +58,11 @@ Next IDs: Q101 · S001 · W041 · D051 · T012 · B012 · L010 · R001
 - T001 (MD1 look and pace) passed 2026-12-10 15:47.
 
 ### Closed bugs (moved here 2026-12-20 19:28, text unchanged)
-- B010 (CLOSED 2026-12-23 23:34 in PlotRoad: merged, pull request #25; Templates still has it, Q098) With a color bar, a demo's plot shrinks at every step (found 2026-12-23 by W038's before-and-after pictures; in the template's navigator, releases Templates_2026_12_22 and _23, never in a PlotRoad release).
+- B011 (CLOSED 2026-12-24 02:59: merged, pull request #27; still in release PlotRoad_v2026_12_24) In a demo window too short for the layout, the plot still shrinks at every step beside a color bar (found by Templates, their receipt for W040).
+  - Repro: BUG case 90005 of script_test_fcn_plotRoad_demoPanels on the old navigator, window 760 x 300 pixels: plot width 0.689, 0.604, 0.518, 0.432, 0.346, 0.262 over six steps (hidden run, 2026-12-24). Expected: the same width at every step.
+  - Cause: PlotRoad's fix of B010 read the plot's box back from the axes when the layout had not placed the plot.
+  - Fix: the template's: the first box is kept when the axes are made, and never read back. Guard: BUG case 90005, now 0.689 at every step.
+- B010 (CLOSED 2026-12-23 23:34 in PlotRoad: merged, pull request #25; fixed in Templates_2026_12_24) With a color bar, a demo's plot shrinks at every step (found 2026-12-23 by W038's before-and-after pictures; in the template's navigator, releases Templates_2026_12_22 and _23, never in a PlotRoad release).
   - Repro: the template's fcn_Templates_demoPanels with a drawing function that adds a color bar; step forward. Demo 2's plot width went from 0.69 of the window to 0.009 after a few steps.
   - Cause: each step reads the plot's box back from the axes, which the color bar has made narrower, and starts the next step from it.
   - Fixed in PlotRoad's copy: each step starts from the box the layout set. Guard: BUG case 90005.
@@ -151,6 +136,7 @@ Next IDs: Q101 · S001 · W041 · D051 · T012 · B012 · L010 · R001
 
 ## Done (last two weeks)
 *Finished items, newest first.*
+- 2026-12-24 02:59 W040 (was card #1) Templates fixed B010 in release Templates_2026_12_24 (receipt Done 02:26), and PlotRoad's navigator and its test are the template's again, the same code apart from names. This also fixes B011 (short window) and keeps the color bar's label in view after a resize. Checked hidden: the stricter test failed on the old navigator and passes on the new (58 of 58); menu, icon and README tests pass; all 8 demos' pictures are the same, pixel for pixel; no demo is slower. T011 passed on screen. Merged by Sean, pull request #27 (92220a5; main identical to the tested branch 265021a). Not released yet.
 - 2026-12-24 01:42 Release PlotRoad_v2026_12_24 made by Sean, from Claude's notes (pull request #26; tag on fefb314, seen by Claude; `main` identical to the tested branch a4c2a1e). It carries W037, W038 and W039. Release test 2026-12-23 23:50 passed, 29 of 29; rerun 2026-12-24 01:39 after Sean's update to MATLAB R2025b Update 7: 29 of 29, no failures or warnings (log Project_PlotRoad\scratch\W013_releaseTest_2026-12-24_0139.txt). Fresh install checked 2026-12-24 02:22 (Sean's request), in a scratch copy with no Utilities folder, on R2025b Update 7: script_demo_plotRoad installed DebugTools_2026_12_23c and GPSClass_v2023_06_29 once each, demo 4 played, a second run changed nothing, and the plotTraces and plotLL tests passed from the copy (30 and 27 sections; Project_PlotRoad\scratch\claudeRun_freshInstall.m). The start-up line names DebugTools twice, as expected until bootstrap v1.8. Not checked: calls to plotTraces in other repos.
 - 2026-12-23 23:44 W039 fcn_plotRoad_plotTraces plots nothing when no figure number is given (it used figure 678532), as the template and every other PlotRoad function do; the outputs are unchanged (Q099 A, D049; review A6). Six test cases that relied on the default now name their figure; new TEST case 20016. Its test script passes, 30 of 30 sections, and demo 4, which uses it, plays. Calls in other repos not checked: name it under "What may break" in the next release notes. Merged by Sean, pull request #26 (fefb314); released in PlotRoad_v2026_12_24.
 - 2026-12-23 23:34 W038 (was card #1) PlotRoad's demo navigator and its tests are the template's newer ones (Templates_2026_12_23), with B009 (closing mid-draw) and B010 (the plot shrinking beside a color bar, the template's own bug) fixed. Demos 1, 2, 4 and 5 clear their own titles. Checked: before-and-after pictures of all 8 demos match, except plots about 1% of the window shorter; navigator, menu, icon and README tests pass; T010 passed on screen. The README also got the missing notes of PlotRoad_v2026_12_20. Merged by Sean, pull request #25 (34a2420), which also carried W037. Released in PlotRoad_v2026_12_24.
