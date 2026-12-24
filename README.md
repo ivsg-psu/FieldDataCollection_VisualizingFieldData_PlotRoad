@@ -166,9 +166,9 @@ The following are the top level directories within the repository:
 
 ### Dependencies
 
-PlotRoad lists the libraries it uses directly in dependencies.json, at the repo root (one entry per library: its Name, its GitHub URL, and the Subfolders to put on the path; each library lists its own dependencies the same way, and the installer installs those too). DebugTools is installed first by the installer itself and is not listed. The following libraries are downloaded and installed automatically by script_demo_plotRoad (see <a href="#installation">Installation</a>):
+PlotRoad lists the libraries it uses directly in dependencies.json, at the repo root (one entry per library: its Name, its GitHub URL, and the Subfolders to put on the path; each library lists its own dependencies the same way, and the installer installs those too). An entry may also give a Prefix, when a library's function names do not start with its Name (GPSClass's start with fcn_GPS_). DebugTools is always installed first. The following libraries are downloaded and installed automatically by script_demo_plotRoad (see <a href="#installation">Installation</a>):
 
-* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, the release test, and turning plot format strings (such as 'b-') into line properties. PlotRoad's functions check their inputs with MATLAB's own functions, not with DebugTools.
+* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, the release test, turning plot format strings (such as 'b-') into line properties, and splitting a trace at its NaN rows. PlotRoad's functions check their inputs with MATLAB's own functions, not with DebugTools.
 
 * [FieldDataCollection_GPSRelatedCodes_GPSClass](https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass) - This library contains code to support conversions among coordinate systems commonly used for GPS data. These include: East-North-Up (ENU), Latitude-Longitude-Altitude (LLA), and Earth-Centered-Earth-Fixed (ECEF) systems. Note that UTM coordinates are not yet supported.
 

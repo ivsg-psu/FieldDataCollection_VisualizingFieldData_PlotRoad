@@ -10,6 +10,11 @@
 %   % README, so the README check runs with the tests and the release
 %   % test; TEST cases build a tiny repo in a temporary folder and check
 %   % that each kind of problem is found
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - the tiny repo's made-up function is now myTest_addOne: its old name
+%   % started with fcn_, so DebugTools' release check took it for a call to
+%   % another repo's function (W037)
 
 % TO-DO:
 %
@@ -103,7 +108,7 @@ figure(figNum); close(figNum);
 % For automatic testing only: a tiny repo in a temporary folder, with one
 % function, a README section with its FORMAT call, and one image
 testFolder = fcn_INTERNAL_makeTestRepo('matching', true, true, true);
-[problems, checkCounts] = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='fcn_testRepo_');
+[problems, checkCounts] = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='myTest_');
 
 assert(isempty(problems), 'unexpected problems:\n%s', strjoin(problems, newline));
 assert(isequal(checkCounts.NumFunctions, 1));
@@ -121,19 +126,19 @@ figure(figNum); close(figNum);
 
 % No section for the function
 testFolder = fcn_INTERNAL_makeTestRepo('noSection', false, true, true);
-problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='fcn_testRepo_');
-assert(any(startsWith(problems, 'NO SECTION: fcn_testRepo_addOne')), 'a missing section was not found');
+problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='myTest_');
+assert(any(startsWith(problems, 'NO SECTION: myTest_addOne')), 'a missing section was not found');
 
 % The README's FORMAT call differs from the header's
 testFolder = fcn_INTERNAL_makeTestRepo('formatDiffers', true, false, true);
-problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='fcn_testRepo_');
-assert(isequal(problems, {'FORMAT DIFFERS: fcn_testRepo_addOne (header: y = fcn_testRepo_addOne(x, (figNum)))'}), ...
+problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='myTest_');
+assert(isequal(problems, {'FORMAT DIFFERS: myTest_addOne (header: y = myTest_addOne(x, (figNum)))'}), ...
     'a different FORMAT call was not found: %s', strjoin(problems, ' | '));
 
 % An image the README shows is missing
 testFolder = fcn_INTERNAL_makeTestRepo('missingImage', true, true, false);
-problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='fcn_testRepo_');
-assert(isequal(problems, {'MISSING IMAGE: fcn_testRepo_addOne.png'}), 'a missing image was not found');
+problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='myTest_');
+assert(isequal(problems, {'MISSING IMAGE: myTest_addOne.png'}), 'a missing image was not found');
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
@@ -194,7 +199,7 @@ fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
 testFolder = fcn_INTERNAL_makeTestRepo('matching', true, true, true);
-problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='fcn_testRepo_', FigNum=[]);
+problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='myTest_', FigNum=[]);
 assert(isempty(problems));
 
 % Make sure plot did NOT open up
@@ -208,7 +213,7 @@ fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
 testFolder = fcn_INTERNAL_makeTestRepo('matching', true, true, true);
-problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='fcn_testRepo_', FigNum=-1);
+problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='myTest_', FigNum=-1);
 assert(isempty(problems));
 
 % Make sure plot did NOT open up
@@ -229,14 +234,14 @@ fprintf(1,'Timing %.0f calls in normal and fast mode (about 1 s)...\n', Niterati
 % Normal mode
 tic;
 for ith_test = 1:Niterations
-    problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='fcn_testRepo_', FigNum=[]);
+    problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='myTest_', FigNum=[]);
 end
 slow_method = toc;
 
 % Fast mode, FigNum=-1
 tic;
 for ith_test = 1:Niterations
-    problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='fcn_testRepo_', FigNum=-1);
+    problems = fcn_plotRoad_checkReadme(testFolder, FunctionPrefix='myTest_', FigNum=-1);
 end
 fast_method = toc;
 
@@ -293,7 +298,7 @@ end
 %% fcn_INTERNAL_makeTestRepo
 function testFolder = fcn_INTERNAL_makeTestRepo(caseName, flagSection, flagSameFormat, flagImage)
 % For automatic testing only: makes (or remakes) a tiny repo in a
-% temporary folder: Functions/fcn_testRepo_addOne.m, whose header has a
+% temporary folder: Functions/myTest_addOne.m, whose header has a
 % FORMAT call; README.md, with a section for it (flagSection), its FORMAT
 % call written the same (flagSameFormat) or with an input missing, and an
 % image link; and the image itself in Images/ (flagImage). Never touches
@@ -304,25 +309,25 @@ for subFolder = {'', 'Functions', 'Images'}
         mkdir(fullfile(testFolder, subFolder{1}));
     end
 end
-functionText = sprintf(['function y = fcn_testRepo_addOne(x, figNum)\n' ...
-    '%% fcn_testRepo_addOne\n%% Adds one.\n%%\n%% FORMAT:\n%%\n' ...
-    '%%       y = fcn_testRepo_addOne(x, (figNum))\n%%\n%% INPUTS:\n%%\n%%      x: a number\n' ...
+functionText = sprintf(['function y = myTest_addOne(x, figNum)\n' ...
+    '%% myTest_addOne\n%% Adds one.\n%%\n%% FORMAT:\n%%\n' ...
+    '%%       y = myTest_addOne(x, (figNum))\n%%\n%% INPUTS:\n%%\n%%      x: a number\n' ...
     'y = x + 1;\nend\n']);
-fcn_INTERNAL_writeText(fullfile(testFolder, 'Functions', 'fcn_testRepo_addOne.m'), functionText);
+fcn_INTERNAL_writeText(fullfile(testFolder, 'Functions', 'myTest_addOne.m'), functionText);
 if flagSameFormat
-    readmeCall = 'y = fcn_testRepo_addOne(x, (figNum))';
+    readmeCall = 'y = myTest_addOne(x, (figNum))';
 else
-    readmeCall = 'y = fcn_testRepo_addOne(x)';
+    readmeCall = 'y = myTest_addOne(x)';
 end
 readmeText = sprintf('# Test repo\n\n');
 if flagSection
-    readmeText = [readmeText sprintf('#### **fcn_testRepo_addOne**\n\nadds one\n\n')];
+    readmeText = [readmeText sprintf('#### **myTest_addOne**\n\nadds one\n\n')];
 end
-readmeText = [readmeText sprintf(' **FORMAT:**\n\n  ```Matlab\n  %s\n  ```\n\n  <img src="./Images/fcn_testRepo_addOne.png" alt="picture">\n', readmeCall)];
+readmeText = [readmeText sprintf(' **FORMAT:**\n\n  ```Matlab\n  %s\n  ```\n\n  <img src="./Images/myTest_addOne.png" alt="picture">\n', readmeCall)];
 fcn_INTERNAL_writeText(fullfile(testFolder, 'README.md'), readmeText);
 % Each case has its own folder, so a case without the image never had one
 if flagImage
-    imwrite(uint8(255*ones(4,4,3)), fullfile(testFolder, 'Images', 'fcn_testRepo_addOne.png'));
+    imwrite(uint8(255*ones(4,4,3)), fullfile(testFolder, 'Images', 'myTest_addOne.png'));
 end
 end % Ends fcn_INTERNAL_makeTestRepo
 

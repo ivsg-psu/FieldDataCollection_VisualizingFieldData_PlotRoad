@@ -84,6 +84,12 @@
 %   %   % legend no longer redrawn each frame; the camera's limits read
 %   %   % once), the camera's tiles loaded before a replay (with a
 %   %   % waitbar), and place names kept inside the route map (W034)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Next release (in progress):
+%   % * dependencies.json lists DebugTools, whose functions PlotRoad calls,
+%   %   % and GPSClass's function prefix, GPS. The same libraries are
+%   %   % installed as before (W037)
 
 
 % TO-DO:

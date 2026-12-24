@@ -1,5 +1,9 @@
 [
+  {"Name": "DebugTools",
+   "URL": "https://github.com/ivsg-psu/Errata_Tutorials_DebugTools",
+   "Subfolders": ["Functions", "Data"]},
   {"Name": "GPSClass",
    "URL": "https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass",
-   "Subfolders": ["Functions"]}
+   "Subfolders": ["Functions"],
+   "Prefix": "GPS"}
 ]
