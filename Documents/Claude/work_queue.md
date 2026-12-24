@@ -17,7 +17,7 @@ Next IDs: Q101 · S001 · W041 · D051 · T011 · B011 · L010 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-24 01:42. One open card, waiting on Templates. Release PlotRoad_v2026_12_24 (W037, W038, W039) is made by Sean (tag on fefb314, pull request #26). The release test passes on MATLAB R2025b Update 7 too (2026-12-24 01:39, 29 of 29). Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
+*As of: 2026-12-24 02:23. One open card, waiting on Templates. Release PlotRoad_v2026_12_24 (W037, W038, W039) is made by Sean (tag on fefb314, pull request #26). The release test passes on MATLAB R2025b Update 7 too (2026-12-24 01:39, 29 of 29). Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
 
 ### #1 The template's demo navigator no longer shrinks a plot that has a color bar, as PlotRoad's copy no longer does
 *PlotRoad found this bug (B010) in the template's newer navigator and fixed it in its own copy. Request REQ_PlotRoad_W040 sent to Templates 2026-12-23 23:44, with the fix and its test (Sean's Q098 A).*
@@ -26,14 +26,14 @@ Next IDs: Q101 · S001 · W041 · D051 · T011 · B011 · L010 · R001
 - **What:** Templates makes the same fix in `fcn_Templates_demoPanels`, with a test, in a release.
 - **Why:** every repo that copies the template gets the bug, and PlotRoad's copy differs from the template until then.
 - **How:** change request through the shared requests folder (skill change-requests).
-- **Then:** when Templates' receipt says Done, check the release; PlotRoad's copy then matches the template again.
+- **Then:** when Templates' receipt says Done, copy their released navigator and its tests into PlotRoad, compare all 8 demos before and after (claudeRun_W038_picsA, B, C and _compare), and run the affected tests. Their version also fixes two faults PlotRoad's copy may share (receipt, 2026-12-24 02:19): (1) the plot still shrinks in a figure too short for the layout (they measured 0.689 to 0.262 in six steps at 760 x 300 pixels, template before the fix); (2) after resizing the figure with a color bar shown, the plot takes its full width and the bar's label is cut off (not tested in PlotRoad).
 - **Next by:** Templates
-- **Next:** Templates' session takes the request.
-- **Sean's part:** Unattended: nothing here.
-- **Duration:** Claude 5 min to check the receipt
-- **Can start:** after Templates' receipt
-- **Waits on:** Templates (REQ_PlotRoad_W040, sent 2026-12-23 23:44)
-- **As of:** 2026-12-23 23:44
+- **Next:** Templates releases the fix (taken as their W051; made and tested on their branch, not released).
+- **Sean's part:** Unattended until the merge.
+- **Duration:** Claude about 30 min after their release
+- **Can start:** after Templates' release
+- **Waits on:** Templates (REQ_PlotRoad_W040, taken 2026-12-24 02:19 as W051)
+- **As of:** 2026-12-24 02:23
 - **ID:** W040
 
 ## Someday (kit-wide, listed for sight only)
@@ -146,7 +146,7 @@ Next IDs: Q101 · S001 · W041 · D051 · T011 · B011 · L010 · R001
 
 ## Done (last two weeks)
 *Finished items, newest first.*
-- 2026-12-24 01:42 Release PlotRoad_v2026_12_24 made by Sean, from Claude's notes (pull request #26; tag on fefb314, seen by Claude; `main` identical to the tested branch a4c2a1e). It carries W037, W038 and W039. Release test 2026-12-23 23:50 passed, 29 of 29; rerun 2026-12-24 01:39 after Sean's update to MATLAB R2025b Update 7: 29 of 29, no failures or warnings (log Project_PlotRoad\scratch\W013_releaseTest_2026-12-24_0139.txt). Not checked: a fresh install into an empty Utilities folder; calls to plotTraces in other repos.
+- 2026-12-24 01:42 Release PlotRoad_v2026_12_24 made by Sean, from Claude's notes (pull request #26; tag on fefb314, seen by Claude; `main` identical to the tested branch a4c2a1e). It carries W037, W038 and W039. Release test 2026-12-23 23:50 passed, 29 of 29; rerun 2026-12-24 01:39 after Sean's update to MATLAB R2025b Update 7: 29 of 29, no failures or warnings (log Project_PlotRoad\scratch\W013_releaseTest_2026-12-24_0139.txt). Fresh install checked 2026-12-24 02:22 (Sean's request), in a scratch copy with no Utilities folder, on R2025b Update 7: script_demo_plotRoad installed DebugTools_2026_12_23c and GPSClass_v2023_06_29 once each, demo 4 played, a second run changed nothing, and the plotTraces and plotLL tests passed from the copy (30 and 27 sections; Project_PlotRoad\scratch\claudeRun_freshInstall.m). The start-up line names DebugTools twice, as expected until bootstrap v1.8. Not checked: calls to plotTraces in other repos.
 - 2026-12-23 23:44 W039 fcn_plotRoad_plotTraces plots nothing when no figure number is given (it used figure 678532), as the template and every other PlotRoad function do; the outputs are unchanged (Q099 A, D049; review A6). Six test cases that relied on the default now name their figure; new TEST case 20016. Its test script passes, 30 of 30 sections, and demo 4, which uses it, plays. Calls in other repos not checked: name it under "What may break" in the next release notes. Merged by Sean, pull request #26 (fefb314); released in PlotRoad_v2026_12_24.
 - 2026-12-23 23:34 W038 (was card #1) PlotRoad's demo navigator and its tests are the template's newer ones (Templates_2026_12_23), with B009 (closing mid-draw) and B010 (the plot shrinking beside a color bar, the template's own bug) fixed. Demos 1, 2, 4 and 5 clear their own titles. Checked: before-and-after pictures of all 8 demos match, except plots about 1% of the window shorter; navigator, menu, icon and README tests pass; T010 passed on screen. The README also got the missing notes of PlotRoad_v2026_12_20. Merged by Sean, pull request #25 (34a2420), which also carried W037. Released in PlotRoad_v2026_12_24.
 - 2026-12-23 22:54 W037 PlotRoad's dependency list passes DebugTools' new release check with no warnings (was 3 on DebugTools_2026_12_23c). dependencies.json lists DebugTools (Q096 A: 10 functions call two of its helpers) and gives GPSClass its function prefix, GPS; the README test's made-up function is myTest_addOne (Q097 B). Checked hidden: the dependency check 0 warnings, the changed test script 17 of 17 sections. Not run: a fresh install with the new list. On the records branch (L009), not yet on main.
