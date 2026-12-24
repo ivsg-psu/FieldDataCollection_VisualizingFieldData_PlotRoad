@@ -178,7 +178,7 @@ PlotRoad lists the libraries it uses directly in dependencies.json, at the repo 
 
 ## Functions
 
-Each function takes its figure number as the option `FigNum=` (for example `fcn_plotRoad_plotXY(XYdata, 'b-', FigNum=1)`). The older form, with the figure number as the last input (`fcn_plotRoad_plotXY(XYdata, 'b-', 1)`), still works and gives the same result; it will be removed once no code uses it. `FigNum=-1` runs in fast mode: no input checks, no plot. `fcn_plotRoad_plotTraces` takes three figure numbers, so it keeps its inputs as they are.
+Each function takes its figure number as the option `FigNum=` (for example `fcn_plotRoad_plotXY(XYdata, 'b-', FigNum=1)`). The older form, with the figure number as the last input (`fcn_plotRoad_plotXY(XYdata, 'b-', 1)`), still works and gives the same result; it will be removed once no code uses it. `FigNum=-1` runs in fast mode: no input checks, no plot. `fcn_plotRoad_plotTraces` takes three figure numbers, so it keeps its inputs as they are; it makes only the plots given a figure number.
 
 ### Core Functions
 
@@ -838,6 +838,29 @@ NOTE: future versions may add GeoJSON, TopoJSON, or ASCII STL export, which GitH
 ## Release notes
 
 Releases are listed newest first. Each release is installed from GitHub.
+
+### PlotRoad_v2026_12_24
+
+A small release: `fcn_plotRoad_plotTraces` plots only when given a figure number, and the demos use the IVSG template's newer demo window.
+
+**What's new**
+
+* **Newer demo window.** `fcn_plotRoad_demoPanels` follows the IVSG template's version of 2026-12-23. Each step starts with a clean plot, a step may give the plot its own title, a long legend gets smaller text, and a panel may ask for zoom controls (`AnimationControls = true`). The eight menu demos look as before.
+* **DebugTools is listed in dependencies.json**, since PlotRoad's functions call two of its functions. The same libraries are installed as before.
+
+**Fixed**
+
+* **`fcn_plotRoad_plotTraces` no longer opens a figure nobody asked for.** With no figure number it plots nothing and only returns its outputs, as PlotRoad's other data-plotting functions do. Before, it plotted the trace on a map in figure 678532.
+* **Closing a demo's window while it is drawing** no longer stops with an error.
+
+**What may break**
+
+* **Calls to `fcn_plotRoad_plotTraces` with no figure number no longer show a plot.** To get the map plot back, give a figure number as the sixth input: `fcn_plotRoad_plotTraces(trace, "LLA", [], [], [], 1)`. The outputs are the same as before.
+* **Panel demos of your own** that use `fcn_plotRoad_demoPanels`: a step that relied on limits, labels, colors or an erased title from an earlier step must now set them itself.
+
+**How to update**
+
+* Run `script_demo_plotRoad` in a repo that installs PlotRoad: its installer picks up the newest release.
 
 ### PlotRoad_v2026_12_20
 
