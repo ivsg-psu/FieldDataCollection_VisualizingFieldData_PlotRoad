@@ -67,6 +67,12 @@
 % 2026_12_23 - plotTraces plots nothing without a figure number; the
 %   % template's newer demo navigator; dependencies.json lists DebugTools:
 %   % release PlotRoad_v2026_12_24
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - fcn_plotRoad_demoPanels and its test match the template's again
+%   % (Templates_2026_12_24): with a color bar, a demo's plot keeps its
+%   % size in a short window too, and the bar stays in view after the
+%   % window is resized (not released yet)
 
 
 % TO-DO:

@@ -341,6 +341,14 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %   %   % quietly (it stopped with an error, PlotRoad bug B009)
 % - Fixed here, not yet in the template: the plot no longer shrinks at
 %   % every step of a demo with a color bar (PlotRoad bug B010)
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - brought in the template's own fix of B010 (release
+%   % Templates_2026_12_24, PlotRoad W040), so the two match again:
+%   % * The plot also keeps its size in a figure too short for the layout,
+%   %   % where it still shrank at every step (PlotRoad bug B011)
+%   % * Resizing the figure while a color bar is shown keeps room for the
+%   %   % bar: the step is drawn again (before, the bar's label was cut off)
 
 % TO-DO:
 %
@@ -561,6 +569,10 @@ setappdata(demoFigure, 'demoPanelsState', state);
 setappdata(demoFigure, 'demoPanelsRedraw', @() fcn_INTERNAL_redraw(demoFigure));
 set(demoFigure, 'WindowKeyPressFcn', @(figureHandle, keyEvent) fcn_INTERNAL_keyPressed(figureHandle, keyEvent));
 set(demoFigure, 'SizeChangedFcn', @(figureHandle, ~) fcn_INTERNAL_layout(figureHandle));
+% The plot box every step starts from. fcn_INTERNAL_layout changes it when it
+% places the plot; in a figure too short for that, this first one stays. (Set
+% at every start: a reused figure still holds the last demo's.)
+setappdata(demoFigure, 'demoPanelsPlotBox', get(demoAxes, 'InnerPosition'));
 fcn_INTERNAL_layout(demoFigure);
 
 fcn_INTERNAL_render(demoFigure);
@@ -852,8 +864,15 @@ axesBottom = (stripHeight + 2 + legendBandHeight + 46)/figureHeight;
 axesTop = 0.77; % the narration ends at 0.80: room for a step's own title
 if ~isempty(state) && axesBottom < axesTop - 0.05
     plotBox = [0.10 axesBottom 0.80 axesTop-axesBottom];
-    set(state.Axes, 'Units', 'normalized', 'PositionConstraint', 'innerposition', 'InnerPosition', plotBox);
-    setappdata(demoFigure, 'demoPanelsPlotBox', plotBox); % each step starts from it (bug B010)
+    setappdata(demoFigure, 'demoPanelsPlotBox', plotBox); % each step starts from it (fcn_INTERNAL_render)
+    % With a color bar shown (the reader has resized the figure), the axes
+    % are not placed here but by drawing the step again, below: placed while
+    % they hold a color bar, they take the whole box from then on, and the
+    % bar's label is cut off at the figure's edge
+    flagHasColorbar = ~isempty(findall(demoFigure, 'Type', 'colorbar'));
+    if ~flagHasColorbar
+        set(state.Axes, 'Units', 'normalized', 'PositionConstraint', 'innerposition', 'InnerPosition', plotBox);
+    end
     % The zoom controls, if any panel has them: inside the plot box's top
     % right corner
     zoomRight = 0.90*figureWidth - 6;
@@ -863,6 +882,9 @@ if ~isempty(state) && axesBottom < axesTop - 0.05
     set(findobj(demoFigure, 'Tag', 'demoPanels_zoomOut'), 'Position', [zoomRight-90 zoomBottom 22 22]);
     fcn_INTERNAL_placeLegend(demoFigure);
     fcn_INTERNAL_drawProgress(demoFigure); % its marker box is sized in pixels
+    if flagHasColorbar
+        fcn_INTERNAL_redraw(demoFigure);
+    end
 end
 end % Ends fcn_INTERNAL_layout
 
@@ -1500,15 +1522,13 @@ if flagNewPanel
 end
 % The main axes as new: empty, shown, with MATLAB's default look, so that
 % nothing another step set (limits, scales, ticks, labels, colours) is left
-% over (VDClass W112). The plot box is the one fcn_INTERNAL_layout set, not
-% the one the axes have now: a color bar makes the axes narrower, and
-% reading that back made the plot shrink at every step (bug B010).
+% over (VDClass W112). The plot box is the one kept by the layout, never
+% read back from the axes: a color bar makes the axes narrower, and they stay
+% so when it goes, so the plot would shrink at every step (PlotRoad W040;
+% test case 90005).
 legend(demoAxes, 'off');
 colorbar(demoAxes, 'off');
 plotBox = getappdata(demoFigure, 'demoPanelsPlotBox');
-if isempty(plotBox) % a figure too short for the layout to place the plot
-    plotBox = get(demoAxes, 'InnerPosition');
-end
 cla(demoAxes, 'reset');
 set(demoAxes, 'Units', 'normalized', 'PositionConstraint', 'innerposition', 'InnerPosition', plotBox);
 hold(demoAxes, 'on');

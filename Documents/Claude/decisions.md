@@ -312,3 +312,9 @@ The open questions, answered.
 - Q025 "A: Keep all three": the goals G1 to G3 stay as written; the (draft) marks come off.  ← Q025
 - Q027 "A: Close it": bug B001 (hidden test figures on Sean's screen) is closed.  ← Q027
 Affects: W039, W040, B001, the Goals section.
+
+## D050 · 2026-12-24 about 12:02 AM ET (recorded 01:43) · Sean Brennan
+Stopping hidden MATLABs that blocked Sean's MATLAB update.
+- Q100 "A: Stop all three": Claude stopped three idle hidden MATLABs it had not started: 68728 (a BoundaryXP3D run), 98452 (a Greedy run) and 24776 (the MATLAB shared by Claude desktop sessions). It also stopped 24776's leftover helper process, 91500, which the question had not named; Sean was told. Anything those runs had not saved is lost.  ← Q100
+- One-time approval, for that update only. The update is done: MATLAB R2025b Update 7.
+Affects: none in PlotRoad; the BoundaryXP3D and Greedy sessions may need to repeat their runs.
