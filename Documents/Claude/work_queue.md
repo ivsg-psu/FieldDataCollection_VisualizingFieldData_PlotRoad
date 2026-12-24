@@ -1,12 +1,12 @@
 # Work queue: PlotRoad
-Next IDs: Q099 · S001 · W039 · D049 · T011 · B011 · L010 · R001
+Next IDs: Q100 · S001 · W041 · D050 · T011 · B011 · L010 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
-*Status 2026-12-17 12:29: all three goals are met (G2 with the README check's merge, pull request #12). All three are still Claude's drafts (Q025). The open cards below are follow-ups, not steps toward an unmet goal; the next goal is Sean's call.*
-- **G1 (draft) Every PlotRoad function does what its header says, in normal and fast mode, and a test shows it.** Done when: the full release test (`fcn_DebugTools_testRepoForRelease`) passes. **Met** 2026-12-17 06:38 (hidden run, 23 of 23).
-- **G2 (draft) A new IVSG student can learn PlotRoad from its demo menu and README alone.** Done when: Sean has reviewed every menu demo, and a test checks the README against the code. **Met** 2026-12-17 12:28: demos reviewed (T004, 03:00); the README test merged (pull request #12, 4bad08c).
-- **G3 (draft) Other IVSG repos install a current PlotRoad release on the current IVSG template.** Done when: a GitHub release built on template v1.6 exists (v1.4 until Sean's Q040 A, 2026-12-17). **Met**: PlotRoad_v2026_12_17 (06:52).
+*Status 2026-12-17 12:29: all three goals are met (G2 with the README check's merge, pull request #12). Sean confirmed all three as written on 2026-12-23 (Q025 A, D049). The open cards below are follow-ups, not steps toward an unmet goal; the next goal is Sean's call.*
+- **G1 Every PlotRoad function does what its header says, in normal and fast mode, and a test shows it.** Done when: the full release test (`fcn_DebugTools_testRepoForRelease`) passes. **Met** 2026-12-17 06:38 (hidden run, 23 of 23).
+- **G2 A new IVSG student can learn PlotRoad from its demo menu and README alone.** Done when: Sean has reviewed every menu demo, and a test checks the README against the code. **Met** 2026-12-17 12:28: demos reviewed (T004, 03:00); the README test merged (pull request #12, 4bad08c).
+- **G3 Other IVSG repos install a current PlotRoad release on the current IVSG template.** Done when: a GitHub release built on template v1.6 exists (v1.4 until Sean's Q040 A, 2026-12-17). **Met**: PlotRoad_v2026_12_17 (06:52).
 
 ## Names
 - **Menu demos (MD1–MD7)**: the seven demos in `DemoScripts/` that `script_demo_plotRoad` offers in its menu figure (pointsXY, points3D, maps, traces, lanes, animation, testTrackDrive); since 2026-12-17 each is a panel demo with a guide `Documents/Documentation_PlotRoad_DemoExplanation_<topic>.md`.
@@ -17,7 +17,24 @@ Next IDs: Q099 · S001 · W039 · D049 · T011 · B011 · L010 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-23 23:34. No open cards. W038 (the newer demo navigator) merged as pull request #25 (34a2420). Merged but not released since PlotRoad_v2026_12_20: W037 and W038; a release is Sean's call. Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
+*As of: 2026-12-23 23:44. One open card, waiting on Templates. Not released since PlotRoad_v2026_12_20: W037 and W038 (merged, pull request #25) and W039 (on branch claude/2026-12-23-records, not merged); a release is Sean's call. Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
+
+### #1 The template's demo navigator no longer shrinks a plot that has a color bar, as PlotRoad's copy no longer does
+*PlotRoad found this bug (B010) in the template's newer navigator and fixed it in its own copy. Request REQ_PlotRoad_W040 sent to Templates 2026-12-23 23:44, with the fix and its test (Sean's Q098 A).*
+- **Status:** Blocked
+- **Goal:** G3
+- **What:** Templates makes the same fix in `fcn_Templates_demoPanels`, with a test, in a release.
+- **Why:** every repo that copies the template gets the bug, and PlotRoad's copy differs from the template until then.
+- **How:** change request through the shared requests folder (skill change-requests).
+- **Then:** when Templates' receipt says Done, check the release; PlotRoad's copy then matches the template again.
+- **Next by:** Templates
+- **Next:** Templates' session takes the request.
+- **Sean's part:** Unattended: nothing here.
+- **Duration:** Claude 5 min to check the receipt
+- **Can start:** after Templates' receipt
+- **Waits on:** Templates (REQ_PlotRoad_W040, sent 2026-12-23 23:44)
+- **As of:** 2026-12-23 23:44
+- **ID:** W040
 
 ## Someday (kit-wide, listed for sight only)
 - SD010 (Sean heavy) rename plotRoad → PlotRoad, SD011 Name=Value both-form functions (kit's someday list; listed here for sight only). SD011 in PlotRoad so far: FigNum= only (W025); a Name=Value option for a text input such as plotFormat is ambiguous with old calls (a shortened name: 'p' reads as PlotFormat), so it needs its own plan.
@@ -27,18 +44,14 @@ Next IDs: Q099 · S001 · W039 · D049 · T011 · B011 · L010 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- Q011 (asked 2026-12-09 while Sean was away; Claude went ahead on A) fcn_plotRoad_plotTraces.m: when no figure number is given, it plots the trace in latitude-longitude into figure 678532 (review A6). Should that stay? (A) *Recommended, applied for now:* keep it; DEMO case 10001 and users rely on "plot without naming a figure". (B) Plot nothing unless a figure number is given, like the other functions; changes what users see, so every caller must be listed first. Fast mode (-1) no longer plots either way.
-- Q025 (asked 2026-12-15, at the change to cards) The work queue's three goals are Claude's drafts, marked (draft): G1 every PlotRoad function does what its header says, in normal and fast mode, and a test shows it; G2 a new IVSG student can learn PlotRoad from its demo menu and README alone; G3 other IVSG repos install a current PlotRoad release on the current IVSG template. (A) *Recommended:* keep all three as written; the (draft) marks come off. (B) Sean rewords, adds or drops goals; each card's Goal field follows.
-- Q027 (asked 2026-12-15 00:57) Bug B001 (hidden test figures showed on Sean's screen) was fixed with `-noFigureWindows`, and the full rerun on 2026-12-09 passed 20 of 20. Close it? (A) *Recommended:* close it; no window was reported since. (B) Keep it open; Sean saw a window during or after that rerun.
-- Q098 (asked 2026-12-23) The template's demo navigator (Templates_2026_12_23) has a bug PlotRoad found and fixed in its own copy: with a color bar, a demo's plot shrinks at every step (B010). Send it to Templates as a change request, with the fix and its test? (A) *Recommended:* send it; every repo copying the template gets the bug. (B) Not now; it stays recorded here.
-
+- None open. Answered 2026-12-23: Q011 (as Q099), Q025, Q027, Q098 (D049).
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
 - None open. Passed and closed tests (T001 to T010): Item notes, "Finished tests".
 
 ## Bugs (open)
-- B001 (hidden test figures showed on Sean's screen; fixed with `-noFigureWindows`, D010): closes with Sean's answer to Q027. Full record: Item notes, "Closed and closing bugs". B004 to B010 are closed.
+- None open. B001 to B010 are closed; records in Item notes, "Closed bugs", and Done.
 
 ## Rules learned (to place into the kit)
 *L001 to L008 moved below Item notes 2026-12-20 19:28, unchanged, so the start-up text shows every card. New L-items go here.*
@@ -58,7 +71,7 @@ Next IDs: Q099 · S001 · W039 · D049 · T011 · B011 · L010 · R001
 - T004 (the panel demos on screen) passed 2026-12-17 03:00 (D020).
 - T001 (MD1 look and pace) passed 2026-12-10 15:47.
 
-### Closed and closing bugs (moved here 2026-12-20 19:28, text unchanged; B001 closes with Q027)
+### Closed bugs (moved here 2026-12-20 19:28, text unchanged)
 - B010 (CLOSED 2026-12-23 23:34 in PlotRoad: merged, pull request #25; Templates still has it, Q098) With a color bar, a demo's plot shrinks at every step (found 2026-12-23 by W038's before-and-after pictures; in the template's navigator, releases Templates_2026_12_22 and _23, never in a PlotRoad release).
   - Repro: the template's fcn_Templates_demoPanels with a drawing function that adds a color bar; step forward. Demo 2's plot width went from 0.69 of the window to 0.009 after a few steps.
   - Cause: each step reads the plot's box back from the axes, which the color bar has made narrower, and starts the next step from it.
@@ -99,7 +112,7 @@ Next IDs: Q099 · S001 · W039 · D049 · T011 · B011 · L010 · R001
   - Actual: the narration starts "Step 4:". Cause: the demos (and the template's rule, demo script v2.0) label panels Goal, Setup, Step 1..k, Summary, so Step k sits on panel k+2. Same in all seven demos (screenshots: demo 2 panel 6, demo 3 panel 3).
   - Fix (Q044 A, D022): every narration line starts "Panel n:" with the navigator's number, "(goal)", "(setup)", "(summary)" added to the first, second and last. Template change request W026 (Q045 A).
   - Fixed 2026-12-17 in all seven demos (51 labels, by script, checked against each demo's panel count). Guard: Claude's hidden demo check asserts each panel's narration starts with "Panel <n>" (claudeRun_W023_checkDemos; all seven pass). Closes with Sean's retest (T005b).
-- B001 Claude's hidden test run showed figures on Sean's screen (Sean, 2026-12-08 16:17: "Test plots are bleeding through into user visibility.")
+- B001 (CLOSED 2026-12-23 23:44, Q027 A, D049) Claude's hidden test run showed figures on Sean's screen (Sean, 2026-12-08 16:17: "Test plots are bleeding through into user visibility.")
   - Repro: `matlab -batch "claudeRun_plotRoadTests" -sd "<Project_PlotRoad>\scratch"`; the runner sets `DefaultFigureVisible` 'off', then runs the 20 test scripts.
   - Expected: no window on Sean's screen.
   - Actual: figures appeared. Cause (from reading the code): the functions call `figure(figNum)` on a figure that already exists (a test plots twice into one number), and `figure(n)` on a hidden figure makes it visible (skill matlab-from-claude §5). So `DefaultFigureVisible` cannot keep IVSG tests hidden.
@@ -133,6 +146,7 @@ Next IDs: Q099 · S001 · W039 · D049 · T011 · B011 · L010 · R001
 
 ## Done (last two weeks)
 *Finished items, newest first.*
+- 2026-12-23 23:44 W039 fcn_plotRoad_plotTraces plots nothing when no figure number is given (it used figure 678532), as the template and every other PlotRoad function do; the outputs are unchanged (Q099 A, D049; review A6). Six test cases that relied on the default now name their figure; new TEST case 20016. Its test script passes, 30 of 30 sections, and demo 4, which uses it, plays. Calls in other repos not checked: name it under "What may break" in the next release notes. On branch claude/2026-12-23-records, not merged.
 - 2026-12-23 23:34 W038 (was card #1) PlotRoad's demo navigator and its tests are the template's newer ones (Templates_2026_12_23), with B009 (closing mid-draw) and B010 (the plot shrinking beside a color bar, the template's own bug) fixed. Demos 1, 2, 4 and 5 clear their own titles. Checked: before-and-after pictures of all 8 demos match, except plots about 1% of the window shorter; navigator, menu, icon and README tests pass; T010 passed on screen. The README also got the missing notes of PlotRoad_v2026_12_20. Merged by Sean, pull request #25 (34a2420), which also carried W037. Not released yet.
 - 2026-12-23 22:54 W037 PlotRoad's dependency list passes DebugTools' new release check with no warnings (was 3 on DebugTools_2026_12_23c). dependencies.json lists DebugTools (Q096 A: 10 functions call two of its helpers) and gives GPSClass its function prefix, GPS; the README test's made-up function is myTest_addOne (Q097 B). Checked hidden: the dependency check 0 warnings, the changed test script 17 of 17 sections. Not run: a fresh install with the new list. On the records branch (L009), not yet on main.
 - 2026-12-23 22:54 W030 (was card #1) DebugTools' release check no longer counts names in comments, and sees GPSClass used through its class GPS. Receipt Done (DebugTools_2026_12_22). Checked by PlotRoad's release test on DebugTools_2026_12_23c, installed by Sean: all 9 false lines of 2026-12-20 but fcn_GPS_ and fcn_testRepo_ are gone; those two and a new, correct one (DebugTools not listed) were settled here as W037. The 29 test scripts ran with no failure (3.4 min).

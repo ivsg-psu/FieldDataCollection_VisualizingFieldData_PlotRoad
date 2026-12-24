@@ -178,7 +178,7 @@ PlotRoad lists the libraries it uses directly in dependencies.json, at the repo 
 
 ## Functions
 
-Each function takes its figure number as the option `FigNum=` (for example `fcn_plotRoad_plotXY(XYdata, 'b-', FigNum=1)`). The older form, with the figure number as the last input (`fcn_plotRoad_plotXY(XYdata, 'b-', 1)`), still works and gives the same result; it will be removed once no code uses it. `FigNum=-1` runs in fast mode: no input checks, no plot. `fcn_plotRoad_plotTraces` takes three figure numbers, so it keeps its inputs as they are.
+Each function takes its figure number as the option `FigNum=` (for example `fcn_plotRoad_plotXY(XYdata, 'b-', FigNum=1)`). The older form, with the figure number as the last input (`fcn_plotRoad_plotXY(XYdata, 'b-', 1)`), still works and gives the same result; it will be removed once no code uses it. `FigNum=-1` runs in fast mode: no input checks, no plot. `fcn_plotRoad_plotTraces` takes three figure numbers, so it keeps its inputs as they are; it makes only the plots given a figure number.
 
 ### Core Functions
 

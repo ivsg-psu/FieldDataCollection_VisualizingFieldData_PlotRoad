@@ -52,6 +52,11 @@
 %   % 20014 (each bad input gives its own error ID) and 20015 (inputs
 %   % given as [] act as if left out). No FigNum= cases: the function
 %   % takes three figure numbers, so it has no FigNum= option
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - With no figure number, plotTraces now plots nothing (W039): added TEST
+%   % case 20016 for it. The cases that relied on the default plot (10001
+%   % to 10003, 20007 to 20009) name their figure, and check it opened
 
 % TO-DO:
 % 
@@ -81,10 +86,10 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXX: DEMO cases\n');
 
-%% DEMO case: Input ENU coordinates and plot a trace in only LLA (do not specify any figure number)
+%% DEMO case: Input ENU coordinates and plot a trace in only LLA coordinates
 
 figNum = 10001; 
-titleString = sprintf('DEMO case: Input ENU coordinates and plot a trace in only LLA (do not specify any figure number)');
+titleString = sprintf('DEMO case: Input ENU coordinates and plot a trace in only LLA coordinates');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
@@ -104,9 +109,11 @@ Trace_coordinates = 1.0e+02 * [
 ];
 
 input_coordinates_type = "ENU";
-[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type);
+LLA_figNum = figNum; % the figure for the LLA plot; with no figure number, nothing is plotted
+[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type, [], [], [], LLA_figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+figHandle = findall(groot,'Type','figure','Number',figNum);
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(LLA_trace));
@@ -135,8 +142,8 @@ else
 end
 
 
-% % Make sure plot opened up
-% assert(isequaln(get(gcf,'Number'),figNum));
+% Make sure plot opened up: this case's figure has map axes in it
+assert(~isempty(findobj(figHandle,'Type','geoaxes')));
 
 %% DEMO case: input LLA coordinates and plot a trace in only LLA coordinates
 % FieldMeasurements_OriginalTrackLane_OuterMarkerClusterSolidWhite_1
@@ -161,9 +168,11 @@ Trace_coordinates = 1.0e+02 *[
 ];
 
 input_coordinates_type = "LLA";
-[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type);
+LLA_figNum = figNum; % the figure for the LLA plot; with no figure number, nothing is plotted
+[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type, [], [], [], LLA_figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+figHandle = findall(groot,'Type','figure','Number',figNum);
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(LLA_trace));
@@ -192,8 +201,8 @@ else
 end
 
 
-% % Make sure plot opened up
-% assert(isequaln(get(gcf,'Number'),figNum));
+% Make sure plot opened up: this case's figure has map axes in it
+assert(~isempty(findobj(figHandle,'Type','geoaxes')));
 
 
 %% DEMO case: input STH coordinates and plot a trace in only LLA coordinates
@@ -218,9 +227,11 @@ Trace_coordinates = 1.0e+02 * [
     ];
 Trace_coordinates(:,3) = Trace_coordinates(:,1)*0;
 input_coordinates_type = "STH";
-[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type);
+LLA_figNum = figNum; % the figure for the LLA plot; with no figure number, nothing is plotted
+[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type, [], [], [], LLA_figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+figHandle = findall(groot,'Type','figure','Number',figNum);
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(LLA_trace));
@@ -249,8 +260,8 @@ else
 end
 
 
-% % Make sure plot opened up
-% assert(isequaln(get(gcf,'Number'),figNum));
+% Make sure plot opened up: this case's figure has map axes in it
+assert(~isempty(findobj(figHandle,'Type','geoaxes')));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -726,9 +737,11 @@ Trace_coordinates = [
     ];
 
 input_coordinates_type = "ENU";
-[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type);
+LLA_figNum = figNum; % the figure for the LLA plot; with no figure number, nothing is plotted
+[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type, [], [], [], LLA_figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+figHandle = findall(groot,'Type','figure','Number',figNum);
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(LLA_trace));
@@ -756,9 +769,8 @@ else
 	error('Unrecognized input_coordinates_type: %s', input_coordinates_type);
 end
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
+% Make sure plot opened up: this case's figure has map axes in it
+assert(~isempty(findobj(figHandle,'Type','geoaxes')));
 
 
 %% Test case: Plotting when input data (Trace_coordinates) contains NaNs
@@ -785,9 +797,11 @@ nan nan nan
 ];
 
 input_coordinates_type = "ENU";
-[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type);
+LLA_figNum = figNum; % the figure for the LLA plot; with no figure number, nothing is plotted
+[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type, [], [], [], LLA_figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+figHandle = findall(groot,'Type','figure','Number',figNum);
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(LLA_trace));
@@ -841,9 +855,11 @@ nan nan nan
 ];
 
 input_coordinates_type = "ENU";
-[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type);
+LLA_figNum = figNum; % the figure for the LLA plot; with no figure number, nothing is plotted
+[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, input_coordinates_type, [], [], [], LLA_figNum);
 
-sgtitle(titleString, 'Interpreter','none');
+figHandle = findall(groot,'Type','figure','Number',figNum);
+sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(LLA_trace));
@@ -1126,8 +1142,7 @@ Trace_coordinates = 1.0e+02 * [
 -0.591458020164000  -1.513620272760000   0.225949259327000
 ];
 
-% Outputs only (fast mode needs all 8 inputs, so compare two plotted
-% calls, each into its own figure): 3 inputs vs. all 8
+% 3 inputs (no figure number, so outputs only) vs. all 8 (plotted)
 [LLA_short, ENU_short, STH_short] = fcn_plotRoad_plotTraces(Trace_coordinates, "ENU", ([]));
 [LLA_long, ENU_long, STH_long] = fcn_plotRoad_plotTraces(...
     Trace_coordinates, "ENU", ([]), ([]), ([]), (figNum), ([]), ([]));
@@ -1137,11 +1152,38 @@ assert(isequaln(LLA_short, LLA_long));
 assert(isequaln(ENU_short, ENU_long));
 assert(isequaln(STH_short, STH_long));
 
-% The short call plotted into the default LLA figure, 678532; the long one
-% into figNum. Figures are found by handle, not gcf
-assert(~isempty(findall(groot,'Type','figure','Number',678532)));
+% The long call plotted into figNum. Figures are found by handle, not gcf
 assert(~isempty(findall(groot,'Type','figure','Number',figNum)));
 close all;
+
+%% Test case: with no figure number, nothing is plotted
+% Before 2026_12_23 the LLA trace went into figure 678532, which the caller
+% had not named (W039, Q099 A; review A6)
+
+figNum = 20016;
+titleString = sprintf('Test case: with no figure number, nothing is plotted');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+close all;
+
+Trace_coordinates = 1.0e+02 * [
+-0.681049494040000  -1.444101004200000   0.225959982543000
+-0.635840916402000  -1.480360972130000   0.225959615156000
+-0.591458020164000  -1.513620272760000   0.225949259327000
+];
+
+% Each coordinate type, with the figure numbers left out, then given as []
+[LLA_trace, ENU_trace, STH_trace] = fcn_plotRoad_plotTraces(Trace_coordinates, "ENU");
+fcn_plotRoad_plotTraces(LLA_trace, "LLA");
+fcn_plotRoad_plotTraces(STH_trace, "STH");
+fcn_plotRoad_plotTraces(Trace_coordinates, "ENU", [], [], [], [], [], []);
+
+% The outputs are still computed
+assert(isequaln(ENU_trace, Trace_coordinates));
+assert(isequal(size(LLA_trace), size(Trace_coordinates)));
+assert(isequal(size(STH_trace), size(Trace_coordinates)));
+
+% Make sure no figure opened
+assert(isempty(findall(groot,'Type','figure')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

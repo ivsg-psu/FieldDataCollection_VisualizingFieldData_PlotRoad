@@ -73,6 +73,8 @@
 %   %   % a clean plot, a step may have its own title, and zoom controls
 %   %   % are available for animations. Fixed: closing a demo's window
 %   %   % while a step was being drawn stopped with an error (W038, B009)
+%   % * plotTraces: with no figure number, nothing is plotted (it used
+%   %   % figure 678532). May break code that relied on that plot (W039)
 
 
 % TO-DO:

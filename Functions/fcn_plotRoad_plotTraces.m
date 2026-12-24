@@ -49,8 +49,9 @@ function [LLA_trace, ENU_trace, STH_trace]  = fcn_plotRoad_plotTraces(...
 %       all 8 inputs given), skips any input checking or debugging,
 %       nothing is plotted, and only the outputs are computed (fast mode).
 %
-%       If LLA_figNum, ENU_figNum and STH_figNum are all empty, the LLA
-%       trace is plotted in figure 678532.
+%       Only the plots given a figure number are made. If LLA_figNum,
+%       ENU_figNum and STH_figNum are all empty or left out, nothing is
+%       plotted, and only the outputs are computed.
 %
 %       This function has no FigNum= option: it takes three figure
 %       numbers, one per plot, so a single FigNum would not say which plot
@@ -164,6 +165,12 @@ function [LLA_trace, ENU_trace, STH_trace]  = fcn_plotRoad_plotTraces(...
 %   % * The plot titles, and the internal functions' plots, are given
 %   %   their axes handles
 %   % * No change to the outputs or to what is plotted
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - With no figure number given, nothing is plotted, as in every other
+%   % function and in the IVSG template; before, the LLA trace was plotted
+%   % into figure 678532, which the caller had not named (W039, Q099 A;
+%   % review A6). The outputs are unchanged
 
 % TO-DO:
 %
@@ -267,20 +274,12 @@ if isempty(flag_plot_headers_and_tailers)
     flag_plot_headers_and_tailers   = 1;
 end
 
-% Plot unless in fast mode (last input = -1). In fast mode only the
-% outputs are computed.
-flag_do_plots = 1;
-if 1==flag_max_speed
-    flag_do_plots = 0;
-end
-
-% LLA_figNum, ENU_figNum and STH_figNum are used as given; empty means "do
-% not plot this one" (but see the default just below)
-
-
-% If all are empty, default to LLA
-if isempty(LLA_figNum) && isempty(ENU_figNum) && isempty(STH_figNum)
-    LLA_figNum = 678532;
+% Does user want plots? LLA_figNum, ENU_figNum and STH_figNum are used as
+% given: empty means "do not plot this one", so with all three empty, or in
+% fast mode (last input = -1), only the outputs are computed.
+flag_do_plots = 0; % Default is to NOT show plots
+if (0==flag_max_speed) && (~isempty(LLA_figNum) || ~isempty(ENU_figNum) || ~isempty(STH_figNum))
+    flag_do_plots = 1;
 end
 
 % Setup figures if there is debugging

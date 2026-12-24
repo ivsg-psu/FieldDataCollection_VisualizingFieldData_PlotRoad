@@ -304,3 +304,11 @@ Closing the three cards that waited on DebugTools and Templates.
 - Q096 "A: List DebugTools" in dependencies.json, rather than PlotRoad having its own versions of the two helpers it calls (extractPlotFormatFromString, breakArrayByNans).  ← Q096
 - Q097 "B: Change PlotRoad's test", so the release check does not take its made-up function name for another repo's; no request to DebugTools. Done by renaming it myTest_addOne (no fcn_ at the start), simpler than the two pieces the option described.  ← Q097
 Affects: W024, W026, W027, W030, W032, W035, W037, W038.
+
+## D049 · 2026-12-23 between 23:35 and 23:40 ET (answers not timed; recorded 23:44) · Sean Brennan
+The open questions, answered.
+- Q098 "A: Send it": B010 goes to Templates as a change request, with the fix and its test.  ← Q098
+- Q011, Sean's words: "See DebugTools and Template. Sean seems to remember that the recommendation is to explicitly pass handles. This may change the desired choice here." Found: Templates asks for handles in every plotting call, and both repos plot nothing unless given a figure number. So Q011 (Claude had recommended keeping the default plot) was asked again as Q099, reversed: "A: Plot nothing, fix now".  ← Q011, Q099
+- Q025 "A: Keep all three": the goals G1 to G3 stay as written; the (draft) marks come off.  ← Q025
+- Q027 "A: Close it": bug B001 (hidden test figures on Sean's screen) is closed.  ← Q027
+Affects: W039, W040, B001, the Goals section.
