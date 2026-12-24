@@ -47,6 +47,10 @@
 % - The summary (panel 7) shows panel 5's figure, the height colored,
 %   % since the demo is about the height; the trace number was an aside
 %   % (Sean, T005b, 2026-12-17)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Each panel clears the plot's title itself, since the newer navigator
+%   % no longer erases it (W038)
 
 % TO-DO:
 %
@@ -242,6 +246,7 @@ if stage >= 4
 else
     stretch = 1;
 end
+title(demoAxes, ''); % none: the narration says what each panel shows
 grid(demoAxes, 'on');
 set(demoAxes, 'XLim', sceneData.LimitsENU(:,1)', 'YLim', sceneData.LimitsENU(:,2)', 'ZLim', sceneData.LimitsENU(:,3)');
 set(demoAxes, 'DataAspectRatio', [1 1 1/stretch]);

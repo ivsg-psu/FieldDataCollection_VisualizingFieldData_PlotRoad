@@ -292,3 +292,15 @@ Card W034, for unattended work overnight (Sean, 02:39: "Sean is heading to sleep
 - Q092 "A: Yes, fix tonight": the route map's place labels are kept inside the map (limits widened, or a label moved inside when it would be cut), with a test case, on the W034 branch.  ← Q092
 - Q091 "A: Push, report, stop": commit and push claude/2026-12-20-w034-frames with tests passing, write the morning report (merge box and a T-step for the replay on screen), and stop; a trim that fails twice is dropped and reported; nothing merged or sent to Templates without Sean.  ← Q091
 Affects: W034.
+
+## D047 · 2026-12-20 21:47 ET · Sean Brennan
+Merge requests are only for material people on other computers need: "Please stop requesting merges for minor items. Sean's expectation is that merges are used to stage material that others may need, people who are not using this computer. Others do not benefit from handoff updates, work queue updates, etc. They don't even need or expect minor code updates. Rapid merges are meant for large code changes, hot fixes, or obvious bug issues." So records and minor code changes are committed and pushed on a claude/ records branch without a merge request; the next code branch stacks on it, and its one merge request carries both.  ← L009
+Affects: every later commit; CLAUDE.md, Conventions.
+
+## D048 · 2026-12-23 between 22:38 and 22:52 ET (answers not timed; recorded 22:54) · Sean Brennan
+Closing the three cards that waited on DebugTools and Templates.
+- Q094, Sean's words: "Sean just re-ran the installer. The latest version of DebugTools is now installed inside the Utilities folder of PlotRoad" (DebugTools_2026_12_23c); Claude reran the release check on it.  ← Q094
+- Q095 "A: Close both, new card": cards #2 and #3 close; a new card brings Templates' newer navigator and its tests into PlotRoad, which also fixes B009.  ← Q095
+- Q096 "A: List DebugTools" in dependencies.json, rather than PlotRoad having its own versions of the two helpers it calls (extractPlotFormatFromString, breakArrayByNans).  ← Q096
+- Q097 "B: Change PlotRoad's test", so the release check does not take its made-up function name for another repo's; no request to DebugTools. Done by renaming it myTest_addOne (no fcn_ at the start), simpler than the two pieces the option described.  ← Q097
+Affects: W024, W026, W027, W030, W032, W035, W037, W038.

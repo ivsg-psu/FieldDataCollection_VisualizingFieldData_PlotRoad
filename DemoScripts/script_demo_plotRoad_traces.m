@@ -49,6 +49,10 @@
 %   % navigator counts it ("Panel 1 (goal):", "Panel 4:", "Panel 7
 %   % (summary):"), in place of Goal / Setup / Step k / Summary, which
 %   % did not match "Panel n of N" (Sean, T005; bug B004, D022)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Each panel clears the plot's title itself, since the newer navigator
+%   % no longer erases it (W038)
 
 % TO-DO:
 %
@@ -202,9 +206,7 @@ demoFigure = ancestor(demoAxes, 'figure');
 set(demoFigure, 'CurrentAxes', demoAxes);
 figNum = demoFigure.Number;
 
-% The background: white until the traces are drawn. The navigator clears
-% only the axes' children, so a color set in another panel would stay:
-% each panel sets its own.
+% The background: white until the traces are drawn
 set(demoAxes, 'Color', [1 1 1], 'GridColor', [0.15 0.15 0.15]);
 
 % The traces' format: thick white lines
@@ -264,6 +266,7 @@ end
 % The same view and labels in every panel (the plotRoad functions set
 % their own title, labels and limits each time they plot); the zoomed
 % panels keep the full view's shape, so the plot box does not change
+title(demoAxes, ''); % none: the narration says what each panel shows
 grid(demoAxes, 'on');
 axis(demoAxes, 'equal');
 if stage == 5 || stage == 6

@@ -45,6 +45,10 @@
 %   % navigator counts it ("Panel 1 (goal):", "Panel 4:", "Panel 7
 %   % (summary):"), in place of Goal / Setup / Step k / Summary, which
 %   % did not match "Panel n of N" (Sean, T005; bug B004, D022)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Each panel clears the plot's title itself, since the newer navigator
+%   % no longer erases it (W038)
 
 % TO-DO:
 %
@@ -221,7 +225,9 @@ else
 end
 
 % The same view and labels in every panel (the plotRoad functions set
-% their own title and labels each time they plot)
+% their own title and labels each time they plot). No title: the narration
+% says what each panel shows.
+title(demoAxes, '');
 grid(demoAxes, 'on');
 axis(demoAxes, 'equal');
 xlim(demoAxes, sceneData.XLimits);

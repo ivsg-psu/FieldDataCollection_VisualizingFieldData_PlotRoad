@@ -48,6 +48,10 @@
 %   % navigator counts it ("Panel 1 (goal):", "Panel 4:", "Panel 7
 %   % (summary):"), in place of Goal / Setup / Step k / Summary, which
 %   % did not match "Panel n of N" (Sean, T005; bug B004, D022)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Each panel clears the plot's title itself, since the newer navigator
+%   % no longer erases it (W038)
 
 % TO-DO:
 %
@@ -252,6 +256,7 @@ else
     xLimits = sceneData.FullXLimits;
     yLimits = sceneData.FullYLimits;
 end
+title(demoAxes, ''); % none: the narration says what each panel shows
 grid(demoAxes, 'on');
 axis(demoAxes, 'equal');
 xlim(demoAxes, xLimits);

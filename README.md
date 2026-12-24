@@ -166,9 +166,9 @@ The following are the top level directories within the repository:
 
 ### Dependencies
 
-PlotRoad lists the libraries it uses directly in dependencies.json, at the repo root (one entry per library: its Name, its GitHub URL, and the Subfolders to put on the path; each library lists its own dependencies the same way, and the installer installs those too). DebugTools is installed first by the installer itself and is not listed. The following libraries are downloaded and installed automatically by script_demo_plotRoad (see <a href="#installation">Installation</a>):
+PlotRoad lists the libraries it uses directly in dependencies.json, at the repo root (one entry per library: its Name, its GitHub URL, and the Subfolders to put on the path; each library lists its own dependencies the same way, and the installer installs those too). An entry may also give a Prefix, when a library's function names do not start with its Name (GPSClass's start with fcn_GPS_). DebugTools is always installed first. The following libraries are downloaded and installed automatically by script_demo_plotRoad (see <a href="#installation">Installation</a>):
 
-* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, the release test, and turning plot format strings (such as 'b-') into line properties. PlotRoad's functions check their inputs with MATLAB's own functions, not with DebugTools.
+* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, the release test, turning plot format strings (such as 'b-') into line properties, and splitting a trace at its NaN rows. PlotRoad's functions check their inputs with MATLAB's own functions, not with DebugTools.
 
 * [FieldDataCollection_GPSRelatedCodes_GPSClass](https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass) - This library contains code to support conversions among coordinate systems commonly used for GPS data. These include: East-North-Up (ENU), Latitude-Longitude-Altitude (LLA), and Earth-Centered-Earth-Fixed (ECEF) systems. Note that UTM coordinates are not yet supported.
 
@@ -838,6 +838,35 @@ NOTE: future versions may add GeoJSON, TopoJSON, or ASCII STL export, which GitH
 ## Release notes
 
 Releases are listed newest first. Each release is installed from GitHub.
+
+### PlotRoad_v2026_12_20
+
+A drive on a map, replayed smoothly inside any window: a new demo, new options for `fcn_plotRoad_plotDriveOnMap`, and replay frames about twice as fast.
+
+**What's new**
+
+* **Menu demo 8, "A drive on a map"** (`script_demo_plotRoad_driveOnMap`, option 8 of `script_demo_plotRoad`). A simulated campus drive from the Reber Building to the Berkey Creamery, shown in each view of `fcn_plotRoad_plotDriveOnMap` and replayed at the speed chosen with the navigator's speed buttons. Its step-by-step guide is `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`.
+* **`fcn_plotRoad_plotDriveOnMap` draws inside other windows.** `Parent=` draws into an existing figure without clearing it; `Position=` lays the views out inside part of that figure; `AxesTag=` tags the maps, panel and text boxes it makes; `Compact=` uses smaller text and a taller panel, chosen automatically when the space is small.
+* **`plotInfo.DrawAtTime(t)`**, a new output of `fcn_plotRoad_plotDriveOnMap`, moves the drive to time `t` without drawing the maps again (about 40 ms a frame), so your own code can animate it.
+* **Smooth animations in panel demos.** `fcn_plotRoad_demoPanels` takes an optional `FrameFcn` per panel. While playing, it draws frames between one step and the next by the clock, so an animation is smooth at every speed.
+* **New data file** `Data/DriveOnMap_ReberToCreamery.mat`: the simulated drive used by demo 8, from the VDClass repo. Map data © OpenStreetMap contributors (ODbL).
+
+**Faster**
+
+* **Replays draw about twice as many frames.** The panel's legend is no longer redrawn every frame, and the camera's map limits are read only once. Measured: 79 ms a frame before, 42 ms after.
+* **No more map jumps.** Before a replay, the camera's map tiles are loaded along the whole drive, with a waitbar saying about how long.
+
+**Fixed**
+
+* **Place names stay on the route map.** A name near the right edge is written to the left of its point, and a distance mark next to a place no longer covers its name.
+
+**What may break**
+
+* **Replays now wait a few seconds before they start**, while the camera's map tiles load: `Animate` on screen, and the first move with `DrawAtTime` to a new time. The wait shows a waitbar. Code that times a replay's start will see the extra seconds.
+
+**How to update**
+
+* Run `script_demo_plotRoad` in a repo that installs PlotRoad: its installer picks up the newest release. Calls to `fcn_plotRoad_plotDriveOnMap` without the new options draw as before.
 
 ### PlotRoad_v2026_12_19
 

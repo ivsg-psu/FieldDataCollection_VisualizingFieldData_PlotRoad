@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
+Next IDs: Q099 · S001 · W039 · D049 · T011 · B011 · L010 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -17,58 +17,25 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-20 19:28. All three open cards are Blocked on other repos' receipts (none yet, checked 19:28); nothing for Claude or Sean to do on them until a receipt arrives. Latest finished: W031 (demo 8) and W034 (faster replay), released by Sean as PlotRoad_v2026_12_20 (Done, below). Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
+*As of: 2026-12-23 23:33. Card #1 is built, passed on screen (T010), and waits on Sean's merge. The three cards that waited on DebugTools and Templates (W030; W026 with W027, W032, W035; W024) are closed (Done, below); one new card follows from them. Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
 
-### #1 DebugTools' release check stops warning about dependencies PlotRoad does not have
-*The release test (2026-12-17 06:38) warned about dependencies.json: it counted other repos' function prefixes found only in comments and revision histories, and said GPSClass is never called, though PlotRoad uses it through its class `GPS(...)`. A false alarm in DebugTools' check, not a PlotRoad problem. Request REQ_PlotRoad_W030 sent to DebugTools 2026-12-17 12:02 (Sean's Q049 A).*
-- **Status:** Blocked
+### #1 PlotRoad's demo navigator matches the template's newer one, and closing a demo mid-draw is no longer an error
+*Templates took PlotRoad's navigator changes and went further (releases Templates_2026_12_22 and _23): each step starts with a clean plot, optional zoom controls, smaller legend text, a step's own title. It also fixed an error PlotRoad's copy still has, bug B009. Sean chose to bring the newer navigator in (Q095 A, 2026-12-23).*
+- **Status:** Now
 - **Goal:** G3
-- **What:** DebugTools' check skips comments when looking for other repos' prefixes, and counts a library's class (GPSClass's `GPS`) as a use.
-- **Why:** a warning that is always wrong teaches everyone to ignore it, and every IVSG repo runs this check.
-- **How:** change request through the shared requests folder (skill change-requests), with the warning text and every line it matched.
-- **Then:** when DebugTools' receipt says Done, rerun the release check on its new release.
-- **Next by:** DebugTools
-- **Next:** DebugTools' session takes the request.
-- **Sean's part:** Unattended: nothing here.
-- **Duration:** Claude 5 min to check the receipt
-- **Can start:** after DebugTools' receipt
-- **Waits on:** DebugTools (REQ_PlotRoad_W030; no receipt, checked 2026-12-20 19:28). The release test of 2026-12-20 19:15 still gave the same warning.
-- **As of:** 2026-12-20 19:28
-- **ID:** W030
-
-### #2 The Templates demo tools match PlotRoad's fixed copies: stop on Close, open beside the menu, number panels as the navigator does, draw only in the play loop, and draw smooth frames by the clock
-*PlotRoad fixed its copies of the Templates demo menu and navigator (bugs B004 to B007, 2026-12-17 to 12-19) and added frames by the clock (`FrameFcn`, released in PlotRoad_v2026_12_20). Four requests wait in the Templates mailbox, no receipt yet: W026 (labels, the menu's Close, placement), W027 (panel tiles), W032 (draw only in the play loop; Play and Pause as two stacked buttons; replaces W027's Play-button part) and W035 (`FrameFcn` with its test, and W034's method for fast map animations as advice; Sean's Q086 B).*
-- **Status:** Blocked
-- **Goal:** G3
-- **What:** Templates makes the same fixes and the `FrameFcn` option in its demo menu, navigator, tests, demo rules and example demos, in a release.
-- **Why:** every repo copying the template would otherwise get demos that cannot be stopped, labels that disagree with the navigator, and animations that jump from step to step.
-- **How:** change request through the shared requests folder (skill change-requests).
-- **Then:** when the receipt says Done, check the release; PlotRoad's copies then match the template again.
-- **Next by:** Templates
-- **Next:** Templates' session takes the request.
-- **Sean's part:** Unattended: nothing here.
-- **Duration:** Claude 5 min to check the receipt
-- **Can start:** after Templates' receipt
-- **Waits on:** Templates (REQ_PlotRoad_W026, W027, W032, W035; no receipt, checked 2026-12-20 19:28).
-- **As of:** 2026-12-20 19:28
-- **ID:** W026 (with W027, W032, W035)
-
-### #3 The Templates navigator clears map-axes tiles too, as PlotRoad's copy does
-*PlotRoad's copy of the demo navigator deletes leftover map axes (geoaxes) between steps; the template's own copy deletes only Cartesian axes (Sean's Q033 A). Request REQ_PlotRoad_W024 sent to Templates 2026-12-17 02:16. Sean, 12:53: "Need to send this to Templates agent now, if not already done." Checked 13:04: in the Templates mailbox, no receipt yet; its next session start lists it.*
-- **Status:** Blocked
-- **Goal:** G3
-- **What:** the Templates repo adds the same two-line change and test to `fcn_Templates_demoPanels`.
-- **Why:** later copies into other repos would otherwise lose PlotRoad's fix, and the copies would differ.
-- **How:** change request through the shared requests folder (skill change-requests).
-- **Then:** when Templates' receipt says Done, check the release; PlotRoad's copy then matches the template again.
-- **Next by:** Templates
-- **Next:** Templates' session takes the request.
-- **Sean's part:** Unattended: nothing here.
-- **Duration:** Claude 5 min to check the receipt
-- **Can start:** after Templates' receipt
-- **Waits on:** Templates (REQ_PlotRoad_W024; no receipt, checked 2026-12-20 19:28).
-- **As of:** 2026-12-20 19:28
-- **ID:** W024
+- **What:** copy `fcn_Templates_demoPanels` and its test script into PlotRoad as `fcn_plotRoad_demoPanels`, and make the 8 menu demos work with it. The demo menu itself already matches.
+- **Why:** it fixes B009, and a copy that lags the template misses later fixes.
+- **How:** follow the Templates README, "Updating an existing repo". Keep PlotRoad's names, error IDs and history. Each step now starts with a clean plot, so check every demo for a step that relied on limits, labels or colors set by an earlier one: play all 8 hidden, and compare pictures of each panel before and after. Demos 2 (3D view) and 3, 7, 8 (maps) need the closest look. On the same branch, shorten the demo script's released 2026_12_18 history entry to 6 lines (new release-check warning).
+- **Done so far (2026-12-23 23:29, branch claude/2026-12-23-navigator):** the navigator and its test are in; B009 is fixed. The template's version had a bug of its own (B010: with a color bar, the plot shrank at every step), fixed here with a test. Demos 1, 2, 4 and 5 clear their own titles. Before-and-after pictures of all 8 demos match, except that plots are about 1% of the window shorter, as in the template.
+  T010 passed on screen (Sean, 23:33).
+- **Then:** after the merge (MRG16), Sean decides on a release; B010 goes to Templates if Sean says so (Q098).
+- **Next by:** Sean
+- **Next:** merge MRG16.
+- **Sean's part:** Light: the merge.
+- **Duration:** Sean 2 min
+- **Can start:** now
+- **As of:** 2026-12-23 23:33
+- **ID:** W038
 
 ## Someday (kit-wide, listed for sight only)
 - SD010 (Sean heavy) rename plotRoad → PlotRoad, SD011 Name=Value both-form functions (kit's someday list; listed here for sight only). SD011 in PlotRoad so far: FigNum= only (W025); a Name=Value option for a text input such as plotFormat is ambiguous with old calls (a shortened name: 'p' reads as PlotFormat), so it needs its own plan.
@@ -81,13 +48,23 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 - Q011 (asked 2026-12-09 while Sean was away; Claude went ahead on A) fcn_plotRoad_plotTraces.m: when no figure number is given, it plots the trace in latitude-longitude into figure 678532 (review A6). Should that stay? (A) *Recommended, applied for now:* keep it; DEMO case 10001 and users rely on "plot without naming a figure". (B) Plot nothing unless a figure number is given, like the other functions; changes what users see, so every caller must be listed first. Fast mode (-1) no longer plots either way.
 - Q025 (asked 2026-12-15, at the change to cards) The work queue's three goals are Claude's drafts, marked (draft): G1 every PlotRoad function does what its header says, in normal and fast mode, and a test shows it; G2 a new IVSG student can learn PlotRoad from its demo menu and README alone; G3 other IVSG repos install a current PlotRoad release on the current IVSG template. (A) *Recommended:* keep all three as written; the (draft) marks come off. (B) Sean rewords, adds or drops goals; each card's Goal field follows.
 - Q027 (asked 2026-12-15 00:57) Bug B001 (hidden test figures showed on Sean's screen) was fixed with `-noFigureWindows`, and the full rerun on 2026-12-09 passed 20 of 20. Close it? (A) *Recommended:* close it; no window was reported since. (B) Keep it open; Sean saw a window during or after that rerun.
+- Q098 (asked 2026-12-23) The template's demo navigator (Templates_2026_12_23) has a bug PlotRoad found and fixed in its own copy: with a color bar, a demo's plot shrinks at every step (B010). Send it to Templates as a change request, with the fix and its test? (A) *Recommended:* send it; every repo copying the template gets the bug. (B) Not now; it stays recorded here.
 
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- None open. Passed and closed tests (T001 to T009): Item notes, "Finished tests".
+- None open. Passed and closed tests (T001 to T010): Item notes, "Finished tests".
 
 ## Bugs (open)
+- B009 Closing a demo's window while a step is being drawn stops with an error (found 2026-12-23 by comparing with Templates' navigator; card #1, W038).
+  - Repro: `matlab -batch "claudeRun_closeWhileDrawing" -noFigureWindows -sd "<Project_PlotRoad>\scratch"`: the figure is deleted inside a step's drawing function.
+  - Expected: the demo ends quietly. Actual: `MATLAB:title:InvalidTarget`, "Invalid target.", at step 1 and at step 2; no error when the figure stays open (2026-12-23 hidden run).
+  - Cause: fcn_plotRoad_demoPanels does not check that its figure still exists after the drawing function returns. Templates' copy does (its BUG case 90003, which comes in with W038 as the guard).
+  - Fixed 2026-12-23 on branch claude/2026-12-23-navigator; BUG case 90003 passes. Closes with the merge.
+- B010 With a color bar, a demo's plot shrinks at every step (found 2026-12-23 by W038's before-and-after pictures; in the template's navigator, releases Templates_2026_12_22 and _23, never in a PlotRoad release).
+  - Repro: the template's fcn_Templates_demoPanels with a drawing function that adds a color bar; step forward. Demo 2's plot width went from 0.69 of the window to 0.009 after a few steps.
+  - Cause: each step reads the plot's box back from the axes, which the color bar has made narrower, and starts the next step from it.
+  - Fixed in PlotRoad's copy: each step starts from the box the layout set. Guard: BUG case 90005. Closes with the merge; Templates still has it (Q098).
 - B001 (hidden test figures showed on Sean's screen; fixed with `-noFigureWindows`, D010): closes with Sean's answer to Q027. Full record: Item notes, "Closed and closing bugs". B004 to B008 are closed.
 
 ## Rules learned (to place into the kit)
@@ -97,6 +74,7 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 *Longer records by ID: finished tests, bug histories, the rules learned so far, and the old priorities list's text (kept unchanged when it became cards on 2026-12-15, cards.md §4).*
 
 ### Finished tests (moved here 2026-12-20 19:28, text unchanged)
+- T010 (card #1, W038) PASSED 2026-12-23 23:33: Sean: "T010 - all pass". The newer demo navigator on screen: demo 1 or 2 forward and back; demo 8's replay smoothness at 1x; demo 6's window closed while it plays.
 - T009 (card W034) PASSED 2026-12-20 06:09: Sean: "1: waitbar good. 2: all of them smooth - 8 to 9's", then "Pass" (T008b was 7, 8, 8). Was: the sped-up demo 8 replay on screen: the waitbar while the camera's tiles load, smoothness at 0.25x, 1x and 4x (T008b: 7, 8, 8), any map jumps left, the place names on the route map. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 - T008b (card #1, W031) PASSED 2026-12-20 01:47: Sean: "1: good. 2: 7, 8, 8 - all are pretty good, and seem to be better than before. Not completely smooth, a few map-loading jumps here/there, but good enough to seem like a live playback in areas where not jumping. 3: 4x is a little slow, but not bad." (T008 was 2, 6, 8 or 9 at 0.25x, 1x, 4x.) The reworked demo 8 on screen: the campus drive, and the replay's smoothness and pace at 0.25x, 1x and 4x on Sean's 0 to 10 scale. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 - T008 (card #1, W031) answered 2026-12-19 22:54, two fixes needed (fixed 2026-12-20, retest T008b): menu demo 8 on screen. Sean: route "quite absurd as the vehicle is driving 'through' buildings ... Can we fix a route - saved in advance, not queried live - actually has the vehicle move on roads?" (the original example: the engineers' building to a nearby ice-cream shop). Panels 1 to 3: "Yes, all clear". 1.0x: "more like jumping from image to image on the map view ... a 6" (of 10). 0.25x: "jumping from position to position more slowly ... probably a 2 out of 10. Looks really bad." 4x: "looks surprisingly good ... an 8 or 9". Window 1100 x 900: "Works perfectly." Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
@@ -157,6 +135,7 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 - L006 (Sean, 2026-12-11 02:52) "Please run all W items that would not require Sean's input. If a question, permission, or other blocking item arises, please switch to a different W. The goal is to finish as many items as possible in unattended mode, as Sean will be away." Done here: the (Unattended) items were run in priority order on one branch; nothing blocked. → proposed layer: global (Time, "When idle, keep working on the queue": when a question or permission blocks an item while the user is away, record it and switch to the next unattended item)
 - L007 (Sean, 2026-12-15 00:48) "Commit as skill git-workflow section 1 says: check the branch is a claude/ branch, write the message to your commits folder's PASTE_THIS file, then git commit -F <that file>. Never -m." Context: during the handoff Claude tried `git commit -m …` for the card conversion; Sean refused the prompt, nothing was committed, and the commit was then made with `-F` from the PASTE_THIS file (a38cb49). The rule already exists (git-workflow §1); the slip was not reading it again before a quick records commit. → proposed layer: skill (git-workflow §1: say "never -m" in so many words) and the kit's settings (a deny rule for `git commit -m` would stop the slip before the prompt)
 - L008 (Sean, 2026-12-17 12:00) "Instead of referring to W items, can Claude - when possible - use card numbering in to-do list questions such as Q048? Please make this an L item here." Context: Q048 named its choices by W-ID (W029, W030) with the card number only in brackets, and listed only cards #2 and #3, so Sean could not see where card #1 stood. How to follow it: a question about to-do items names each by its card number and title first ("card #2, hidden test runs skip the animation pauses"), the W-ID only after it, and says where every card above the ones asked about stands. → proposed layer: skill (session-handoff cards.md: how questions refer to cards) and the global rules (Questions from Claude)
+- L009 (Sean, 2026-12-20 21:47) "Please stop requesting merges for minor items. Sean's expectation is that merges are used to stage material that others may need, people who are not using this computer. Others do not benefit from handoff updates, work queue updates, etc. They don't even need or expect minor code updates. Rapid merges are meant for large code changes, hot fixes, or obvious bug issues." Context: this session asked for three records merges in a row (MRG13 to MRG15, pull requests #22 to #24; MRG13 also named the release in the demo's history). git-workflow §1 already says "Records, notes and the work queue only need a commit"; the slip was asking for a merge anyway. Done here as a line in CLAUDE.md, Conventions (D047). → proposed layer: skill (git-workflow §1 and §3: in branch mode, a records-only branch is pushed without a merge request and the next code branch stacks on it; minor code changes wait for the next significant merge)
 
 ### The old priorities list's text and other item notes
 - From card W021 (closed 2026-12-19), Sean's future map tools, each a card and release of its own. Sean, 2026-12-17 12:53: "This may evolve into several functions. The one shared by VDClass is a good one. Other functions that would be nice would be: * an XY to LLA converter for vehicle body lines, so that when we plot a vehicle in geoplots, there's lines on the map that outline the vehicle correctly. This is tricky because LLA is not globally cartesian nor scale-preserving across large translations on Earth, so this conversion is just a local approximation. * A plotting toolset that allows fixed-magnification calls to geoplot using offline stored satellite libraries along a known travel route * A confirmation tool that compares different data sources - OSM, satellite, and field-measured data - to confirm a road centerline, lane location, etc. as shown on the map matches likely location. * A tool to extract image in geoplot of a driving area and use it to background - with correct scaling and position - the XY plot of the same area. And if this works, perhaps even two more subtools: ** use close-ups of the geoplot images to infer lane markings that can be used to place lane-lines correctly in the XY plots. As well, texturize the road surface of a travel road so that cracks/markings/etc. of XYZ road match, visually, the real road. ** use the geoplot images as a low-res overlay atop a low-res mesh of the environment, so that near-road features (hills, mountains) "look" right. (many of these functions will evolve over time, and thus this would be a significant feature addition to the toolset). NOTE: these functions would span multiple Cards, after we sort get the first "drive on a map" functionality added. Each Card would be a new release." The first of these (measured outlines to LL) shipped as calcObjectLL/plotObjectLL in PlotRoad_v2026_12_19.
@@ -173,6 +152,9 @@ Next IDs: Q094 · S001 · W037 · D047 · T010 · B009 · L009 · R001
 
 ## Done (last two weeks)
 *Finished items, newest first.*
+- 2026-12-23 22:54 W037 PlotRoad's dependency list passes DebugTools' new release check with no warnings (was 3 on DebugTools_2026_12_23c). dependencies.json lists DebugTools (Q096 A: 10 functions call two of its helpers) and gives GPSClass its function prefix, GPS; the README test's made-up function is myTest_addOne (Q097 B). Checked hidden: the dependency check 0 warnings, the changed test script 17 of 17 sections. Not run: a fresh install with the new list. On the records branch (L009), not yet on main.
+- 2026-12-23 22:54 W030 (was card #1) DebugTools' release check no longer counts names in comments, and sees GPSClass used through its class GPS. Receipt Done (DebugTools_2026_12_22). Checked by PlotRoad's release test on DebugTools_2026_12_23c, installed by Sean: all 9 false lines of 2026-12-20 but fcn_GPS_ and fcn_testRepo_ are gone; those two and a new, correct one (DebugTools not listed) were settled here as W037. The 29 test scripts ran with no failure (3.4 min).
+- 2026-12-23 22:54 W026, W027, W032, W035 (was card #2) and W024 (was card #3) The Templates demo menu, navigator, tests and demo rules have PlotRoad's changes. Receipts Done (Templates_2026_12_22, 7c63c40). Checked by reading the Templates copy on this PC (its 2026-12-23 records branch, not the release's own files; its tests were not run here): the menu is the same as PlotRoad's; the navigator has the changes and more, so PlotRoad's copy now lags it: card W038 (Q095 A).
 - 2026-12-20 19:24 W036 Note to VDClass (REQ_PlotRoad_W036, information only, no reply needed): PlotRoad_v2026_12_20 changes plotDriveOnMap's replays (a few seconds' tile load with a waitbar before Animate on screen and before DrawAtTime's first move; frames about twice as fast; new drawing options). Closed when sent.
 - 2026-12-20 06:09 W034 (was card #1) Replay frames about twice as fast: the panel's legend shows a stand-in dot (was redrawn every frame) and the camera reads the map's limits once (79 → 42 ms a frame, hidden); the camera's tiles load before a replay, with a waitbar; place names stay inside the route map. Generic trims measured and dropped (none saved 10%). Hidden: 18.6 / 16.9 / 12.2 frames/s at 0.25x / 1x / 4x (was 10.9 / 9.5 / 6.3). T009 passed on screen (8 to 9 of 10 at every speed). Merged by Sean, pull request #21 (65893b9). Released by Sean as PlotRoad_v2026_12_20 (2026-12-20 19:24; tag on 60a60e2, pull request #22; release test passed 19:15, 29 of 29). VDClass told of the tile wait: W036. Release note: Animate on screen and DrawAtTime replays now wait a few seconds for tiles (VDClass uses plotDriveOnMap).
 - 2026-12-20 02:37 W031 (was card #1) Menu demo 8, "A drive on a map": VDClass's simulated campus drive, Reber Building to the Berkey Creamery (W033, saved in Data/), in each view of plotDriveOnMap, replayed at the navigator's speed with frames by the clock (demoPanels' new FrameFcn). plotDriveOnMap gained Parent=, Position=, AxesTag=, Compact= and DrawAtTime. T008b passed on screen (7, 8, 8 of 10 at 0.25x, 1x, 4x; T008 was 2, 6, 8 or 9). Draw-time profile done (D044): the follow-up is card W034. Merged by Sean, pull request #20 (a4a7bf3). Released in PlotRoad_v2026_12_20.

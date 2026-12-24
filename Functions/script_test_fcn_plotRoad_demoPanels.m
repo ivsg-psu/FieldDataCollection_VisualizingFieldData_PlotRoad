@@ -41,6 +41,19 @@
 % - TEST 20017: frames by the clock (a panel's FrameFcn) fill each step
 %   % while playing, with growing fractions; none while paused or when a
 %   % step's time is used up (PlotRoad T008, Sean's Q082 A)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - brought in the template's newer test (release Templates_2026_12_23,
+%   % PlotRoad W038):
+%   % * TEST 20018: each step starts with a clean plot, and may have its
+%   %   % own title; TEST 20019: a legend of 4 rows stays clear of the
+%   %   % x label; TEST 20020 to 20022: the zoom controls, a panel's own
+%   %   % controls, and the zoom kept through frames by the clock
+%   % * BUG case 90003: closing the figure while a step is being drawn
+%   %   % is not an error (bug B009); BUG case 90004: steps do not leave
+%   %   % objects behind, so an animation does not get slower
+% - BUG case 90005 (PlotRoad's own): a color bar does not make the plot
+%   % shrink from step to step (bug B010)
 
 % TO-DO:
 %
@@ -643,10 +656,10 @@ panels(2).DrawFcn = @(axesHandle, stepIndex) fcn_INTERNAL_drawGeoTile(axesHandle
 demoFigure = fcn_plotRoad_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
 state = getappdata(demoFigure, 'demoPanelsState');
 mainAxes = state.Axes;
-assert(1==numel(findall(demoFigure,'Type','geoaxes','Tag','demoPanels_tile')));
+assert(isscalar(findall(demoFigure,'Type','geoaxes','Tag','demoPanels_tile')));
 % The next step of the same panel: still one map tile, not two
 fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
-assert(1==numel(findall(demoFigure,'Type','geoaxes','Tag','demoPanels_tile')), 'an old map tile was left behind');
+assert(isscalar(findall(demoFigure,'Type','geoaxes','Tag','demoPanels_tile')), 'an old map tile was left behind');
 % The next panel draws into the main axes: no map tile, main axes shown
 fcn_INTERNAL_press(demoFigure, 'demoPanels_nextPanel');
 assert(isempty(findall(demoFigure,'Type','geoaxes','Tag','demoPanels_tile')), 'a map tile was left behind on the next panel');
@@ -676,7 +689,7 @@ fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
 fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
 sameTile = findall(demoFigure,'Type','geoaxes','Tag','demoPanels_panelTile');
 assert(isscalar(sameTile) && sameTile==firstTile, 'the panel tile was not kept between steps');
-assert(1==numel(findobj(sameTile,'Tag','movingDot')), 'the moving dot was not redrawn once');
+assert(isscalar(findobj(sameTile,'Tag','movingDot')), 'the moving dot was not redrawn once');
 % The next panel: the panel tile goes, the main axes come back
 fcn_INTERNAL_press(demoFigure, 'demoPanels_nextPanel');
 assert(isempty(findall(demoFigure,'Type','geoaxes','Tag','demoPanels_panelTile')), 'the panel tile stayed on the next panel');
@@ -745,6 +758,186 @@ catch ME
     assert(strcmp(ME.identifier, 'plotRoad:demoPanels:badPanels'));
 end
 assert(flag_errored);
+
+% Make sure plot opened up
+assert(~isempty(findobj(demoFigure,'Type','axes')));
+
+%% TEST case: Every step starts with a clean plot, and may have its own title
+% VDClass W112: limits, scales, ticks, colours and labels set by one step
+% were left over in the next, and a step's title was erased.
+figNum = 20018;
+titleString = sprintf('TEST case: Every step starts with a clean plot, and may have its own title');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Panel 1 changes the plot's look in many ways; panel 2 draws one line only
+panels = struct('Lines', {{'A changed look'}, {'A plain line'}}, 'Nsteps', {1, 1}, 'Seconds', {0.5, 0.5}, ...
+    'DrawFcn', {@(axesHandle, stepIndex) fcn_INTERNAL_drawChangedLook(axesHandle), ...
+    @(axesHandle, stepIndex) fcn_INTERNAL_drawWithLegend(axesHandle, false)});
+demoFigure = fcn_plotRoad_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+mainAxes = getappdata(demoFigure, 'demoPanelsState').Axes;
+plotBox = get(mainAxes, 'InnerPosition');
+assert(strcmp(get(get(mainAxes,'Title'),'String'), 'A title of its own'), 'the step''s own title was erased');
+% The title sits below the narration's box
+drawnow;
+titleHandle = get(mainAxes, 'Title');
+set(titleHandle, 'Units', 'pixels');
+axesPixels = getpixelposition(mainAxes);
+titleTop = axesPixels(2) + titleHandle.Extent(2) + titleHandle.Extent(4);
+narrationPosition = get(findall(demoFigure,'Tag','demoPanels_narration'), 'Position');
+figurePixels = getpixelposition(demoFigure);
+assert(titleTop <= narrationPosition(2)*figurePixels(4) + 2, 'the title reaches into the narration');
+% The next panel: none of it is left, and the plot box has not moved
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextPanel');
+assert(strcmp(get(mainAxes,'YScale'),'linear') && strcmp(get(mainAxes,'YDir'),'normal'));
+assert(strcmp(get(mainAxes,'XTickMode'),'auto') && strcmp(get(mainAxes,'DataAspectRatioMode'),'auto'));
+assert(strcmp(get(mainAxes,'XGrid'),'off') && ~isequal(get(mainAxes,'XColor'), [1 0 0]));
+assert(isempty(get(get(mainAxes,'Title'),'String')) && isempty(get(get(mainAxes,'XLabel'),'String')));
+assert(max(abs(get(mainAxes,'InnerPosition') - plotBox)) < 1E-9, 'the plot box moved');
+
+% Make sure plot opened up
+assert(~isempty(findobj(demoFigure,'Type','axes')));
+
+%% TEST case: A legend with four rows stays clear of the x label
+figNum = 20019;
+titleString = sprintf('TEST case: A legend with four rows stays clear of the x label');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+panels = struct('Lines', {{'Many legend entries'}}, 'Nsteps', 1, 'Seconds', 0.5, ...
+    'DrawFcn', @(axesHandle, stepIndex) fcn_INTERNAL_drawManyEntries(axesHandle));
+% By FigureTag, not by number: the figure then opens at a demo's own size.
+% (One made by number has this computer's default size, which may be wide
+% enough for fewer rows, and a hidden figure is not laid out again when
+% it is resized.)
+demoFigure = fcn_plotRoad_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigureTag='test_demoPanels_legend');
+mainAxes = getappdata(demoFigure, 'demoPanelsState').Axes;
+legendHandle = get(mainAxes, 'Legend');
+fprintf(1,'   %.0f entries in %.0f columns, %.0f points, figure %.0f x %.0f pixels\n', numel(legendHandle.String), ...
+    legendHandle.NumColumns, legendHandle.FontSize, demoFigure.Position(3), demoFigure.Position(4));
+assert(ceil(numel(legendHandle.String)/legendHandle.NumColumns) >= 4, 'this case no longer makes 4 rows');
+drawnow;
+legendPixels = getpixelposition(legendHandle);
+labelHandle = get(mainAxes, 'XLabel');
+set(labelHandle, 'Units', 'pixels');
+axesPixels = getpixelposition(mainAxes);
+labelBottom = axesPixels(2) + labelHandle.Extent(2);
+fprintf(1,'   legend: %.0f points, top at %.0f pixels; the x label starts at %.0f\n', legendHandle.FontSize, legendPixels(2)+legendPixels(4), labelBottom);
+assert(legendPixels(2)+legendPixels(4) <= labelBottom, 'the legend covers the x label');
+assert(legendPixels(2) >= 172, 'the legend reaches into the control strip');
+
+% Make sure plot opened up
+assert(~isempty(findobj(demoFigure,'Type','axes')));
+close(demoFigure);
+
+%% TEST case: Zoom controls show only on a panel that asks, and keep the zoom
+figNum = 20020;
+titleString = sprintf('TEST case: Zoom controls show only on a panel that asks, and keep the zoom');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% No panel asks: no zoom controls at all
+drawCounter = containers.Map('KeyType','char','ValueType','double');
+demoFigure = fcn_plotRoad_demoPanels(fcn_INTERNAL_threePanels(drawCounter), AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+assert(isempty(findall(demoFigure,'-regexp','Tag','^demoPanels_zoom')), 'zoom controls were made though no panel asked');
+
+% Panel 1 still; panel 2 an animation whose limits move with each step
+panels = struct('Lines', {{'A still'}, {'A moving view'}}, 'Nsteps', {1, 5}, 'Seconds', {0.5, 0.1}, ...
+    'DrawFcn', {@(axesHandle, stepIndex) fcn_INTERNAL_drawMovingView(axesHandle, 0), ...
+    @(axesHandle, stepIndex) fcn_INTERNAL_drawMovingView(axesHandle, stepIndex)}, ...
+    'AnimationControls', {[], true});
+demoFigure = fcn_plotRoad_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+mainAxes = getappdata(demoFigure, 'demoPanelsState').Axes;
+zoomIn = findobj(demoFigure,'Tag','demoPanels_zoomIn');
+assert(strcmp(get(zoomIn,'Visible'),'off'), 'zoom controls show on a panel that did not ask');
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextPanel');
+assert(strcmp(get(zoomIn,'Visible'),'on'));
+assert(isempty(mainAxes.Toolbar), 'MATLAB''s toolbar still shows beside the zoom controls');
+% They sit inside the plot's top right corner
+zoomPixels = getpixelposition(zoomIn);
+axesPixels = getpixelposition(mainAxes);
+assert(axesPixels(1)+axesPixels(3) - (zoomPixels(1)+zoomPixels(3)) >= 0 && axesPixels(1)+axesPixels(3) - (zoomPixels(1)+zoomPixels(3)) < 20);
+assert(axesPixels(2)+axesPixels(4) - (zoomPixels(2)+zoomPixels(4)) >= 0 && axesPixels(2)+axesPixels(4) - (zoomPixels(2)+zoomPixels(4)) < 20);
+% Step 1 shows [1 11]; zoom in twice (1.5x, 2x): half as wide, same middle
+assert(isequal(get(mainAxes,'XLim'), [1 11]));
+fcn_INTERNAL_press(demoFigure, 'demoPanels_zoomIn');
+fcn_INTERNAL_press(demoFigure, 'demoPanels_zoomIn');
+assert(strcmp(get(findobj(demoFigure,'Tag','demoPanels_zoomShown'),'String'), '2.0x'));
+assert(max(abs(get(mainAxes,'XLim') - [3.5 8.5])) < 1E-9 && max(abs(get(mainAxes,'YLim') - [-0.5 0.5])) < 1E-9);
+% The next step's view moves by 1, and keeps the zoom
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+assert(max(abs(get(mainAxes,'XLim') - [4.5 9.5])) < 1E-9, 'the zoom was not kept, or was applied twice');
+% The reader zooms and moves the plot with the mouse: kept too
+set(mainAxes, 'XLim', [6 8], 'YLim', [0 0.4]); % for automatic testing only: what the scroll wheel does
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+assert(max(abs(get(mainAxes,'XLim') - [7 9])) < 1E-9 && max(abs(get(mainAxes,'YLim') - [0 0.4])) < 1E-9, 'the reader''s own zoom was undone');
+% Zooming out to 1.0x puts the view back where the demo sets it
+for ith_press = 1:10
+    if strcmp(get(findobj(demoFigure,'Tag','demoPanels_zoomShown'),'String'), '1.0x')
+        break
+    end
+    fcn_INTERNAL_press(demoFigure, 'demoPanels_zoomOut');
+end
+assert(max(abs(get(mainAxes,'XLim') - [3 13])) < 1E-9 && max(abs(get(mainAxes,'YLim') - [-1 1])) < 1E-9);
+% A zoom does not follow the reader to another panel and back
+fcn_INTERNAL_press(demoFigure, 'demoPanels_zoomIn');
+fcn_INTERNAL_press(demoFigure, 'demoPanels_previousPanel');
+assert(strcmp(get(zoomIn,'Visible'),'off') && isequal(get(mainAxes,'XLim'), [0 10]));
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextPanel');
+assert(isequal(get(mainAxes,'XLim'), [1 11]));
+% A wrong value is an error
+flag_errored = false;
+try
+    fcn_plotRoad_demoPanels(fcn_INTERNAL_setField(panels,2,'AnimationControls','yes'), AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+catch ME
+    flag_errored = strcmp(ME.identifier, 'plotRoad:demoPanels:badPanels');
+end
+assert(flag_errored);
+
+% Make sure plot opened up
+assert(~isempty(findobj(demoFigure,'Type','axes')));
+
+%% TEST case: A panel's own controls stay with it, and can have the step drawn again
+figNum = 20021;
+titleString = sprintf('TEST case: A panel''s own controls stay with it, and can have the step drawn again');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+drawCounter = containers.Map('KeyType','char','ValueType','double');
+panels = fcn_INTERNAL_threePanels(drawCounter);
+panels(2).DrawFcn = @(axesHandle, stepIndex) fcn_INTERNAL_drawOwnControl(axesHandle, stepIndex, drawCounter);
+demoFigure = fcn_plotRoad_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+ownControl = findobj(demoFigure,'Tag','demoPanels_panelControl');
+assert(isscalar(ownControl));
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+assert(isequal(findobj(demoFigure,'Tag','demoPanels_panelControl'), ownControl), 'the panel''s control was not kept between steps');
+% The redraw draws the same step again, and moves nothing
+countBefore = drawCounter('2');
+redrawStep = getappdata(demoFigure, 'demoPanelsRedraw');
+redrawStep();
+assert(drawCounter('2')==countBefore+1 && isequal(fcn_INTERNAL_where(demoFigure), [2 2]));
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextPanel');
+assert(isempty(findobj(demoFigure,'Tag','demoPanels_panelControl')), 'the panel''s control stayed on the next panel');
+% After the figure is closed, the redraw does nothing
+close(demoFigure);
+redrawStep();
+
+%% TEST case: Frames by the clock keep the zoom
+figNum = 20022;
+titleString = sprintf('TEST case: Frames by the clock keep the zoom');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The step's drawing presses zoom in once (as a reader would while it
+% plays); every frame after it must show 1.5x, never more
+frameLog = containers.Map('KeyType','char','ValueType','any');
+frameLog('widths') = zeros(1,0);
+panels = struct('Lines', {{'A moving view'}}, 'Nsteps', 3, 'Seconds', 0.3, ...
+    'DrawFcn', @(axesHandle, stepIndex) fcn_INTERNAL_drawAndZoom(axesHandle, stepIndex), ...
+    'FrameFcn', @(axesHandle, stepIndex, fraction) fcn_INTERNAL_moveView(axesHandle, stepIndex, fraction, frameLog), ...
+    'AnimationControls', true);
+demoFigure = fcn_plotRoad_demoPanels(panels, WaitAtEnd=false, FigNum=figNum);
+state = getappdata(demoFigure, 'demoPanelsState');
+assert(state.FrameCount > 0, 'no frames were drawn');
+assert(max(abs(state.ViewZoom - 1.5)) < 1E-9);
+assert(abs(diff(get(state.Axes,'XLim')) - 10/1.5) < 1E-9, 'the zoom was lost, or applied more than once');
+% Each frame function got the limits as the demo set them, not zoomed ones
+assert(all(abs(frameLog('widths') - 10) < 1E-9), 'a frame was given zoomed limits');
 
 % Make sure plot opened up
 assert(~isempty(findobj(demoFigure,'Type','axes')));
@@ -925,6 +1118,82 @@ assert(findobj(demoFigure, 'Tag', 'demoPanels_play')==shownBefore);
 assert(isequal(get(bothButtons, 'CData'), picturesBefore));
 close(demoFigure);
 
+%% BUG case: Closing the figure while a step is being drawn is not an error
+% The demo menu's Close (and the figure's own) can arrive while a demo is
+% drawing: the rest of that drawing then has no figure to draw in.
+figNum = 90003;
+titleString = sprintf('BUG case: Closing the figure while a step is being drawn is not an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+panels = struct('Lines', {{'Closed while drawing'}}, 'Nsteps', 2, 'Seconds', 0.1, ...
+    'DrawFcn', @(axesHandle, stepIndex) fcn_INTERNAL_drawAndClose(axesHandle, stepIndex));
+% Closed at step 2, during play; then at step 1, before play starts
+demoFigure = fcn_plotRoad_demoPanels(panels, WaitAtEnd=false, FigNum=figNum);
+assert(~ishghandle(demoFigure));
+panels.DrawFcn = @(axesHandle, stepIndex) fcn_INTERNAL_drawAndClose(axesHandle, 2);
+demoFigure = fcn_plotRoad_demoPanels(panels, WaitAtEnd=false, FigNum=figNum);
+assert(~ishghandle(demoFigure));
+
+%% BUG case: Steps do not get slower as an animation goes on
+% Found while the zoom controls were written (2026-12-22): hiding MATLAB's
+% own toolbar at each step left one more hidden toolbar behind every time,
+% so a step that took 50 ms at first took 1.6 s after 180 steps.
+figNum = 90004;
+titleString = sprintf('BUG case: Steps do not get slower as an animation goes on');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The check counts what a step leaves behind, as time alone is a poor
+% measure: a step can take twice as long for a while with nothing wrong.
+% (findall also finds hidden objects, such as MATLAB's own toolbars.)
+numSteps = 40;
+panels = struct('Lines', {{'A long animation'}}, 'Nsteps', numSteps, 'Seconds', 0.1, ...
+    'DrawFcn', @(axesHandle, stepIndex) fcn_INTERNAL_drawMovingView(axesHandle, 0.05*stepIndex), 'AnimationControls', true);
+demoFigure = fcn_plotRoad_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+stepSeconds = zeros(1, numSteps-1);
+numObjects = zeros(1, numSteps-1);
+for ith_step = 1:numSteps-1
+    stepTimer = tic;
+    fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+    stepSeconds(ith_step) = toc(stepTimer);
+    numObjects(ith_step) = numel(findall(demoFigure));
+end
+fprintf(1,'   objects in the figure: %.0f after step 5, %.0f after step %.0f\n', numObjects(5), numObjects(end), numSteps);
+assert(numObjects(end) == numObjects(5), 'steps leave objects behind, so the animation gets slower as it goes on');
+
+% A wide limit on the time too, for a slowdown with some other cause
+% (medians, so one slow step does not matter)
+earlyStep = median(stepSeconds(3:12));
+lateStep = median(stepSeconds(end-9:end));
+fprintf(1,'   one step: %.0f ms early, %.0f ms late\n', 1000*earlyStep, 1000*lateStep);
+assert(lateStep < 4*earlyStep, 'steps get slower as the animation goes on');
+close(demoFigure);
+
+%% BUG case: A color bar does not make the plot shrink from step to step
+% Found 2026-12-23 when the template's newer navigator came in (bug B010):
+% a color bar narrows the plot, the next step started from the narrowed
+% plot, and after a few steps demos 1 and 2 had almost no plot left.
+figNum = 90005;
+titleString = sprintf('BUG case: A color bar does not make the plot shrink from step to step');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+panels = struct('Lines', {{'With a color bar'}, {'Without one'}}, 'Nsteps', {6, 1}, 'Seconds', {0.1, 0.1}, ...
+    'DrawFcn', {@(axesHandle, stepIndex) fcn_INTERNAL_drawWithColorbar(axesHandle), ...
+    @(axesHandle, stepIndex) fcn_INTERNAL_drawWithLegend(axesHandle, false)});
+demoFigure = fcn_plotRoad_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+mainAxes = getappdata(demoFigure, 'demoPanelsState').Axes;
+boxAtStep1 = get(mainAxes, 'InnerPosition');
+for ith_step = 2:6
+    fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+end
+boxAtStep6 = get(mainAxes, 'InnerPosition');
+fprintf(1,'   plot width with a color bar: %.3f at step 1, %.3f at step 6\n', boxAtStep1(3), boxAtStep6(3));
+assert(max(abs(boxAtStep6 - boxAtStep1)) < 1E-6, 'the plot shrank from step to step');
+% The next panel has no color bar: the plot is back to its full, centered box
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextPanel');
+fullBox = get(mainAxes, 'InnerPosition');
+assert(abs(fullBox(3) - 0.8) < 1E-6 && abs(fullBox(1) + fullBox(3)/2 - 0.5) < 1E-6, 'the plot did not get its full width back');
+close(demoFigure);
+
 %% Fail conditions
 if 1==0
 
@@ -1059,6 +1328,86 @@ if flagLegend
 end
 stepLines = {};
 end % Ends fcn_INTERNAL_drawWithLegend
+
+%% fcn_INTERNAL_drawWithColorbar
+function stepLines = fcn_INTERNAL_drawWithColorbar(axesHandle)
+% A line, with a color bar beside the plot
+plot(axesHandle, [0 1], [0 1], 'b-');
+colorbar(axesHandle);
+stepLines = {};
+end % Ends fcn_INTERNAL_drawWithColorbar
+
+%% fcn_INTERNAL_drawChangedLook
+function stepLines = fcn_INTERNAL_drawChangedLook(axesHandle)
+% A line on axes whose look is changed in many ways, with a title
+plot(axesHandle, [1 10], [1 100]);
+axis(axesHandle, 'equal');
+set(axesHandle, 'YScale', 'log', 'YDir', 'reverse', 'XTick', [1 2 5], 'XColor', [1 0 0]);
+grid(axesHandle, 'on');
+xlabel(axesHandle, 'an x label');
+title(axesHandle, 'A title of its own');
+stepLines = {};
+end % Ends fcn_INTERNAL_drawChangedLook
+
+%% fcn_INTERNAL_drawManyEntries
+function stepLines = fcn_INTERNAL_drawManyEntries(axesHandle)
+% Eight lines with names so long that only two fit side by side, even with
+% small text: a legend of four or more rows
+for ith_line = 1:8
+    plot(axesHandle, [0 1], ith_line*[1 1], 'DisplayName', sprintf('Line %.0f, with a name so long that only two of them fit side by side here', ith_line));
+end
+xlabel(axesHandle, 'The x label, which must stay readable');
+legend(axesHandle);
+stepLines = {};
+end % Ends fcn_INTERNAL_drawManyEntries
+
+%% fcn_INTERNAL_drawMovingView
+function stepLines = fcn_INTERNAL_drawMovingView(axesHandle, viewStart)
+% A wave, seen through limits 10 wide that start at viewStart
+plot(axesHandle, 0:0.1:20, sin(0:0.1:20));
+xlim(axesHandle, viewStart + [0 10]);
+ylim(axesHandle, [-1 1]);
+stepLines = {};
+end % Ends fcn_INTERNAL_drawMovingView
+
+%% fcn_INTERNAL_drawAndZoom
+function stepLines = fcn_INTERNAL_drawAndZoom(axesHandle, stepIndex)
+% As drawMovingView; at step 1, also presses zoom in, as a reader might
+% while the step is being drawn
+stepLines = fcn_INTERNAL_drawMovingView(axesHandle, stepIndex);
+if 1==stepIndex
+    fcn_INTERNAL_press(ancestor(axesHandle,'figure'), 'demoPanels_zoomIn');
+end
+end % Ends fcn_INTERNAL_drawAndZoom
+
+%% fcn_INTERNAL_moveView
+function frameLines = fcn_INTERNAL_moveView(axesHandle, stepIndex, fraction, frameLog)
+% A FrameFcn that only moves the view along; notes how wide the limits were
+% when it was called
+frameLog('widths') = [frameLog('widths') diff(get(axesHandle,'XLim'))]; %#ok<NASGU>
+xlim(axesHandle, stepIndex + fraction + [0 10]);
+frameLines = {};
+end % Ends fcn_INTERNAL_moveView
+
+%% fcn_INTERNAL_drawOwnControl
+function stepLines = fcn_INTERNAL_drawOwnControl(axesHandle, stepIndex, drawCounter)
+% Counts the draw, and gives the panel a check box of its own, made once
+stepLines = fcn_INTERNAL_drawCounted(axesHandle, stepIndex, 2, drawCounter);
+demoFigure = ancestor(axesHandle, 'figure');
+if isempty(findobj(demoFigure, 'Tag', 'demoPanels_panelControl'))
+    uicontrol(demoFigure, 'Style', 'checkbox', 'String', 'Show more', 'Position', [100 280 90 20], 'Tag', 'demoPanels_panelControl');
+end
+end % Ends fcn_INTERNAL_drawOwnControl
+
+%% fcn_INTERNAL_drawAndClose
+function stepLines = fcn_INTERNAL_drawAndClose(axesHandle, stepIndex)
+% At step 2, closes the figure, then goes on drawing into it
+if 2==stepIndex
+    delete(ancestor(axesHandle, 'figure'));
+end
+plot(axesHandle, [0 1], [0 1]);
+stepLines = {};
+end % Ends fcn_INTERNAL_drawAndClose
 
 %% fcn_INTERNAL_recordFrame
 function frameLines = fcn_INTERNAL_recordFrame(frameLog, stepIndex, fraction)
