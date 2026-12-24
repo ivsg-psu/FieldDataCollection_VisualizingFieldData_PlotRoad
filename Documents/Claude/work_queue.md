@@ -1,5 +1,5 @@
 # Work queue: PlotRoad
-Next IDs: Q101 · S001 · W041 · D051 · T011 · B011 · L010 · R001
+Next IDs: Q101 · S001 · W041 · D051 · T012 · B012 · L010 · R001
 <!-- Kit v0.9. Read at session start by the startup hook, so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. Priorities are cards (skill session-handoff, cards.md; converted 2026-12-15). -->
 
 ## Goals
@@ -17,23 +17,23 @@ Next IDs: Q101 · S001 · W041 · D051 · T011 · B011 · L010 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-24 02:23. One open card, waiting on Templates. Release PlotRoad_v2026_12_24 (W037, W038, W039) is made by Sean (tag on fefb314, pull request #26). The release test passes on MATLAB R2025b Update 7 too (2026-12-24 01:39, 29 of 29). Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
+*As of: 2026-12-24 02:44. One open card, built, waiting on Sean (T011 and the merge). Release PlotRoad_v2026_12_24 (W037, W038, W039) is made by Sean (tag on fefb314, pull request #26). The release test passes on MATLAB R2025b Update 7 too (2026-12-24 01:39, 29 of 29). Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
 
 ### #1 The template's demo navigator no longer shrinks a plot that has a color bar, as PlotRoad's copy no longer does
 *PlotRoad found this bug (B010) in the template's newer navigator and fixed it in its own copy. Request REQ_PlotRoad_W040 sent to Templates 2026-12-23 23:44, with the fix and its test (Sean's Q098 A).*
-- **Status:** Blocked
+- **Status:** Waiting on Sean
 - **Goal:** G3
-- **What:** Templates makes the same fix in `fcn_Templates_demoPanels`, with a test, in a release.
-- **Why:** every repo that copies the template gets the bug, and PlotRoad's copy differs from the template until then.
-- **How:** change request through the shared requests folder (skill change-requests).
-- **Then:** when Templates' receipt says Done, copy their released navigator and its tests into PlotRoad, compare all 8 demos before and after (claudeRun_W038_picsA, B, C and _compare), and run the affected tests. Their version also fixes two faults PlotRoad's copy may share (receipt, 2026-12-24 02:19): (1) the plot still shrinks in a figure too short for the layout (they measured 0.689 to 0.262 in six steps at 760 x 300 pixels, template before the fix); (2) after resizing the figure with a color bar shown, the plot takes its full width and the bar's label is cut off (not tested in PlotRoad).
-- **Next by:** Templates
-- **Next:** Templates releases the fix (taken as their W051; made and tested on their branch, not released).
-- **Sean's part:** Unattended until the merge.
-- **Duration:** Claude about 30 min after their release
-- **Can start:** after Templates' release
-- **Waits on:** Templates (REQ_PlotRoad_W040, taken 2026-12-24 02:19 as W051)
-- **As of:** 2026-12-24 02:23
+- **What:** Templates made the same fix in release Templates_2026_12_24 (receipt Done, 2026-12-24 02:26); PlotRoad's navigator and its test are now the template's again, line for line apart from names and comments.
+- **Why:** every repo that copies the template got the bug, and PlotRoad's copy differed from the template. Their version also fixes bug B011 and the resize fault, both in PlotRoad_v2026_12_24.
+- **How:** built on branch claude/2026-12-24-navigator. Checked hidden, 2026-12-24 02:44: the stricter test failed on the old navigator (B011) and passes on the new (58 of 58); menu, icon and README tests pass; all 8 demos' pictures are the same, pixel for pixel; no demo is slower.
+- **Then:** after the merge, close this card and B011; it goes out with the next release.
+- **Next by:** Sean
+- **Next:** T011, then the merge (MRG18).
+- **Sean's part:** Sean light: one look on screen, and the merge.
+- **Duration:** Sean 3 min
+- **Can start:** now
+- **Waits on:** Sean (T011, MRG18)
+- **As of:** 2026-12-24 02:44
 - **ID:** W040
 
 ## Someday (kit-wide, listed for sight only)
@@ -48,10 +48,15 @@ Next IDs: Q101 · S001 · W041 · D051 · T011 · B011 · L010 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- None open. Passed and closed tests (T001 to T010): Item notes, "Finished tests".
+- T011 (card #1, W040) Resizing a demo's window that shows a color bar. Why Sean: code checked the plot's size after one resize in a hidden run; only a person sees how dragging the edge looks. Run `script_demo_plotRoad`, open demo 1, go to panel 5 (colored points), and drag the window's edge wider, narrower and shorter. (1) Does the color bar's label stay in view? (2) Does the plot follow the dragging without distracting flicker?
+- Passed and closed tests (T001 to T010): Item notes, "Finished tests".
 
 ## Bugs (open)
-- None open. B001 to B010 are closed; records in Item notes, "Closed bugs", and Done.
+- B011 (fixed on claude/2026-12-24-navigator; closes with the merge) In a demo window too short for the layout, the plot still shrinks at every step beside a color bar (found by Templates, their receipt for W040; in PlotRoad_v2026_12_24).
+  - Repro: BUG case 90005 of script_test_fcn_plotRoad_demoPanels on the old navigator, window 760 x 300 pixels: plot width 0.689, 0.604, 0.518, 0.432, 0.346, 0.262 over six steps (hidden run, 2026-12-24). Expected: the same width at every step.
+  - Cause: PlotRoad's fix of B010 read the plot's box back from the axes when the layout had not placed the plot.
+  - Fix: the template's: the first box is kept when the axes are made, and never read back. Guard: BUG case 90005, now 0.689 at every step.
+- B001 to B010 are closed; records in Item notes, "Closed bugs", and Done.
 
 ## Rules learned (to place into the kit)
 *L001 to L008 moved below Item notes 2026-12-20 19:28, unchanged, so the start-up text shows every card. New L-items go here.*

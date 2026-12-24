@@ -54,6 +54,11 @@
 %   %   % objects behind, so an animation does not get slower
 % - BUG case 90005 (PlotRoad's own): a color bar does not make the plot
 %   % shrink from step to step (bug B010)
+%
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - BUG case 90005 is now the template's (release Templates_2026_12_24),
+%   % which also checks a figure too short for the layout, and a figure
+%   % resized while a color bar is shown (PlotRoad W040)
 
 % TO-DO:
 %
@@ -1168,30 +1173,60 @@ fprintf(1,'   one step: %.0f ms early, %.0f ms late\n', 1000*earlyStep, 1000*lat
 assert(lateStep < 4*earlyStep, 'steps get slower as the animation goes on');
 close(demoFigure);
 
-%% BUG case: A color bar does not make the plot shrink from step to step
-% Found 2026-12-23 when the template's newer navigator came in (bug B010):
-% a color bar narrows the plot, the next step started from the narrowed
-% plot, and after a few steps demos 1 and 2 had almost no plot left.
+%% BUG case: A color bar does not make the plot narrower at every step
+% A color bar makes the plot narrower to fit beside it. The next step used
+% to start from that narrower plot, so the plot shrank at every step until
+% almost nothing was left (PlotRoad's bug B010 and request W040).
 figNum = 90005;
-titleString = sprintf('BUG case: A color bar does not make the plot shrink from step to step');
+titleString = sprintf('BUG case: A color bar does not make the plot narrower at every step');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-panels = struct('Lines', {{'With a color bar'}, {'Without one'}}, 'Nsteps', {6, 1}, 'Seconds', {0.1, 0.1}, ...
-    'DrawFcn', {@(axesHandle, stepIndex) fcn_INTERNAL_drawWithColorbar(axesHandle), ...
-    @(axesHandle, stepIndex) fcn_INTERNAL_drawWithLegend(axesHandle, false)});
+% Panel 1 has a color bar at each of its 6 steps; panel 2 has none
+numSteps = 6;
+panels = struct('Lines', {{'With a color bar'}, {'Without a color bar'}}, 'Nsteps', {numSteps, 1}, 'Seconds', 0.1, ...
+    'DrawFcn', {@(axesHandle, stepIndex) fcn_INTERNAL_drawWithColorbar(axesHandle, true), ...
+    @(axesHandle, stepIndex) fcn_INTERNAL_drawWithColorbar(axesHandle, false)});
+
+% First in a figure too short for the plot to be placed between the text and
+% the controls (300 pixels), then at the usual height. Each is a new figure:
+% resizing one with a color bar in it lays the plot out again, at a moment
+% the test cannot choose
+set(figure(figNum), 'Position', [100 100 760 300]);
+drawnow; pause(0.5); % the new size is settled before the demo opens
 demoFigure = fcn_plotRoad_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
-mainAxes = getappdata(demoFigure, 'demoPanelsState').Axes;
-boxAtStep1 = get(mainAxes, 'InnerPosition');
-for ith_step = 2:6
-    fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
-end
-boxAtStep6 = get(mainAxes, 'InnerPosition');
-fprintf(1,'   plot width with a color bar: %.3f at step 1, %.3f at step 6\n', boxAtStep1(3), boxAtStep6(3));
-assert(max(abs(boxAtStep6 - boxAtStep1)) < 1E-6, 'the plot shrank from step to step');
-% The next panel has no color bar: the plot is back to its full, centered box
-fcn_INTERNAL_press(demoFigure, 'demoPanels_nextPanel');
-fullBox = get(mainAxes, 'InnerPosition');
-assert(abs(fullBox(3) - 0.8) < 1E-6 && abs(fullBox(1) + fullBox(3)/2 - 0.5) < 1E-6, 'the plot did not get its full width back');
+plotWidths = fcn_INTERNAL_widthsOfSteps(demoFigure, numSteps);
+fprintf(1,'   short figure, plot width at each step: %s\n', sprintf('%.3f ', plotWidths));
+flagShortKept = max(abs(plotWidths - plotWidths(1))) < 1E-6;
+
+close(demoFigure);
+set(figure(figNum), 'Position', [100 100 760 720]);
+drawnow; pause(0.5);
+demoFigure = fcn_plotRoad_demoPanels(panels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+state = getappdata(demoFigure, 'demoPanelsState');
+plotWidths = fcn_INTERNAL_widthsOfSteps(demoFigure, numSteps);
+fprintf(1,'   usual figure, plot width at each step: %s\n', sprintf('%.3f ', plotWidths));
+assert(max(abs(plotWidths - plotWidths(1))) < 1E-6, 'the plot changes width from step to step');
+assert(flagShortKept, 'in a short figure, the plot changes width from step to step');
+assert(plotWidths(1) < 0.8 - 1E-6, 'the color bar took no room, so this case tests nothing');
+
+% The next panel, without a color bar, gets the whole plot box back
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+assert(isequal(fcn_INTERNAL_where(demoFigure), [2 1]));
+plotBox = get(state.Axes, 'InnerPosition');
+assert(abs(plotBox(3) - 0.8) < 1E-6, 'the plot did not get its full width back');
+
+% The reader widens the figure while a color bar is shown: the plot still
+% leaves room for the bar, at once and at the next step (before, the plot
+% took its full width, and the bar's label was cut off at the figure's edge)
+fcn_INTERNAL_press(demoFigure, 'demoPanels_previousStep');
+set(demoFigure, 'Position', [100 100 900 720]);
+drawnow; pause(0.5);
+plotBox = get(state.Axes, 'InnerPosition');
+widthResized = plotBox(3);
+fcn_INTERNAL_press(demoFigure, 'demoPanels_previousStep');
+plotBox = get(state.Axes, 'InnerPosition');
+fprintf(1,'   after a resize: %.3f, and at the next step drawn: %.3f\n', widthResized, plotBox(3));
+assert(widthResized < 0.77 && plotBox(3) < 0.77, 'after a resize, the plot leaves no room for the color bar');
 close(demoFigure);
 
 %% Fail conditions
@@ -1329,14 +1364,6 @@ end
 stepLines = {};
 end % Ends fcn_INTERNAL_drawWithLegend
 
-%% fcn_INTERNAL_drawWithColorbar
-function stepLines = fcn_INTERNAL_drawWithColorbar(axesHandle)
-% A line, with a color bar beside the plot
-plot(axesHandle, [0 1], [0 1], 'b-');
-colorbar(axesHandle);
-stepLines = {};
-end % Ends fcn_INTERNAL_drawWithColorbar
-
 %% fcn_INTERNAL_drawChangedLook
 function stepLines = fcn_INTERNAL_drawChangedLook(axesHandle)
 % A line on axes whose look is changed in many ways, with a title
@@ -1408,6 +1435,31 @@ end
 plot(axesHandle, [0 1], [0 1]);
 stepLines = {};
 end % Ends fcn_INTERNAL_drawAndClose
+
+%% fcn_INTERNAL_drawWithColorbar
+function stepLines = fcn_INTERNAL_drawWithColorbar(axesHandle, flagColorbar)
+% Dots colored by their height, and (if asked) a color bar beside the plot
+scatter(axesHandle, 1:10, 1:10, 40, 1:10, 'filled');
+if flagColorbar
+    colorbar(axesHandle);
+end
+stepLines = {};
+end % Ends fcn_INTERNAL_drawWithColorbar
+
+%% fcn_INTERNAL_widthsOfSteps
+function plotWidths = fcn_INTERNAL_widthsOfSteps(demoFigure, numSteps)
+% The plot's width (as a share of the figure's) at steps 1 to numSteps,
+% pressing the next-step button in between
+state = getappdata(demoFigure, 'demoPanelsState');
+plotWidths = zeros(1, numSteps);
+for ith_step = 1:numSteps
+    if ith_step > 1
+        fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+    end
+    plotBox = get(state.Axes, 'InnerPosition');
+    plotWidths(ith_step) = plotBox(3);
+end
+end % Ends fcn_INTERNAL_widthsOfSteps
 
 %% fcn_INTERNAL_recordFrame
 function frameLines = fcn_INTERNAL_recordFrame(frameLog, stepIndex, fraction)
