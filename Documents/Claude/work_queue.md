@@ -17,7 +17,7 @@ Next IDs: Q101 · S001 · W041 · D051 · T012 · B012 · L010 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-24 02:44. One open card, built, waiting on Sean (T011 and the merge). Release PlotRoad_v2026_12_24 (W037, W038, W039) is made by Sean (tag on fefb314, pull request #26). The release test passes on MATLAB R2025b Update 7 too (2026-12-24 01:39, 29 of 29). Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
+*As of: 2026-12-24 02:57. One open card, built and passed on screen (T011), waiting on Sean's merge. Release PlotRoad_v2026_12_24 (W037, W038, W039) is made by Sean (tag on fefb314, pull request #26). The release test passes on MATLAB R2025b Update 7 too (2026-12-24 01:39, 29 of 29). Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
 
 ### #1 The template's demo navigator no longer shrinks a plot that has a color bar, as PlotRoad's copy no longer does
 *PlotRoad found this bug (B010) in the template's newer navigator and fixed it in its own copy. Request REQ_PlotRoad_W040 sent to Templates 2026-12-23 23:44, with the fix and its test (Sean's Q098 A).*
@@ -28,12 +28,12 @@ Next IDs: Q101 · S001 · W041 · D051 · T012 · B012 · L010 · R001
 - **How:** built on branch claude/2026-12-24-navigator. Checked hidden, 2026-12-24 02:44: the stricter test failed on the old navigator (B011) and passes on the new (58 of 58); menu, icon and README tests pass; all 8 demos' pictures are the same, pixel for pixel; no demo is slower.
 - **Then:** after the merge, close this card and B011; it goes out with the next release.
 - **Next by:** Sean
-- **Next:** T011, then the merge (MRG18).
-- **Sean's part:** Sean light: one look on screen, and the merge.
-- **Duration:** Sean 3 min
+- **Next:** the merge (MRG18); T011 passed 02:56.
+- **Sean's part:** Sean light: the merge.
+- **Duration:** Sean 1 min
 - **Can start:** now
-- **Waits on:** Sean (T011, MRG18)
-- **As of:** 2026-12-24 02:44
+- **Waits on:** Sean (MRG18)
+- **As of:** 2026-12-24 02:57
 - **ID:** W040
 
 ## Someday (kit-wide, listed for sight only)
@@ -48,8 +48,7 @@ Next IDs: Q101 · S001 · W041 · D051 · T012 · B012 · L010 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- T011 (card #1, W040) Resizing a demo's window that shows a color bar. Why Sean: code checked the plot's size after one resize in a hidden run; only a person sees how dragging the edge looks. Run `script_demo_plotRoad`, open demo 1, go to panel 5 (colored points), and drag the window's edge wider, narrower and shorter. (1) Does the color bar's label stay in view? (2) Does the plot follow the dragging without distracting flicker?
-- Passed and closed tests (T001 to T010): Item notes, "Finished tests".
+- None open. Passed and closed tests (T001 to T011): Item notes, "Finished tests".
 
 ## Bugs (open)
 - B011 (fixed on claude/2026-12-24-navigator; closes with the merge) In a demo window too short for the layout, the plot still shrinks at every step beside a color bar (found by Templates, their receipt for W040; in PlotRoad_v2026_12_24).
@@ -65,6 +64,7 @@ Next IDs: Q101 · S001 · W041 · D051 · T012 · B012 · L010 · R001
 *Longer records by ID: finished tests, bug histories, the rules learned so far, and the old priorities list's text (kept unchanged when it became cards on 2026-12-15, cards.md §4).*
 
 ### Finished tests (moved here 2026-12-20 19:28, text unchanged)
+- T011 (card #1, W040) PASSED 2026-12-24 02:56: Sean: "T011 passes". Demo 1's window resized on screen with a color bar shown (panel 5): the bar's label stays in view, and the plot follows without distracting flicker.
 - T010 (card #1, W038) PASSED 2026-12-23 23:33: Sean: "T010 - all pass". The newer demo navigator on screen: demo 1 or 2 forward and back; demo 8's replay smoothness at 1x; demo 6's window closed while it plays.
 - T009 (card W034) PASSED 2026-12-20 06:09: Sean: "1: waitbar good. 2: all of them smooth - 8 to 9's", then "Pass" (T008b was 7, 8, 8). Was: the sped-up demo 8 replay on screen: the waitbar while the camera's tiles load, smoothness at 0.25x, 1x and 4x (T008b: 7, 8, 8), any map jumps left, the place names on the route map. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 - T008b (card #1, W031) PASSED 2026-12-20 01:47: Sean: "1: good. 2: 7, 8, 8 - all are pretty good, and seem to be better than before. Not completely smooth, a few map-loading jumps here/there, but good enough to seem like a live playback in areas where not jumping. 3: 4x is a little slow, but not bad." (T008 was 2, 6, 8 or 9 at 0.25x, 1x, 4x.) The reworked demo 8 on screen: the campus drive, and the replay's smoothness and pace at 0.25x, 1x and 4x on Sean's 0 to 10 scale. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
