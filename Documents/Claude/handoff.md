@@ -1,13 +1,13 @@
-# Handoff — 2026-12-23 23:33 ET
-Was doing: card #1, W038 (the template's newer demo navigator in PlotRoad): built, tested hidden, passed on screen (T010, Sean, 23:33); waiting for the merge (MRG16).
-Branch: claude/2026-12-23-navigator, stacked on claude/2026-12-20-records, so its one merge carries both (records, W037's dependency list, W038). After the merge, claude/2026-12-20-records can be deleted too.
+# Handoff — 2026-12-23 23:34 ET
+Was doing: nothing open. W038 (the template's newer demo navigator) passed on screen (T010) and is merged with W037 and the records (MRG16, pull request #25, 34a2420).
+Branch: claude/2026-12-23-records, from origin/main, records only, pushed, no merge request (L009). The next code branch starts from it (git switch --no-track -c claude/<date>-<topic> claude/2026-12-23-records; asks once).
 Files touched (uncommitted): none after this branch's commit.
 Running now: nothing (no MATLAB, no background jobs, no agents).
-Next step: after the merge: git fetch, a new records branch from origin/main, close B009 and B010, move W038 to Done, and offer a release.
+Next step: Sean decides on a release (since PlotRoad_v2026_12_20: W037 and W038). If yes: run the full release test hidden (C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\claudeRun_W013_releaseTest.m, about 3.5 min) and write the release notes (git-workflow section 3 step 8).
 Open questions: Q098 (send B010 to Templates?); Q011, Q025, Q027 (unchanged).
-Waiting on the user: the merge MRG16, Q098.
+Waiting on the user: Q098, and whether to release.
 Waiting on other repos: none. Not yet requested: P2, the vehicle outline from another repo; Sean arranges the handoff copy (Documents/Documentation_PlotRoad_DriveOnMap.md section 8).
-Branches to close or delete (Sean): on GitHub, claude/2026-12-18-card2-demo7 (close unmerged, replaced by #16) and any merged claude/2026-12-19 and 2026-12-20 branches not deleted at merge; local only, never pushed: claude/2026-12-19-oldcode-check, claude/2026-12-19-card2-onscreen-b. GitHub Desktop also holds a stash made on claude/2026-12-20-w034-frames (refs/stash, 41f916a); Claude has not looked inside it and leaves it to Sean.
+Branches to delete (Sean): claude/2026-12-20-records, on GitHub and on this computer (merged with #25); local only, never pushed: claude/2026-12-19-oldcode-check and claude/2026-12-19-card2-onscreen-b, if still there. GitHub Desktop may also hold a stash made on claude/2026-12-20-w034-frames (refs/stash, 41f916a); Claude has not looked inside it and leaves it to Sean.
 Gotchas found this session: PlotRoad's navigator holds one fix the template does not have (B010), so do not copy the template's over it without that fix. Before-and-after pictures of all 8 demos: C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\claudeRun_W038_picsA.m, picsB, picsC (run at the same time, about 40 s each), then claudeRun_W038_compare.m; sheets in scratch\W038\. DebugTools' release check now expects DebugTools itself in dependencies.json when the code calls it, and that released entries in the demo script's history have at most 6 lines; both checks alone: claudeRun_W037_dependencyCheck.m. The Templates repo may be read here without asking (folder-access). PlotRoad's bootstrap is v1.6, the template's v1.8: until it is updated, the start-up line names DebugTools twice. Earlier gotchas still hold: records stay on a records branch, so a folder switched to main shows old records; on-screen navigator bugs do not show under matlab -batch (on-screen harness C:\Users\snb10\Desktop\Claude\Project_PlotRoad\scratch\claudeRun_card2_onScreen.m); the question box covers text written before it.
-Commit message ready: C:\Users\snb10\Desktop\Claude\Project_PlotRoad\commits\PlotRoad\commit_message_PlotRoad_2026_12_23_2333_PASTE_THIS.txt (the hook renames it COMMITTED_ after).
+Commit message ready: C:\Users\snb10\Desktop\Claude\Project_PlotRoad\commits\PlotRoad\commit_message_PlotRoad_2026_12_23_2334_PASTE_THIS.txt (the hook renames it COMMITTED_ after).
 Context not carried over: none known.
