@@ -61,15 +61,19 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %         DrawFcn  - a function handle, called as
 %                       stepLines = DrawFcn(axesHandle, stepIndex)
 %                    It draws the panel at that step into axesHandle,
-%                    which has been cleared (all its children deleted, no
-%                    legend, no colour bar) and has "hold on". It sets its
-%                    own axis limits. Its plot box is centered and held in
+%                    which is as new: empty, with MATLAB's default look
+%                    (limits, scales, ticks, labels, colours, no title, no
+%                    legend, no colour bar) and "hold on". So nothing
+%                    another step set is left over, and each step sets the
+%                    limits, labels and, if it wants one, the title it
+%                    needs. Its plot box is centered and held in
 %                    place: a legend it makes, legend(axesHandle), is moved
-%                    to a band under the plot, centered, in one or two
-%                    rows, so the plot never moves when it appears. It returns a cell array of extra
-%                    narration lines for that step ({} for none), for
-%                    example {'Now at cut 0.50 m'}, shown under the
-%                    panel's Lines.
+%                    to a band under the plot, centered, in as few rows as
+%                    fit (with smaller text when there are many entries),
+%                    so the plot never moves when it appears. It returns a
+%                    cell array of extra narration lines for that step
+%                    ({} for none), for example {'Now at cut 0.50 m'},
+%                    shown under the panel's Lines.
 %                    A step that needs several plots side by side (tiles)
 %                    may hide axesHandle and make its own axes in the
 %                    figure, ancestor(axesHandle,'figure'), each with the
@@ -117,6 +121,25 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %                    it, a step is one still picture shown for Seconds,
 %                    so a slow speed shows the same jumps, only longer
 %                    apart (PlotRoad T008, Sean's Q082 A).
+%         AnimationControls - (optional field) true to show three small
+%                    zoom controls at the plot's top right corner while
+%                    this panel is shown: zoom out, the zoom (1.0x), zoom
+%                    in. MATLAB's own toolbar for the plot is hidden there.
+%                    The zoom is kept from frame to frame, around whatever
+%                    limits each frame sets, and so is a zoom or pan the
+%                    reader makes with the mouse; it goes back to 1.0x on
+%                    the next panel. It works on axesHandle only (not on
+%                    tiles), with plain number axes. Default is false, as
+%                    most demos have no animation.
+%                    A panel can also have controls of its own (check boxes
+%                    or buttons, best placed inside the plot along its
+%                    bottom): make each a uicontrol of the figure with the
+%                    Tag 'demoPanels_panelControl', once (look for it
+%                    first with findobj). They stay while the panel stays
+%                    and are deleted when it changes. To draw the step
+%                    again after one is used, its Callback calls
+%                       redrawStep = getappdata(gcbf, 'demoPanelsRedraw');
+%                       redrawStep();
 %
 %     (OPTIONAL INPUTS, given as Name=Value pairs)
 %
@@ -173,7 +196,11 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %      icon (Play's is 'play' or 'pause'),
 %      and the two text boxes at the top (annotations, found with
 %      findall) the Tags 'demoPanels_goal' and 'demoPanels_narration', so
-%      a test can press the buttons and read the result.
+%      a test can press the buttons and read the result. The zoom controls
+%      (AnimationControls) have the Tags 'demoPanels_zoomOut',
+%      'demoPanels_zoomShown' and 'demoPanels_zoomIn'; they are made only
+%      if a panel asks for them. The application data 'demoPanelsRedraw' is
+%      a function that draws the step shown again.
 %
 % DEPENDENCIES:
 %
@@ -192,7 +219,7 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %
 %       See the script:
 %       script_test_fcn_plotRoad_demoPanels for a full test suite, and
-%       the demos in DemoScripts (script_demo_Templates_measurePath, for
+%       the demos in DemoScripts (script_demo_plotRoad_pointsXY, for
 %       example).
 %
 % This function was written on 2026_12_14 by S. Brennan
@@ -294,6 +321,26 @@ function demoFigure = fcn_plotRoad_demoPanels(panels, options)
 %   % one still picture, and 0.25x showed the same jumps four times as
 %   % far apart (PlotRoad T008, Sean, 2026-12-19 22:54: "a 2 out of 10";
 %   % Q082 A, D042). The state counts the frames drawn (FrameCount).
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - brought in the template's newer navigator (release
+%   % Templates_2026_12_23), which holds PlotRoad's changes above and
+%   % more (PlotRoad W038, Q095 A):
+%   % * Every step starts with the plot as new: before, limits, scales,
+%   %   % ticks, labels and colours set by another step were left over
+%   % * A step may give the plot a title of its own (it was erased)
+%   % * A legend with many entries gets smaller text, down to 6 points,
+%   %   % so 4 or more rows no longer reach the x label
+%   % * The narration and progress bar are changed only where they
+%   %   % differ, so a step takes less time
+%   % * An optional AnimationControls field per panel: zoom controls on
+%   %   % the plot, off by default; room for a panel's own controls
+%   %   % ('demoPanels_panelControl'); a public way to draw the step
+%   %   % again ('demoPanelsRedraw')
+%   % * Closing the figure while a step is being drawn ends the demo
+%   %   % quietly (it stopped with an error, PlotRoad bug B009)
+% - Fixed here, not yet in the template: the plot no longer shrinks at
+%   % every step of a demo with a color bar (PlotRoad bug B010)
 
 % TO-DO:
 %
@@ -392,6 +439,10 @@ if 0==flag_max_speed
             if isfield(thisPanel,'FrameFcn') && ~isempty(thisPanel.FrameFcn) && ~isa(thisPanel.FrameFcn,'function_handle')
                 error('plotRoad:demoPanels:badPanels','panels(%.0f).FrameFcn must be a function handle, or empty.', ith_panel);
             end
+            if isfield(thisPanel,'AnimationControls') && ~isempty(thisPanel.AnimationControls) && ...
+                    ~(isscalar(thisPanel.AnimationControls) && (islogical(thisPanel.AnimationControls) || isnumeric(thisPanel.AnimationControls)))
+                error('plotRoad:demoPanels:badPanels','panels(%.0f).AnimationControls must be true or false, or empty.', ith_panel);
+            end
         end
 
         % Check the options
@@ -462,6 +513,9 @@ demoAxes = axes(demoFigure, 'Units', 'normalized', 'OuterPosition', [0 0.3 1 0.5
 
 % The control strip along the bottom, the text boxes at the top
 progressAxes = fcn_INTERNAL_makeControls(demoFigure);
+if any(arrayfun(@fcn_INTERNAL_hasZoom, panels))
+    fcn_INTERNAL_makeZoomControls(demoFigure);
+end
 
 % Everything the callbacks need lives in the figure's application data
 state.Panels = panels;
@@ -491,7 +545,20 @@ state.RenderedPanel = 0; % the panel drawn last: its 'demoPanels_panelTile' axes
 state.LoopRunning = false;
 state.NeedsRender = false;
 state.IsRendering = false;
+% The text boxes at the top, kept here so they need not be looked for at
+% each step
+state.GoalBox = findall(demoFigure, 'Tag', 'demoPanels_goal');
+state.NarrationBox = findall(demoFigure, 'Tag', 'demoPanels_narration');
+% The reader's view of a panel with AnimationControls: how much closer than
+% the limits the demo set ([x y], 1 for as set) and how far off their
+% center, then the limits the demo set and the limits shown
+state.ViewZoom = [1 1];
+state.ViewOffset = [0 0];
+state.ViewBase = [];
+state.ViewShown = [];
 setappdata(demoFigure, 'demoPanelsState', state);
+% A panel's own controls call this to have the step drawn again
+setappdata(demoFigure, 'demoPanelsRedraw', @() fcn_INTERNAL_redraw(demoFigure));
 set(demoFigure, 'WindowKeyPressFcn', @(figureHandle, keyEvent) fcn_INTERNAL_keyPressed(figureHandle, keyEvent));
 set(demoFigure, 'SizeChangedFcn', @(figureHandle, ~) fcn_INTERNAL_layout(figureHandle));
 fcn_INTERNAL_layout(demoFigure);
@@ -503,9 +570,11 @@ fcn_INTERNAL_render(demoFigure);
 % the drawing: buttons and keys only ask for it (fcn_INTERNAL_requestRender).
 % The state is read again first: the drawing above changed it (a stale
 % copy here would undo RenderedPanel and lose the panel's kept tile)
-state = getappdata(demoFigure, 'demoPanelsState');
-state.LoopRunning = true;
-setappdata(demoFigure, 'demoPanelsState', state);
+if ishghandle(demoFigure)
+    state = getappdata(demoFigure, 'demoPanelsState');
+    state.LoopRunning = true;
+    setappdata(demoFigure, 'demoPanelsState', state);
+end
 while ishghandle(demoFigure)
     state = getappdata(demoFigure, 'demoPanelsState');
     if state.NeedsRender
@@ -699,6 +768,36 @@ annotation(demoFigure, 'textbox', [0.01 0.80 0.98 0.135], 'String', '', 'Tag', '
     'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'FitBoxToText', 'off');
 end % Ends fcn_INTERNAL_makeControls
 
+%% fcn_INTERNAL_makeZoomControls
+function fcn_INTERNAL_makeZoomControls(demoFigure)
+% The zoom controls of a panel with AnimationControls: zoom out, the zoom
+% shown, zoom in, small, at the plot's top right corner (the place Sean
+% chose in VDClass), hidden until such a panel is shown.
+% fcn_INTERNAL_layout places them.
+buttonColor = [0.97 0.97 0.97];
+zoomSpecs = {
+    'demoPanels_zoomOut', 'minus', 'Zoom out', 'zoomOut';
+    'demoPanels_zoomIn',  'plus',  'Zoom in',  'zoomIn'};
+for ith_button = 1:size(zoomSpecs,1)
+    thisAction = zoomSpecs{ith_button,4};
+    uicontrol(demoFigure, 'Style', 'pushbutton', 'Units', 'pixels', 'Position', [20 20 22 22], 'String', '', ...
+        'CData', fcn_plotRoad_demoIcon(zoomSpecs{ith_button,2}, SizePixels=12, BackgroundColor=buttonColor), ...
+        'UserData', zoomSpecs{ith_button,2}, 'BackgroundColor', buttonColor, 'Tag', zoomSpecs{ith_button,1}, ...
+        'TooltipString', zoomSpecs{ith_button,3}, 'Visible', 'off', ...
+        'Callback', @(buttonHandle, ~) fcn_INTERNAL_act(ancestor(buttonHandle,'figure'), thisAction));
+end
+uicontrol(demoFigure, 'Style', 'text', 'Units', 'pixels', 'Position', [20 20 42 18], 'String', '1.0x', ...
+    'Tag', 'demoPanels_zoomShown', 'TooltipString', 'Zoom of the plot', 'FontSize', 10, 'Visible', 'off', ...
+    'HorizontalAlignment', 'center', 'BackgroundColor', [1 1 1]);
+end % Ends fcn_INTERNAL_makeZoomControls
+
+%% fcn_INTERNAL_hasZoom
+function flagHasZoom = fcn_INTERNAL_hasZoom(thisPanel)
+% True if this panel asks for the zoom controls (AnimationControls)
+flagHasZoom = isfield(thisPanel, 'AnimationControls') && ~isempty(thisPanel.AnimationControls) && ...
+    logical(thisPanel.AnimationControls);
+end % Ends fcn_INTERNAL_hasZoom
+
 %% fcn_INTERNAL_layout
 function fcn_INTERNAL_layout(demoFigure)
 % Places the control strip and everything in it, in pixels, so the
@@ -750,10 +849,18 @@ set(findobj(demoFigure, 'Tag', 'demoPanels_close'), 'Position', [figureWidth-56 
 % centered rows (fcn_INTERNAL_placeLegend), then the strip.
 legendBandHeight = 48;
 axesBottom = (stripHeight + 2 + legendBandHeight + 46)/figureHeight;
-axesTop = 0.78;
+axesTop = 0.77; % the narration ends at 0.80: room for a step's own title
 if ~isempty(state) && axesBottom < axesTop - 0.05
-    set(state.Axes, 'Units', 'normalized', 'PositionConstraint', 'innerposition', ...
-        'InnerPosition', [0.10 axesBottom 0.80 axesTop-axesBottom]);
+    plotBox = [0.10 axesBottom 0.80 axesTop-axesBottom];
+    set(state.Axes, 'Units', 'normalized', 'PositionConstraint', 'innerposition', 'InnerPosition', plotBox);
+    setappdata(demoFigure, 'demoPanelsPlotBox', plotBox); % each step starts from it (bug B010)
+    % The zoom controls, if any panel has them: inside the plot box's top
+    % right corner
+    zoomRight = 0.90*figureWidth - 6;
+    zoomBottom = axesTop*figureHeight - 28;
+    set(findobj(demoFigure, 'Tag', 'demoPanels_zoomIn'), 'Position', [zoomRight-22 zoomBottom 22 22]);
+    set(findobj(demoFigure, 'Tag', 'demoPanels_zoomShown'), 'Position', [zoomRight-66 zoomBottom+2 42 18]);
+    set(findobj(demoFigure, 'Tag', 'demoPanels_zoomOut'), 'Position', [zoomRight-90 zoomBottom 22 22]);
     fcn_INTERNAL_placeLegend(demoFigure);
     fcn_INTERNAL_drawProgress(demoFigure); % its marker box is sized in pixels
 end
@@ -775,13 +882,25 @@ if isempty(legendHandle) || ~isvalid(legendHandle)
 end
 figurePosition = getpixelposition(demoFigure);
 numEntries = numel(legendHandle.String);
-set(legendHandle, 'Orientation', 'horizontal', 'Location', 'none', 'Units', 'pixels', 'NumColumns', max(numEntries,1));
-legendPixels = get(legendHandle, 'Position');
-numColumns = max(numEntries,1);
-while legendPixels(3) > figurePosition(3) - 20 && numColumns > 1
-    numColumns = numColumns - 1;
+set(legendHandle, 'Orientation', 'horizontal', 'Location', 'none', 'Units', 'pixels');
+% If the rows are taller than the band has room for (about 3 rows at the
+% usual text size), the text is made smaller, a point at a time, down to 6
+% points (VDClass W112: a 4th row reached the x label)
+maxLegendHeight = 50;
+smallestFont = 6;
+while true
+    numColumns = max(numEntries,1);
     set(legendHandle, 'NumColumns', numColumns);
     legendPixels = get(legendHandle, 'Position');
+    while legendPixels(3) > figurePosition(3) - 20 && numColumns > 1
+        numColumns = numColumns - 1;
+        set(legendHandle, 'NumColumns', numColumns);
+        legendPixels = get(legendHandle, 'Position');
+    end
+    if legendPixels(4) <= maxLegendHeight || legendHandle.FontSize <= smallestFont
+        break
+    end
+    set(legendHandle, 'FontSize', max(legendHandle.FontSize - 1, smallestFont));
 end
 bandBottom = 170 + 2 + 6; % just above the strip and its line
 set(legendHandle, 'Position', [(figurePosition(3) - legendPixels(3))/2, bandBottom, legendPixels(3), legendPixels(4)]);
@@ -794,45 +913,75 @@ function fcn_INTERNAL_drawProgress(demoFigure)
 % dark tick between panels; a dot for each step, black for the steps
 % played and the current one, grey for the rest; and a clear box on the
 % current step's dot. Its x axis counts steps: step k of the whole demo
-% sits at x = k - 0.5.
+% sits at x = k - 0.5. The bar's pieces are made once, and made again only
+% if the bar's width changes; at each step only what differs is changed.
 state = getappdata(demoFigure, 'demoPanelsState');
 progressAxes = state.ProgressAxes;
-delete(allchild(progressAxes));
 stepCounts = [state.Panels.Nsteps];
 numStepsTotal = sum(stepCounts);
 currentStep = sum(stepCounts(1:state.Panel-1)) + state.Step;
-set(progressAxes, 'XLim', [0 numStepsTotal], 'YLim', [0 1]);
-darkGrey = [0.17 0.17 0.17];
-midGrey = [0.53 0.53 0.53];
-rectangle(progressAxes, 'Position', [0 0.32 numStepsTotal 0.36], 'FaceColor', [0.82 0.82 0.82], 'EdgeColor', 'none', 'PickableParts', 'none');
-rectangle(progressAxes, 'Position', [0 0.32 currentStep-0.5 0.36], 'FaceColor', midGrey, 'EdgeColor', 'none', 'PickableParts', 'none');
+axesPixels = getpixelposition(progressAxes);
+barParts = getappdata(progressAxes, 'demoPanelsBarParts');
+if isempty(barParts) || barParts.PixelWidth ~= axesPixels(3)
+    barParts = fcn_INTERNAL_makeProgressParts(progressAxes, state.Panels, axesPixels(3));
+    setappdata(progressAxes, 'demoPanelsBarParts', barParts);
+end
+
+% The darker part, up to the current step
+set(barParts.PlayedBar, 'Position', [0 0.32 currentStep-0.5 0.36]);
+% The ticks between panels, darker once passed
 panelEnds = cumsum(stepCounts(1:end-1));
 for ith_tick = 1:numel(panelEnds)
     if panelEnds(ith_tick) < currentStep
-        tickColor = darkGrey;
+        set(barParts.Ticks(ith_tick), 'Color', [0.17 0.17 0.17]);
     else
-        tickColor = [0.37 0.37 0.37];
+        set(barParts.Ticks(ith_tick), 'Color', [0.37 0.37 0.37]);
     end
-    line(progressAxes, panelEnds(ith_tick)*[1 1], [0.08 0.92], 'Color', tickColor, 'LineWidth', 2, 'PickableParts', 'none');
+end
+% The dots: black for the steps played, grey for the rest
+if ~isempty(barParts.PlayedDots)
+    playedSteps = 1:currentStep;
+    laterSteps = currentStep+1:numStepsTotal;
+    set(barParts.PlayedDots, 'XData', playedSteps-0.5, 'YData', 0.5*ones(size(playedSteps)));
+    set(barParts.LaterDots, 'XData', laterSteps-0.5, 'YData', 0.5*ones(size(laterSteps)));
+end
+% The marker: a clear box, 16 pixels square, on the current step's dot
+boxHalfWidth = 8*numStepsTotal/max(axesPixels(3),1);
+set(barParts.Marker, 'Position', [currentStep-0.5-boxHalfWidth 0.03 2*boxHalfWidth 0.94]);
+end % Ends fcn_INTERNAL_drawProgress
+
+%% fcn_INTERNAL_makeProgressParts
+function barParts = fcn_INTERNAL_makeProgressParts(progressAxes, panels, pixelWidth)
+% Makes the progress bar's pieces, and returns the handles of those that
+% change from step to step (fcn_INTERNAL_drawProgress sets them)
+delete(allchild(progressAxes));
+stepCounts = [panels.Nsteps];
+numStepsTotal = sum(stepCounts);
+set(progressAxes, 'XLim', [0 numStepsTotal], 'YLim', [0 1]);
+darkGrey = [0.17 0.17 0.17];
+midGrey = [0.53 0.53 0.53];
+barParts.PixelWidth = pixelWidth;
+rectangle(progressAxes, 'Position', [0 0.32 numStepsTotal 0.36], 'FaceColor', [0.82 0.82 0.82], 'EdgeColor', 'none', 'PickableParts', 'none');
+barParts.PlayedBar = rectangle(progressAxes, 'Position', [0 0.32 0.5 0.36], 'FaceColor', midGrey, 'EdgeColor', 'none', 'PickableParts', 'none');
+panelEnds = cumsum(stepCounts(1:end-1));
+barParts.Ticks = gobjects(1, numel(panelEnds));
+for ith_tick = 1:numel(panelEnds)
+    barParts.Ticks(ith_tick) = line(progressAxes, panelEnds(ith_tick)*[1 1], [0.08 0.92], 'LineWidth', 2, 'PickableParts', 'none');
 end
 % A dot per step, unless the steps sit closer than 5 pixels apart (a long
 % animation): then the bar's darker part alone shows how far it has played
-axesPixels = getpixelposition(progressAxes);
-pixelsPerStep = axesPixels(3)/numStepsTotal;
-if pixelsPerStep >= 5
-    stepCenters = (1:numStepsTotal) - 0.5;
-    isPlayed = (1:numStepsTotal) <= currentStep;
-    line(progressAxes, stepCenters(isPlayed), 0.5*ones(1,sum(isPlayed)), 'LineStyle', 'none', 'Marker', 'o', ...
+barParts.PlayedDots = [];
+barParts.LaterDots = [];
+if pixelWidth/numStepsTotal >= 5
+    barParts.PlayedDots = line(progressAxes, 0.5, 0.5, 'LineStyle', 'none', 'Marker', 'o', ...
         'MarkerSize', 4, 'MarkerFaceColor', [0 0 0], 'MarkerEdgeColor', [0 0 0], 'PickableParts', 'none');
-    if any(~isPlayed)
-        line(progressAxes, stepCenters(~isPlayed), 0.5*ones(1,sum(~isPlayed)), 'LineStyle', 'none', 'Marker', 'o', ...
-            'MarkerSize', 4, 'MarkerFaceColor', midGrey, 'MarkerEdgeColor', midGrey, 'PickableParts', 'none');
-    end
+    barParts.LaterDots = line(progressAxes, 0.5, 0.5, 'LineStyle', 'none', 'Marker', 'o', ...
+        'MarkerSize', 4, 'MarkerFaceColor', midGrey, 'MarkerEdgeColor', midGrey, 'PickableParts', 'none');
 end
 % The marks (a panel's Marks field): a blue tick through the bar with a
 % small triangle above it, at each step worth jumping to. A click near one
 % lands on it (fcn_INTERNAL_jumpToStep).
-markSteps = fcn_INTERNAL_markSteps(state.Panels);
+markSteps = fcn_INTERNAL_markSteps(panels);
 markBlue = [0.05 0.27 0.49];
 for ith_mark = 1:numel(markSteps)
     line(progressAxes, (markSteps(ith_mark)-0.5)*[1 1], [0.05 0.95], 'Color', markBlue, 'LineWidth', 2, ...
@@ -840,11 +989,10 @@ for ith_mark = 1:numel(markSteps)
     line(progressAxes, markSteps(ith_mark)-0.5, 1.12, 'LineStyle', 'none', 'Marker', 'v', 'MarkerSize', 5, ...
         'MarkerFaceColor', markBlue, 'MarkerEdgeColor', markBlue, 'PickableParts', 'none', 'Clipping', 'off');
 end
-% The marker: a clear box, 16 pixels square, on the current step's dot
-boxHalfWidth = 8*numStepsTotal/max(axesPixels(3),1);
-rectangle(progressAxes, 'Position', [currentStep-0.5-boxHalfWidth 0.03 2*boxHalfWidth 0.94], ...
+% The marker, a clear box, last, so it is drawn over the rest
+barParts.Marker = rectangle(progressAxes, 'Position', [0 0.03 1 0.94], ...
     'FaceColor', 'none', 'EdgeColor', darkGrey, 'LineWidth', 1.5, 'Tag', 'demoPanels_progressMarker', 'PickableParts', 'none');
-end % Ends fcn_INTERNAL_drawProgress
+end % Ends fcn_INTERNAL_makeProgressParts
 
 %% fcn_INTERNAL_progressClicked
 function fcn_INTERNAL_progressClicked(progressAxes, clickEvent)
@@ -923,6 +1071,11 @@ if any(strcmp(action, {'slower','faster'}))
     fcn_INTERNAL_updateControls(demoFigure);
     return
 end
+% The zoom controls change only the limits shown: no pause, no redraw
+if any(strcmp(action, {'zoomOut','zoomIn'}))
+    fcn_INTERNAL_changeZoom(demoFigure, strcmp(action, 'zoomIn'));
+    return
+end
 switch action
     case 'play'
         state.IsPlaying = ~state.IsPlaying;
@@ -983,12 +1136,120 @@ if state.LoopRunning || state.IsRendering
 end
 fcn_INTERNAL_render(demoFigure);
 % A click during that drawing was queued: draw again until none is left
-state = getappdata(demoFigure, 'demoPanelsState');
-while ishghandle(demoFigure) && state.NeedsRender && ~state.LoopRunning
-    fcn_INTERNAL_render(demoFigure);
+while ishghandle(demoFigure)
     state = getappdata(demoFigure, 'demoPanelsState');
+    if ~state.NeedsRender || state.LoopRunning
+        break
+    end
+    fcn_INTERNAL_render(demoFigure);
 end
 end % Ends fcn_INTERNAL_requestRender
+
+%% fcn_INTERNAL_redraw
+function fcn_INTERNAL_redraw(demoFigure)
+% Draws the step shown again: what a panel's own controls call after they
+% change something the drawing depends on (application data
+% 'demoPanelsRedraw'). Playing or paused stays as it was.
+if ishghandle(demoFigure)
+    fcn_INTERNAL_requestRender(demoFigure);
+end
+if ishghandle(demoFigure)
+    uiresume(demoFigure); % wake the main loop if it is waiting, to draw it
+end
+end % Ends fcn_INTERNAL_redraw
+
+%% fcn_INTERNAL_readView
+function fcn_INTERNAL_readView(demoFigure)
+% Before a zoom or a new drawing: if the reader has zoomed or moved the plot
+% with the mouse since it was last shown (its limits are no longer the ones
+% this function's partner, fcn_INTERNAL_applyView, left), takes that as the
+% view to keep
+state = getappdata(demoFigure, 'demoPanelsState');
+if isempty(state.ViewShown)
+    return
+end
+limitsNow = fcn_INTERNAL_plainLimits(state.Axes);
+if isempty(limitsNow)
+    return
+end
+baseWidths = diff(state.ViewBase, 1, 2);
+if all(abs(limitsNow - state.ViewShown) <= 1E-6*diff(state.ViewShown,1,2), 'all')
+    return % as it was left
+end
+state.ViewZoom = (baseWidths./diff(limitsNow, 1, 2))';
+state.ViewOffset = (mean(limitsNow, 2) - mean(state.ViewBase, 2))';
+state.ViewShown = limitsNow;
+setappdata(demoFigure, 'demoPanelsState', state);
+end % Ends fcn_INTERNAL_readView
+
+%% fcn_INTERNAL_applyView
+function fcn_INTERNAL_applyView(demoFigure)
+% After a drawing has set its limits (the base): shows them zoomed and moved
+% as the reader has it, and remembers both. Only for a panel with
+% AnimationControls, and only for plain number axes that are shown.
+state = getappdata(demoFigure, 'demoPanelsState');
+state.ViewBase = [];
+state.ViewShown = [];
+baseLimits = [];
+if fcn_INTERNAL_hasZoom(state.Panels(state.Panel)) && strcmp(get(state.Axes,'Visible'),'on')
+    baseLimits = fcn_INTERNAL_plainLimits(state.Axes);
+end
+if ~isempty(baseLimits)
+    if any(state.ViewZoom ~= 1) || any(state.ViewOffset ~= 0)
+        halfWidths = diff(baseLimits, 1, 2)/2./state.ViewZoom';
+        centers = mean(baseLimits, 2) + state.ViewOffset';
+        set(state.Axes, 'XLim', centers(1) + halfWidths(1)*[-1 1], 'YLim', centers(2) + halfWidths(2)*[-1 1]);
+    end
+    state.ViewBase = baseLimits;
+    state.ViewShown = fcn_INTERNAL_plainLimits(state.Axes);
+    set(findobj(demoFigure, 'Tag', 'demoPanels_zoomShown'), 'String', fcn_INTERNAL_timesText(sqrt(prod(state.ViewZoom))));
+end
+setappdata(demoFigure, 'demoPanelsState', state);
+end % Ends fcn_INTERNAL_applyView
+
+%% fcn_INTERNAL_restoreBase
+function fcn_INTERNAL_restoreBase(demoFigure)
+% Puts back the limits the drawing itself set, so a zoom is never applied
+% on top of a zoom
+state = getappdata(demoFigure, 'demoPanelsState');
+if ~isempty(state.ViewBase) && ~isequal(state.ViewBase, state.ViewShown)
+    set(state.Axes, 'XLim', state.ViewBase(1,:), 'YLim', state.ViewBase(2,:));
+end
+end % Ends fcn_INTERNAL_restoreBase
+
+%% fcn_INTERNAL_changeZoom
+function fcn_INTERNAL_changeZoom(demoFigure, flagZoomIn)
+% One zoom step in or out, about the middle of what is shown. Back at 1.0x
+% the plot is also centered again.
+fcn_INTERNAL_readView(demoFigure);
+state = getappdata(demoFigure, 'demoPanelsState');
+zoomLadder = [0.25 1/3 0.5 2/3 1 1.5 2 3 4 6 8];
+oldZoom = sqrt(prod(state.ViewZoom));
+newZoom = fcn_INTERNAL_nextOnLadder(zoomLadder, oldZoom, flagZoomIn);
+state.ViewZoom = state.ViewZoom*(newZoom/oldZoom);
+if newZoom == 1
+    state.ViewZoom = [1 1];
+    state.ViewOffset = [0 0];
+end
+setappdata(demoFigure, 'demoPanelsState', state);
+if ~state.IsRendering && ~isempty(state.ViewBase)
+    % (while a step is being drawn, that drawing shows the new zoom)
+    fcn_INTERNAL_restoreBase(demoFigure);
+    fcn_INTERNAL_applyView(demoFigure);
+end
+end % Ends fcn_INTERNAL_changeZoom
+
+%% fcn_INTERNAL_plainLimits
+function plainLimits = fcn_INTERNAL_plainLimits(thisAxes)
+% The axes' limits as [x; y] rows, or [] if they are not plain numbers on
+% linear scales (dates, categories and log scales are not zoomed)
+plainLimits = [];
+xLimits = get(thisAxes, 'XLim');
+yLimits = get(thisAxes, 'YLim');
+if isnumeric(xLimits) && isnumeric(yLimits) && strcmp(get(thisAxes,'XScale'),'linear') && strcmp(get(thisAxes,'YScale'),'linear')
+    plainLimits = double([xLimits; yLimits]);
+end
+end % Ends fcn_INTERNAL_plainLimits
 
 %% fcn_INTERNAL_waitOrWake
 function fcn_INTERNAL_waitOrWake(demoFigure, secondsToWait)
@@ -1039,10 +1300,23 @@ else
 end
 frameClock = tic;
 while fraction < 1
-    % Draw the moment the clock has reached
-    frameLines = thisPanel.FrameFcn(state.Axes, stepIndex, fraction);
+    % Draw the moment the clock has reached, keeping the reader's zoom
+    fcn_INTERNAL_readView(demoFigure);
+    fcn_INTERNAL_restoreBase(demoFigure);
+    try
+        frameLines = thisPanel.FrameFcn(state.Axes, stepIndex, fraction);
+    catch frameError
+        if ~ishghandle(demoFigure)
+            return % closed while the frame was being drawn: not an error
+        end
+        rethrow(frameError);
+    end
+    if ~ishghandle(demoFigure)
+        return
+    end
+    fcn_INTERNAL_applyView(demoFigure);
     if ~isempty(frameLines)
-        set(findall(demoFigure, 'Tag', 'demoPanels_narration'), 'String', [thisPanel.Lines(:); frameLines(:)]);
+        fcn_INTERNAL_setText(state.NarrationBox, [thisPanel.Lines(:); frameLines(:)]);
     end
     drawnow;   % shows the frame and runs any button press waiting
     if ~ishghandle(demoFigure)
@@ -1121,18 +1395,25 @@ function newSpeed = fcn_INTERNAL_nextSpeed(oldSpeed, action)
 % ladder (a test's 1000) moves to the nearest rung in that direction;
 % at either end it stays.
 speedLadder = [0.25 1/3 0.5 2/3 1 1.5 2 3 4];
+newSpeed = fcn_INTERNAL_nextOnLadder(speedLadder, oldSpeed, strcmp(action, 'faster'));
+end % Ends fcn_INTERNAL_nextSpeed
+
+%% fcn_INTERNAL_nextOnLadder
+function newValue = fcn_INTERNAL_nextOnLadder(ladder, oldValue, flagUp)
+% The next value up or down a ladder of values (speeds, zooms); a value
+% already past the end stays as it is
 tolerance = 1E-6;
-if strcmp(action, 'faster')
-    nextRung = find(speedLadder > oldSpeed + tolerance, 1, 'first');
+if flagUp
+    nextRung = find(ladder > oldValue + tolerance, 1, 'first');
 else
-    nextRung = find(speedLadder < oldSpeed - tolerance, 1, 'last');
+    nextRung = find(ladder < oldValue - tolerance, 1, 'last');
 end
 if isempty(nextRung)
-    newSpeed = oldSpeed;
+    newValue = oldValue;
 else
-    newSpeed = speedLadder(nextRung);
+    newValue = ladder(nextRung);
 end
-end % Ends fcn_INTERNAL_nextSpeed
+end % Ends fcn_INTERNAL_nextOnLadder
 
 %% fcn_INTERNAL_secondsOf
 function seconds = fcn_INTERNAL_secondsOf(thisPanel, thisStep)
@@ -1178,15 +1459,23 @@ end % Ends fcn_INTERNAL_placeBesideMenu
 function fcn_INTERNAL_render(demoFigure)
 % Draws the panel and step the state names, from scratch: clears the
 % axes, calls the panel's drawing function, then writes the goal, the
-% narration and the label, and sets the Play button's text
+% narration and the label, and shows the Play or the Pause button
+renderClock = tic; % the playing loop counts the drawing time toward the step's time
+fcn_INTERNAL_readView(demoFigure); % a zoom the reader made with the mouse
 state = getappdata(demoFigure, 'demoPanelsState');
-state.RenderedAt = tic; % the playing loop counts the drawing time toward the step's time
+state.RenderedAt = renderClock;
 flagNewPanel = state.Panel ~= state.RenderedPanel;
 state.RenderedPanel = state.Panel;
+if flagNewPanel
+    state.ViewZoom = [1 1]; % each panel starts as its demo shows it
+    state.ViewOffset = [0 0];
+end
+state.ViewBase = [];  % unknown until this drawing has set its limits
+state.ViewShown = [];
 state.NeedsRender = false;   % this drawing answers any request so far
 state.IsRendering = true;    % a click from now until the end is queued
 setappdata(demoFigure, 'demoPanelsState', state);
-renderGuard = onCleanup(@() fcn_INTERNAL_renderDone(demoFigure)); %#ok<NASGU>  even if the drawing errors
+renderGuard = onCleanup(@() fcn_INTERNAL_renderDone(demoFigure)); % even if the drawing errors
 demoAxes = state.Axes;
 % Tiles an earlier step made go, and the main axes come back
 % (map axes too: PlotRoad's latitude-longitude panels draw on geoaxes;
@@ -1199,28 +1488,73 @@ delete(findall(demoFigure, 'Type', 'geoaxes', 'Tag', 'demoPanels_tile'));
 if flagNewPanel
     delete(findall(demoFigure, 'Type', 'axes', 'Tag', 'demoPanels_panelTile'));
     delete(findall(demoFigure, 'Type', 'geoaxes', 'Tag', 'demoPanels_panelTile'));
+    % A panel's own controls go with it, and the zoom controls show only
+    % on a panel that asks for them
+    delete(findall(demoFigure, 'Type', 'uicontrol', 'Tag', 'demoPanels_panelControl'));
+    zoomControls = findobj(demoFigure, '-regexp', 'Tag', '^demoPanels_zoom(Out|Shown|In)$');
+    if fcn_INTERNAL_hasZoom(state.Panels(state.Panel))
+        set(zoomControls, 'Visible', 'on');
+    else
+        set(zoomControls, 'Visible', 'off');
+    end
 end
-set(demoAxes, 'Visible', 'on');
-delete(allchild(demoAxes));
+% The main axes as new: empty, shown, with MATLAB's default look, so that
+% nothing another step set (limits, scales, ticks, labels, colours) is left
+% over (VDClass W112). The plot box is the one fcn_INTERNAL_layout set, not
+% the one the axes have now: a color bar makes the axes narrower, and
+% reading that back made the plot shrink at every step (bug B010).
 legend(demoAxes, 'off');
 colorbar(demoAxes, 'off');
+plotBox = getappdata(demoFigure, 'demoPanelsPlotBox');
+if isempty(plotBox) % a figure too short for the layout to place the plot
+    plotBox = get(demoAxes, 'InnerPosition');
+end
+cla(demoAxes, 'reset');
+set(demoAxes, 'Units', 'normalized', 'PositionConstraint', 'innerposition', 'InnerPosition', plotBox);
 hold(demoAxes, 'on');
 thisPanel = state.Panels(state.Panel);
-stepLines = thisPanel.DrawFcn(demoAxes, state.Step);
+try
+    stepLines = thisPanel.DrawFcn(demoAxes, state.Step);
+catch drawError
+    if ~ishghandle(demoFigure)
+        return % closed while the step was being drawn: not an error
+    end
+    rethrow(drawError);
+end
+if ~ishghandle(demoFigure)
+    return
+end
+% With zoom controls, the zoom is kept, and MATLAB's own toolbar, which
+% would appear at the same place, is taken off. (Not hidden with
+% Toolbar.Visible: reading Toolbar after a reset makes a new toolbar each
+% time, the old ones stay, and each step gets slower than the last; test
+% case 90004.)
+if fcn_INTERNAL_hasZoom(thisPanel)
+    demoAxes.Toolbar = [];
+end
+fcn_INTERNAL_applyView(demoFigure);
 countText = sprintf('Panel %.0f of %.0f, step %.0f of %.0f', state.Panel, numel(state.Panels), state.Step, thisPanel.Nsteps);
 if isempty(state.Goal)
     goalLine = countText;
 else
     goalLine = sprintf('%s   [%s]', state.Goal, countText);
 end
-set(findall(demoFigure, 'Tag', 'demoPanels_goal'), 'String', goalLine);
-set(findall(demoFigure, 'Tag', 'demoPanels_narration'), 'String', [thisPanel.Lines(:); stepLines(:)]);
-title(demoAxes, '');
+fcn_INTERNAL_setText(state.GoalBox, goalLine);
+fcn_INTERNAL_setText(state.NarrationBox, [thisPanel.Lines(:); stepLines(:)]);
 fcn_INTERNAL_placeLegend(demoFigure);
 fcn_INTERNAL_drawProgress(demoFigure);
 fcn_INTERNAL_updateControls(demoFigure);
 drawnow;
 end % Ends fcn_INTERNAL_render
+
+%% fcn_INTERNAL_setText
+function fcn_INTERNAL_setText(textBox, newText)
+% Changes a text box only when its words differ: setting them again, even
+% unchanged, makes MATLAB lay the box out again (about 8 ms a step)
+if ~isequal(get(textBox, 'String'), newText)
+    set(textBox, 'String', newText);
+end
+end % Ends fcn_INTERNAL_setText
 
 %% fcn_INTERNAL_renderDone
 function fcn_INTERNAL_renderDone(demoFigure)
@@ -1244,11 +1578,7 @@ labelHandle = findobj(demoFigure, 'Tag', 'demoPanels_label');
 playHandle = findobj(demoFigure, 'Tag', 'demoPanels_play');
 speedHandle = findobj(demoFigure, 'Tag', 'demoPanels_speed');
 countText = sprintf('Panel %.0f of %.0f, step %.0f of %.0f', state.Panel, numel(state.Panels), state.Step, state.Panels(state.Panel).Nsteps);
-if abs(state.PlaySpeed - round(state.PlaySpeed)) < 1E-9
-    set(speedHandle, 'String', sprintf('%.1fx', state.PlaySpeed)); % 1.0x, 2.0x
-else
-    set(speedHandle, 'String', sprintf('%.2gx', state.PlaySpeed)); % 0.25x, 0.33x, 1.5x
-end
+set(speedHandle, 'String', fcn_INTERNAL_timesText(state.PlaySpeed));
 if state.IsPlaying
     newIcon = 'pause';
     set(labelHandle, 'String', [countText '  (playing)']);
@@ -1272,3 +1602,13 @@ if ~strcmp(get(playHandle, 'UserData'), newIcon)
     drawnow;
 end
 end % Ends fcn_INTERNAL_updateControls
+
+%% fcn_INTERNAL_timesText
+function timesText = fcn_INTERNAL_timesText(value)
+% A speed or a zoom as text: 1.0x, 2.0x, 0.25x, 0.33x, 1.5x
+if abs(value - round(value)) < 1E-9
+    timesText = sprintf('%.1fx', value);
+else
+    timesText = sprintf('%.2gx', value);
+end
+end % Ends fcn_INTERNAL_timesText

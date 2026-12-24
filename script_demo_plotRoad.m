@@ -55,41 +55,24 @@
 %   % old calls still work), README check as a test, head-and-tail
 %   % figNum last: release PlotRoad_v2026_12_17b
 %
-% 2026_12_18 to 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with
-% Claude) - release PlotRoad_v2026_12_19:
-%   % * New: fcn_plotRoad_plotDriveOnMap (a drive on a map: the route
-%   %   % colored by a value, a camera following the vehicle drawn to
-%   %   % scale, a panel against distance, distance marks, live play in
-%   %   % real time, GIF and PNG), fcn_plotRoad_calcObjectLL and
-%   %   % fcn_plotRoad_plotObjectLL (measured outlines placed on a map; a
-%   %   % marker when zoomed out), fcn_plotRoad_colorRamp,
-%   %   % fcn_plotRoad_writeGifFrame (VDClass's request, W021)
-%   % * plotLL and plotLLI: Axes=; plotLLI: IntensityRange=,
-%   %   % IntensityLabel=
-%   % * Fixed: demo 7 no longer leaves the next demo window unpainted;
-%   %   % the Play button no longer turns blank white (W028, B006, B007)
+% 2026_12_18 to 2026_12_19 - new plotDriveOnMap, calcObjectLL,
+%   % plotObjectLL, colorRamp and writeGifFrame; Axes= in plotLL and
+%   % plotLLI; demo window and Play button fixes: release
+%   % PlotRoad_v2026_12_19
 %
-% 2026_12_19 to 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with
-% Claude) - release PlotRoad_v2026_12_20:
-%   % * New: menu demo 8, script_demo_plotRoad_driveOnMap (a drive on a
-%   %   % map in each view, replayed at the navigator's speed; W031)
-%   % * plotDriveOnMap: Parent=, Position=, AxesTag=, Compact= and the
-%   %   % output DrawAtTime (draw inside part of another window, and move
-%   %   % to a time without drawing the maps again)
-%   % * demoPanels: an optional FrameFcn per panel draws frames by the
-%   %   % clock between steps, so an animation is smooth at every speed
-%   % * Data/DriveOnMap_ReberToCreamery.mat: a simulated campus drive
-%   %   % (from VDClass), replayed by demo 8
-%   % * plotDriveOnMap: replay frames about twice as fast (the panel's
-%   %   % legend no longer redrawn each frame; the camera's limits read
-%   %   % once), the camera's tiles loaded before a replay (with a
-%   %   % waitbar), and place names kept inside the route map (W034)
+% 2026_12_19 to 2026_12_20 - menu demo 8 (a drive on a map), frames by the
+%   % clock in demoPanels, faster map replays, drawing inside another
+%   % window: release PlotRoad_v2026_12_20
 %
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Next release (in progress):
 %   % * dependencies.json lists DebugTools, whose functions PlotRoad calls,
 %   %   % and GPSClass's function prefix, GPS. The same libraries are
 %   %   % installed as before (W037)
+%   % * demoPanels: the template's newer navigator. Each step starts with
+%   %   % a clean plot, a step may have its own title, and zoom controls
+%   %   % are available for animations. Fixed: closing a demo's window
+%   %   % while a step was being drawn stopped with an error (W038, B009)
 
 
 % TO-DO:

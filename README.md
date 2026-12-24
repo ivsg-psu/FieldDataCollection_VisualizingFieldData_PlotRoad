@@ -839,6 +839,35 @@ NOTE: future versions may add GeoJSON, TopoJSON, or ASCII STL export, which GitH
 
 Releases are listed newest first. Each release is installed from GitHub.
 
+### PlotRoad_v2026_12_20
+
+A drive on a map, replayed smoothly inside any window: a new demo, new options for `fcn_plotRoad_plotDriveOnMap`, and replay frames about twice as fast.
+
+**What's new**
+
+* **Menu demo 8, "A drive on a map"** (`script_demo_plotRoad_driveOnMap`, option 8 of `script_demo_plotRoad`). A simulated campus drive from the Reber Building to the Berkey Creamery, shown in each view of `fcn_plotRoad_plotDriveOnMap` and replayed at the speed chosen with the navigator's speed buttons. Its step-by-step guide is `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`.
+* **`fcn_plotRoad_plotDriveOnMap` draws inside other windows.** `Parent=` draws into an existing figure without clearing it; `Position=` lays the views out inside part of that figure; `AxesTag=` tags the maps, panel and text boxes it makes; `Compact=` uses smaller text and a taller panel, chosen automatically when the space is small.
+* **`plotInfo.DrawAtTime(t)`**, a new output of `fcn_plotRoad_plotDriveOnMap`, moves the drive to time `t` without drawing the maps again (about 40 ms a frame), so your own code can animate it.
+* **Smooth animations in panel demos.** `fcn_plotRoad_demoPanels` takes an optional `FrameFcn` per panel. While playing, it draws frames between one step and the next by the clock, so an animation is smooth at every speed.
+* **New data file** `Data/DriveOnMap_ReberToCreamery.mat`: the simulated drive used by demo 8, from the VDClass repo. Map data © OpenStreetMap contributors (ODbL).
+
+**Faster**
+
+* **Replays draw about twice as many frames.** The panel's legend is no longer redrawn every frame, and the camera's map limits are read only once. Measured: 79 ms a frame before, 42 ms after.
+* **No more map jumps.** Before a replay, the camera's map tiles are loaded along the whole drive, with a waitbar saying about how long.
+
+**Fixed**
+
+* **Place names stay on the route map.** A name near the right edge is written to the left of its point, and a distance mark next to a place no longer covers its name.
+
+**What may break**
+
+* **Replays now wait a few seconds before they start**, while the camera's map tiles load: `Animate` on screen, and the first move with `DrawAtTime` to a new time. The wait shows a waitbar. Code that times a replay's start will see the extra seconds.
+
+**How to update**
+
+* Run `script_demo_plotRoad` in a repo that installs PlotRoad: its installer picks up the newest release. Calls to `fcn_plotRoad_plotDriveOnMap` without the new options draw as before.
+
 ### PlotRoad_v2026_12_19
 
 Drive a vehicle on a map: the whole route colored by a value, a camera that follows the vehicle drawn to scale with its wheels steering, and live play in real time. Also two demo-window fixes. Tested with MATLAB R2025b: the release check passed (29 of 29 test scripts), the new functions were reviewed on screen, and the demo fixes were checked on screen.
