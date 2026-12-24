@@ -17,7 +17,7 @@ Next IDs: Q099 · S001 · W039 · D049 · T011 · B011 · L010 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-23 23:29. Card #1 is built and waits on Sean's look (T010) and merge. The three cards that waited on DebugTools and Templates (W030; W026 with W027, W032, W035; W024) are closed (Done, below); one new card follows from them. Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
+*As of: 2026-12-23 23:33. Card #1 is built, passed on screen (T010), and waits on Sean's merge. The three cards that waited on DebugTools and Templates (W030; W026 with W027, W032, W035; W024) are closed (Done, below); one new card follows from them. Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
 
 ### #1 PlotRoad's demo navigator matches the template's newer one, and closing a demo mid-draw is no longer an error
 *Templates took PlotRoad's navigator changes and went further (releases Templates_2026_12_22 and _23): each step starts with a clean plot, optional zoom controls, smaller legend text, a step's own title. It also fixed an error PlotRoad's copy still has, bug B009. Sean chose to bring the newer navigator in (Q095 A, 2026-12-23).*
@@ -27,13 +27,14 @@ Next IDs: Q099 · S001 · W039 · D049 · T011 · B011 · L010 · R001
 - **Why:** it fixes B009, and a copy that lags the template misses later fixes.
 - **How:** follow the Templates README, "Updating an existing repo". Keep PlotRoad's names, error IDs and history. Each step now starts with a clean plot, so check every demo for a step that relied on limits, labels or colors set by an earlier one: play all 8 hidden, and compare pictures of each panel before and after. Demos 2 (3D view) and 3, 7, 8 (maps) need the closest look. On the same branch, shorten the demo script's released 2026_12_18 history entry to 6 lines (new release-check warning).
 - **Done so far (2026-12-23 23:29, branch claude/2026-12-23-navigator):** the navigator and its test are in; B009 is fixed. The template's version had a bug of its own (B010: with a color bar, the plot shrank at every step), fixed here with a test. Demos 1, 2, 4 and 5 clear their own titles. Before-and-after pictures of all 8 demos match, except that plots are about 1% of the window shorter, as in the template.
-- **Then:** after T010 and the merge (MRG16), Sean decides on a release; B010 goes to Templates if Sean says so (Q098).
+  T010 passed on screen (Sean, 23:33).
+- **Then:** after the merge (MRG16), Sean decides on a release; B010 goes to Templates if Sean says so (Q098).
 - **Next by:** Sean
-- **Next:** T010, the demos on screen; then merge.
-- **Sean's part:** Light: about 5 min on screen, then the merge.
-- **Duration:** Sean 10 min
+- **Next:** merge MRG16.
+- **Sean's part:** Light: the merge.
+- **Duration:** Sean 2 min
 - **Can start:** now
-- **As of:** 2026-12-23 23:29
+- **As of:** 2026-12-23 23:33
 - **ID:** W038
 
 ## Someday (kit-wide, listed for sight only)
@@ -52,11 +53,7 @@ Next IDs: Q099 · S001 · W039 · D049 · T011 · B011 · L010 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- T010 (card #1, W038) The newer demo navigator on screen; hidden runs cannot show smoothness or window behavior. In MATLAB, from the repo root on branch claude/2026-12-23-navigator: `close all; clear functions; clc; script_demo_plotRoad`.
-  - (1) Demo 1 or 2: do the panels look right, going forward and back?
-  - (2) Demo 8, panel 4: how smooth is the replay at 1x, 0 to 10 (T009 was 8 to 9)?
-  - (3) Demo 6: close its window while it plays. Does it end cleanly, with the menu still working?
-- Passed and closed tests (T001 to T009): Item notes, "Finished tests".
+- None open. Passed and closed tests (T001 to T010): Item notes, "Finished tests".
 
 ## Bugs (open)
 - B009 Closing a demo's window while a step is being drawn stops with an error (found 2026-12-23 by comparing with Templates' navigator; card #1, W038).
@@ -77,6 +74,7 @@ Next IDs: Q099 · S001 · W039 · D049 · T011 · B011 · L010 · R001
 *Longer records by ID: finished tests, bug histories, the rules learned so far, and the old priorities list's text (kept unchanged when it became cards on 2026-12-15, cards.md §4).*
 
 ### Finished tests (moved here 2026-12-20 19:28, text unchanged)
+- T010 (card #1, W038) PASSED 2026-12-23 23:33: Sean: "T010 - all pass". The newer demo navigator on screen: demo 1 or 2 forward and back; demo 8's replay smoothness at 1x; demo 6's window closed while it plays.
 - T009 (card W034) PASSED 2026-12-20 06:09: Sean: "1: waitbar good. 2: all of them smooth - 8 to 9's", then "Pass" (T008b was 7, 8, 8). Was: the sped-up demo 8 replay on screen: the waitbar while the camera's tiles load, smoothness at 0.25x, 1x and 4x (T008b: 7, 8, 8), any map jumps left, the place names on the route map. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 - T008b (card #1, W031) PASSED 2026-12-20 01:47: Sean: "1: good. 2: 7, 8, 8 - all are pretty good, and seem to be better than before. Not completely smooth, a few map-loading jumps here/there, but good enough to seem like a live playback in areas where not jumping. 3: 4x is a little slow, but not bad." (T008 was 2, 6, 8 or 9 at 0.25x, 1x, 4x.) The reworked demo 8 on screen: the campus drive, and the replay's smoothness and pace at 0.25x, 1x and 4x on Sean's 0 to 10 scale. Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
 - T008 (card #1, W031) answered 2026-12-19 22:54, two fixes needed (fixed 2026-12-20, retest T008b): menu demo 8 on screen. Sean: route "quite absurd as the vehicle is driving 'through' buildings ... Can we fix a route - saved in advance, not queried live - actually has the vehicle move on roads?" (the original example: the engineers' building to a nearby ice-cream shop). Panels 1 to 3: "Yes, all clear". 1.0x: "more like jumping from image to image on the map view ... a 6" (of 10). 0.25x: "jumping from position to position more slowly ... probably a 2 out of 10. Looks really bad." 4x: "looks surprisingly good ... an 8 or 9". Window 1100 x 900: "Works perfectly." Steps: `Documents/Documentation_PlotRoad_DemoExplanation_driveOnMap.md`, "Tests for the user".
