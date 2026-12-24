@@ -64,17 +64,9 @@
 %   % clock in demoPanels, faster map replays, drawing inside another
 %   % window: release PlotRoad_v2026_12_20
 %
-% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - Next release (in progress):
-%   % * dependencies.json lists DebugTools, whose functions PlotRoad calls,
-%   %   % and GPSClass's function prefix, GPS. The same libraries are
-%   %   % installed as before (W037)
-%   % * demoPanels: the template's newer navigator. Each step starts with
-%   %   % a clean plot, a step may have its own title, and zoom controls
-%   %   % are available for animations. Fixed: closing a demo's window
-%   %   % while a step was being drawn stopped with an error (W038, B009)
-%   % * plotTraces: with no figure number, nothing is plotted (it used
-%   %   % figure 678532). May break code that relied on that plot (W039)
+% 2026_12_23 - plotTraces plots nothing without a figure number; the
+%   % template's newer demo navigator; dependencies.json lists DebugTools:
+%   % release PlotRoad_v2026_12_24
 
 
 % TO-DO:

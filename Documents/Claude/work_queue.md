@@ -17,7 +17,7 @@ Next IDs: Q100 · S001 · W041 · D050 · T011 · B011 · L010 · R001
 - **Panel demos (template v1.6)**: each demo is a list of panels played in one figure by a navigator with play / pause / step / next-panel buttons (`fcn_Templates_demoPanels`), chosen from a figure menu (`fcn_Templates_demoMenu`); each has an explanation file `Documentation_<Repo>_DemoExplanation_<topic>.md`. Rules: the Templates repo's `Documents/Documentation_Templates_DemoScripts.md`.
 
 ## Priorities
-*As of: 2026-12-23 23:44. One open card, waiting on Templates. Not released since PlotRoad_v2026_12_20: W037 and W038 (merged, pull request #25) and W039 (on branch claude/2026-12-23-records, not merged); a release is Sean's call. Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
+*As of: 2026-12-23 23:54. One open card, waiting on Templates. Release PlotRoad_v2026_12_24 (W037, W038, W039) is prepared: release test passed 23:54 (29 of 29, no warnings), notes in README.md; waits on Sean's merge (MRG17), then Sean's release. Order is Sean's (D026, card sorter 2026-12-17; 2026-12-19 01:04: cards waiting on other repos are "non-blocking" and sit at the bottom when other work exists). History of this list: git log of this file.*
 
 ### #1 The template's demo navigator no longer shrinks a plot that has a color bar, as PlotRoad's copy no longer does
 *PlotRoad found this bug (B010) in the template's newer navigator and fixed it in its own copy. Request REQ_PlotRoad_W040 sent to Templates 2026-12-23 23:44, with the fix and its test (Sean's Q098 A).*
